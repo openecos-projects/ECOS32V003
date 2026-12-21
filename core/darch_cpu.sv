@@ -7,6 +7,7 @@ module darch_cpu
 
     input   logic           clint_sip,
     input   logic           clint_tip,
+    input   logic           plic_eip,
 
     output  logic           pmc_inst_ok,    // cpu abt 握手
     output  logic           pmc_inst_mok,   // 访存指令访存完成，用于记录访存周期
@@ -312,6 +313,7 @@ module darch_cpu
 
         .clint_sip      (clint_sip),
         .clint_tip      (clint_tip),
+        .plic_eip       (plic_eip),
 
         .err_refresh    (err_refresh),
         .err_intr       (err_intr),

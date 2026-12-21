@@ -172,7 +172,7 @@ module darch_exu
         ea_mem_e   = ce_intr_en || m_mem_misaligned ? 1'b0 : m_mem_e;
         m_mem_ecode =  m_mem_w ? 4'd6 : 4'd4;
 
-        ea_jmp_en = ce_intr_en ? 1'b0 :           // 中断
+        ea_jmp_en = ce_intr_en ? 1'b0 :             // 中断
                      m_pc_opt ? m_jump :            // jal jalr
                      m_alu_en ? m_branch : 1'b0;    // 分支
 
@@ -184,7 +184,7 @@ module darch_exu
 
         // 优先处理中断，直接取消未提交的指令
         ea_err_en      = ce_intr_en ? 1'b0 : m_err || m_mem_misaligned;
-        ea_err_code    = ce_intr_en ? ce_intr_code :         // 中断
+        ea_err_code    = ce_intr_en ? ce_intr_code :            // 中断
                           m_err ? m_err_code :                  // 前模块异常
                           m_mem_misaligned ? m_mem_ecode : '0;  // 未对齐访存
 

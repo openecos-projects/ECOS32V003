@@ -1,4 +1,5 @@
 // darch load sotre unit
+// 注意：只会发送 addr & ~3 的地址请求
 module darch_lsu
 (
     input   logic               clock,
@@ -77,7 +78,7 @@ module darch_lsu
     always_comb begin
         axi_m.arid      = 4'd0;
         axi_m.arvalid   = al_rvalid & !m_arkey;
-        axi_m.araddr    = al_raddr;
+        axi_m.araddr    = {al_raddr[31:2], 2'b0};
         axi_m.arsize    = m_arsize;
         axi_m.arlen     = m_arlen;
         axi_m.arburst   = {1'b0, al_rburst};
@@ -85,7 +86,7 @@ module darch_lsu
 
         axi_m.awid      = 4'd0;
         axi_m.awvalid   = al_wvalid & !m_awkey;
-        axi_m.awaddr    = al_waddr;
+        axi_m.awaddr    = {al_waddr[31:2], 2'b0};
         axi_m.awsize    = m_awsize;
         axi_m.awlen     = m_awlen;
         axi_m.awburst   = {1'b0, al_wburst};

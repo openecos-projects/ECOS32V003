@@ -165,7 +165,7 @@ module darch_arbiter
     // lsu read
     always_comb begin
         al_rvalid      =   m_icache_work ? iha_rvalid :
-                            m_is_write ? 1'b0 : m_working;
+                           m_is_write ? 1'b0 : m_working;
         al_raddr       =   m_icache_work ? iha_raddr : m_addr;
         al_rlen        =   m_icache_work ? iha_rlen : '0;
         al_rburst      =   m_icache_work ? iha_rburst : 1'b0;
@@ -287,7 +287,7 @@ module darch_arbiter
             m_end_pc <= '0;
             m_end_inst <= '0;
         end
-        else if (m_exu_handshake) begin
+        else if (m_exu_handshake && !ea_intr) begin
             m_end_inst <= ea_err_inst;
             m_end_pc <= ea_err_pc;
         end

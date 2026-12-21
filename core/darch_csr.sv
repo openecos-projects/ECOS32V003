@@ -21,6 +21,7 @@ module darch_csr
 
     input   logic               clint_sip,
     input   logic               clint_tip,
+    input   logic               plic_eip,
 
     input   logic               err_refresh,
     input   logic               err_intr,
@@ -49,7 +50,7 @@ module darch_csr
         CSR_MTVAL       = 12'h343,
         CSR_MIP         = 12'h344,
         CSR_MVENDORID   = 12'hf11,
-        CSR_MARCHID      = 12'hf12
+        CSR_MARCHID     = 12'hf12
     } csr_name_t;
 
 
@@ -84,19 +85,21 @@ module darch_csr
     reg     [31:0]      m_mscratch;
 
     // mstatus
-    reg                 m_mstatus_mie;
+    reg                 m_mstatus_mie;  // 全局中断使能
     reg                 m_mstatus_mpie;
     logic   [1:0]       m_mstatus_mpp;
     logic   [31:0]      m_mstatus;
 
-    // mip
+    // mip :: interrupt pending
     logic               m_mip_mtip;
+    logic               m_mip_meip;
     logic               m_mip_msip;
     logic   [31:0]      m_mip;
 
-    // mie
+    // mie :: interrupt enable
     reg                 m_mie_mtie;
     reg                 m_mie_msie;
+    reg                 m_mie_meie;
     logic   [31:0]      m_mie;
 
     logic   [31:0]      m_misa;
@@ -159,9 +162,11 @@ module darch_csr
         cf_tvec    = m_trap ? m_mtvec : '0;
 
         ce_intr_en     = m_mstatus_mie ?
+                    (m_mip_meip && m_mie_meie) ||
                     (m_mip_msip && m_mie_msie) ||
                     (m_mip_mtip && m_mie_mtie) : '0;
         ce_intr_code   = m_mstatus_mie ?
+                    (m_mip_meip && m_mie_meie) ? 4'd11 :
                     (m_mip_msip && m_mie_msie) ? 4'd3 :
                     (m_mip_mtip && m_mie_mtie) ? 4'd7 : '0 : '0;
     end
@@ -174,6 +179,7 @@ module darch_csr
     always_comb begin
         m_mip_msip = clint_sip;
         m_mip_mtip = clint_tip;
+        m_mip_meip = plic_eip;
 
         m_mstatus_mpp = 2'b11;
         m_mstatus = '0;
@@ -184,10 +190,12 @@ module darch_csr
         m_mie = '0;
         m_mie[3] = m_mie_msie;
         m_mie[7] = m_mie_mtie;
+        m_mie[11] = m_mie_meie;
 
         m_mip = '0;
         m_mip[3] = m_mip_msip;
         m_mip[7] = m_mip_mtip;
+        m_mip[11] = m_mip_meip;
 
         m_misa = 32'h4000_0100;
 
@@ -217,6 +225,7 @@ module darch_csr
             m_mstatus_mpie <= 1'b0;
             m_mie_msie <= 1'b0;
             m_mie_mtie <= 1'b0;
+            m_mie_meie <= 1'b0;
             m_mtvec <= '0;
         end
         else if (err_ret) begin
@@ -272,6 +281,7 @@ module darch_csr
                 CSR_MIE : begin
                     m_mie_msie <= ac_wdata[3];
                     m_mie_mtie <= ac_wdata[7];
+                    m_mie_meie <= ac_wdata[11];
                 end
 
                 CSR_MTVEC : m_mtvec <= ac_wdata;
