@@ -1,0 +1,121 @@
+package CPU_TEST.Soc
+
+import CPU_TEST.BlackBox.Ecos32Core
+import CPU_TEST.SysConfig.Sys
+import CPU_TEST.peripheral.Common.Dio
+import CPU_TEST.peripheral.Flash.{AxiFlash, AxiFlashIo}
+import CPU_TEST.peripheral.Gpio.AxiLiteGpio
+import CPU_TEST.peripheral.Gtim.AxiLite4Gtim
+import CPU_TEST.peripheral.I2c.AxiLite4I2c
+import CPU_TEST.peripheral.Mux.AxiLite4Mux
+import CPU_TEST.peripheral.Mux.MuxConfig
+import CPU_TEST.peripheral.PeripheralConfig
+import CPU_TEST.peripheral.Psram.{AxiPsram, AxiPsramIo}
+import CPU_TEST.peripheral.Spi.AxiLite4Spi
+import CPU_TEST.peripheral.Sram.AxiSram
+import CPU_TEST.peripheral.Uart.AxiLite4Uart
+import spinal.core._
+import spinal.lib._
+import spinal.lib.bus.amba4.axi._
+import spinal.lib.bus.amba4.axilite.AxiLite4Utils._
+import spinal.lib.bus.misc.SizeMapping
+
+/** ECOS32V003: one AXI4 master, on-chip SRAM, Flash XIP, PSRAM and six AXI-Lite peripherals. */
+case class Soc(gpioLen: Int = 16) extends Component {
+  require(gpioLen >= 1 && gpioLen <= 32)
+  noIoPrefix()
+  val io = new Bundle {
+    val flash = AxiFlashIo()
+    val psram = AxiPsramIo()
+    val gpio = Dio(gpioLen)
+  }
+
+  val sram = SizeMapping(0x10000000L, 2 * 1024)
+  val flash = SizeMapping(0x20000000L, 16 * 1024 * 1024)
+  val psram = SizeMapping(0x30000000L, 8 * 1024 * 1024)
+  val sramCtrl = AxiSram(sram)
+  val flashCtrl = AxiFlash(flash.base, flash.size)
+  val psramCtrl = AxiPsram(psram.base, psram.size)
+  io.flash <> flashCtrl.io.dio
+  io.psram <> psramCtrl.io.dio
+
+  val gpioBase = 0x40000000L
+  val uartBase = 0x40001000L
+  val muxBase  = 0x40003000L
+  val gtimBase = 0x40004000L
+  val spiBase  = 0x40005000L
+  val i2cBase  = 0x40006000L
+  val gpioCtrl = AxiLiteGpio(gpioBase, gpioLen, withInterrupt = true)
+  val uartCtrl = AxiLite4Uart(uartBase)
+  // Append RX after I2C to keep the existing timer/SPI/I2C function numbers.
+  private val uartRxSlot = gpioLen + 12
+  // No dedicated UART pads. An unrouted RX must idle high, not start a frame.
+  val ioMux = AxiLite4Mux(muxBase, MuxConfig(pinCount = gpioLen,
+    functionCount = 32.max(uartRxSlot + 1), disconnectedHigh = Set(uartRxSlot)))
+  val gtim = AxiLite4Gtim(gtimBase, assumeSimultaneousAwW = true)
+  val spi = AxiLite4Spi(spiBase)
+  val i2c = AxiLite4I2c(i2cBase)
+
+  val cpu = Ecos32Core()
+  cpu.io.clint_sip := False
+  cpu.io.clint_tip := False
+  cpu.io.plic_eip := gpioCtrl.io.irq || uartCtrl.io.irq || gtim.io.irq || spi.io.irq || i2c.io.irq
+  gtim.io.itr := 0 // No other timers in this system.
+  val cpuAxi = Axi4(PeripheralConfig.Axi4Cfg)
+  cpu.connect(cpuAxi)
+
+  // Decode the full address, including holes. The two decoders supply DECERR on misses.
+  val peripherals = Seq(gpioBase -> gpioCtrl.io.axi, uartBase -> uartCtrl.io.axi,
+    muxBase -> ioMux.io.axi, gtimBase -> gtim.io.axi, spiBase -> spi.io.axi, i2cBase -> i2c.io.axi)
+  val memories = Seq(flash -> flashCtrl.io.axi, psram -> psramCtrl.io.axi, sram -> sramCtrl.io.axi)
+  val regions = memories.map(_._1) :+ SizeMapping(gpioBase, 0x8000)
+  val reads = Axi4ReadOnlyDecoder(cpuAxi.config, regions, pendingMax = 1)
+  val writes = Axi4WriteOnlyDecoder(cpuAxi.config, regions, pendingMax = 1)
+  cpuAxi >> reads.io.input
+  cpuAxi >> writes.io.input
+  for (((_, port), index) <- memories.zipWithIndex) {
+    reads.io.outputs(index) >> port
+    writes.io.outputs(index) >> port
+  }
+  // Share a single burst splitter. Downstream there are no IDs or burst lengths;
+  // the Lite adapters at each leaf only translate channel fields, with no FIFOs.
+  val mmioR = Axi4Unburster(Axi4IdRemover(reads.io.outputs(memories.size)), 1, 1)
+  val mmioW = Axi4Unburster(Axi4IdRemover(writes.io.outputs(memories.size)), 1, 1)
+  val windows = peripherals.map(p => SizeMapping(p._1, 0x1000))
+  val liteReads = Axi4ReadOnlyDecoder(mmioR.config, windows, pendingMax = 1)
+  val liteWrites = Axi4WriteOnlyDecoder(mmioW.config, windows, pendingMax = 1)
+  mmioR >> liteReads.io.input
+  mmioW >> liteWrites.io.input
+  for (((_, port), index) <- peripherals.zipWithIndex) {
+    port << liteReads.io.outputs(index).toLite()
+    port << liteWrites.io.outputs(index).toLite()
+  }
+
+  // Each slot selects its input independently of the pad output/enable pair.
+  private def route(slot: Int, pins: Dio, bit: Int = 0): Unit = {
+    val f = ioMux.io.function(slot)
+    f.o(0) := pins.o(bit)
+    f.oen(0) := pins.oen(bit)
+    pins.i(bit) := f.i(0)
+  }
+  private def release(slot: Int): Unit = {
+    ioMux.io.function(slot).o := 0
+    ioMux.io.function(slot).oen := 0
+  }
+  for (i <- 0 until gpioLen) route(i, gpioCtrl.io.dio, i)
+  route(gpioLen, uartCtrl.io.dio.tx)
+  route(uartRxSlot, uartCtrl.io.dio.rx)
+  for (i <- 0 until 4) route(gpioLen + 1 + i, gtim.io.dio, i)
+  release(gpioLen + 5)
+  gtim.io.etr := ioMux.io.function(gpioLen + 5).i(0)
+  val serial = Seq(spi.io.spi.sck, spi.io.spi.csn, spi.io.spi.mosi, spi.io.spi.miso,
+                   i2c.io.i2c.scl, i2c.io.i2c.sda)
+  for ((pins, i) <- serial.zipWithIndex) route(gpioLen + 6 + i, pins)
+  for (i <- uartRxSlot + 1 until ioMux.io.function.length) release(i)
+
+  io.gpio <> ioMux.io.pad
+}
+
+object GenerateSoc extends App {
+  Sys.spinalConfig.generateVerilog(Soc())
+}
