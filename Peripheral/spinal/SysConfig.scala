@@ -10,7 +10,7 @@ object Sys {
       .get(propertyName)
       .filter(_.nonEmpty)
       .map(path => new File(path).getCanonicalFile)
-      .filter(root => new File(root, "spinal").isDirectory)
+      .filter(root => new File(root, "Peripheral/spinal/build.sbt").isFile)
 
   val projectRoot = projectRootFrom("spinal.project.root")
     .orElse(projectRootFrom("user.dir"))

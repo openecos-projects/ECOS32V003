@@ -7,7 +7,7 @@
 使用 **JDK 17**、**sbt 1.10.2**、**Scala 2.13.14**、**SpinalHDL 1.15.0**。版本由 [project/build.properties](project/build.properties) 和 [build.sbt](build.sbt) 固定。sbt 自动解析 Scala、SpinalHDL core/lib 和 IDSL 编译器插件；不要单独安装 Scala、引入私有 shared 库或复制其他工程的构建缓存。
 
 ```bash
-test -f spinal/build.sbt && test -f spinal/Soc/Soc.scala
+test -f Peripheral/spinal/build.sbt && test -f Peripheral/spinal/Soc/Soc.scala
 java -version
 javac -version
 command -v sbt || command -v cs
@@ -38,21 +38,21 @@ cs version
 ```bash
 (
   set -eu
-  cd spinal
+  cd Peripheral/spinal
   if command -v sbt >/dev/null; then
     sbt compile 'runMain CPU_TEST.Soc.GenerateSoc'
   else
     cs launch sbt:1.10.2 -- compile 'runMain CPU_TEST.Soc.GenerateSoc'
   fi
-  test -s ../verilog/Soc.v
-  grep -q '^module Soc ' ../verilog/Soc.v
-  sed -n '/^module Soc /,/^);/p' ../verilog/Soc.v
+  test -s ../../verilog/Soc.v
+  grep -q '^module Soc ' ../../verilog/Soc.v
+  sed -n '/^module Soc /,/^);/p' ../../verilog/Soc.v
 )
 ```
 
 确认本次命令退出码为 0、日志包含 `[Done]`，再检查顶层端口。不要将上次生成的文件当成本次成功的证据。默认顶层除 `clk/resetn` 外只引出 Flash、PSRAM 和 16 路 GPIO；UART 通过 GPIO 交换矩阵接出，没有独立引脚。
 
-- sbt 工程根是 `spinal/`。[SysConfig.scala](SysConfig.scala) 需要的 `spinal.project.root` 则是它的**父目录**，已由 `build.sbt` 传给 fork 出来的 JVM。IDE 中建议直接调用上述 sbt 任务。
+- sbt 工程根是 `Peripheral/spinal/`。[SysConfig.scala](SysConfig.scala) 需要的 `spinal.project.root` 是上两级的 **ECOS32V003 仓库根目录**，已由 `build.sbt` 传给 fork 出来的 JVM。IDE 中建议直接调用上述 sbt 任务。
 - 整机入口在 [Soc/Soc.scala](Soc/Soc.scala)。不要用 `run` 猜主类：[Main.scala](Main.scala) 的 `CPU_TEST.MyTopLevelApp` 只生成精简 UART。
 - 单独生成外设时将主类替换为 `CPU_TEST.peripheral.Uart.UartGen`、`CPU_TEST.peripheral.Mux.MuxGen` 等。文件夹是 `Peripheral`，Scala 包名是小写 `peripheral`。各外设的 `Core.scala` 是必需的逻辑，不要排除。
 - `target/`、`project/target/`、仓库根的 `verilog/` 和 `simWorkspace/` 是本地产物，不作为本目录的源码提交。
@@ -70,19 +70,20 @@ CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/
   sv2v --top=darch_cpu_flat \
     core/{darch_decode_pkg,axi_if,darch_alu,darch_arbiter,darch_csr,darch_exu}.sv \
     core/{darch_gpr,darch_icache,darch_idu,darch_ifu,darch_lsu,darch_cpu}.sv \
-    spinal/BlackBox/rtl/darch_cpu_flat.sv > verilog/darch_cpu_flat.v
+    Peripheral/spinal/BlackBox/rtl/darch_cpu_flat.sv > verilog/darch_cpu_flat.v
   grep -q '^module darch_cpu_flat' verilog/darch_cpu_flat.v
 )
 ```
 
-SRAM 为 512×32（2 KiB），宏文件不随本目录发布。需要有授权的本地文件：层级检查只用 `_stub.v`；功能仿真改用厂商行为模型 `.v`；物理实现另需对应的工艺视图。同名模型不要一起编译，也不要把空桩用于功能验证。缺少模型时明确报告阻塞在哪一步。
+SRAM 为 512×32（2 KiB），视图目录为仓库根下的 `Ecosip/ics55_ecos_sram_512x32_m4/`。层级检查只用 `_stub.v`；功能仿真改用厂商行为模型 `.v`；物理实现另需对应的工艺视图。同名模型不要一起编译，也不要把空桩用于功能验证。缺少模型时明确报告阻塞在哪一步。
 
-有 Yosys 和 SRAM 桩文件时，可设置 `SRAM_STUB` 为其完整路径后执行以下检查。此步骤只验证连接与层级，不替代仿真和时序检查。
+以下 Yosys 检查默认使用 `Ecosip/` 下的桩文件，也可用 `SRAM_STUB` 指定其他授权路径。此步骤只验证连接与层级，不替代仿真和时序检查。
 
 ```bash
 (
   set -eu
-  : "${SRAM_STUB:?请先设置为授权的 ics55_ecos_sram_512x32_m4_stub.v 文件路径}"
+  macro=ics55_ecos_sram_512x32_m4
+  SRAM_STUB=${SRAM_STUB:-Ecosip/$macro/verilog/${macro}_stub.v}
   test -f "$SRAM_STUB"
   yosys -p "read_verilog -lib \"$SRAM_STUB\"; read_verilog -sv verilog/Soc.v verilog/darch_cpu_flat.v; hierarchy -check -top Soc; proc; check -assert; select -assert-count 1 t:ics55_ecos_sram_512x32_m4"
 )

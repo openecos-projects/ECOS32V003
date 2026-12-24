@@ -9,7 +9,7 @@ libraryDependencies ++= Seq(
   compilerPlugin("com.github.spinalhdl" %% "spinalhdl-idsl-plugin" % spinalVersion)
 )
 
-// This project lives inside spinal/; never scan project/ or target/ for HDL sources.
+// Only scan HDL sources under Peripheral/spinal, never project/ or target/.
 Compile / unmanagedSourceDirectories := {
   val root = baseDirectory.value
   Seq(root / "BlackBox", root / "Peripheral", root / "Soc")
@@ -17,4 +17,4 @@ Compile / unmanagedSourceDirectories := {
 Compile / unmanagedSources ++= (baseDirectory.value * "*.scala").get
 
 Compile / run / fork := true
-Compile / run / javaOptions += s"-Dspinal.project.root=${baseDirectory.value.getParentFile.getCanonicalPath}"
+Compile / run / javaOptions += s"-Dspinal.project.root=${(baseDirectory.value / ".." / "..").getCanonicalPath}"
