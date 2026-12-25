@@ -1,62 +1,65 @@
 package CPU_TEST.peripheral.Sram
 
-import CPU_TEST.BlackBox.EcosSram512x32
 import CPU_TEST.peripheral.PeripheralConfig
 import spinal.core._
 import spinal.lib._
 import spinal.lib.bus.amba4.axi._
 import spinal.lib.bus.misc.SizeMapping
 
-/** One synchronous macro access per cycle, one response slot per direction. */
+/** AXI4 单端口 SRAM：读写按拍轮流授权，引脚寄存由 Driver 负责。 */
 case class AxiSram(mapping: SizeMapping) extends Component {
   require(mapping.size == 512 * 4 && mapping.base % mapping.size == 0)
   noIoPrefix()
   val io = new Bundle {
     val axi = slave(Axi4(PeripheralConfig.Axi4Cfg))
   }
+
+  val port = Axi4(io.axi.config)
+  port << io.axi.toWriteOnly()
+  val busCtrl = Axi4SlaveFactory(port)
+  val driver = SramDriver()
+
+  // 命令寄存、同步访问、Q 寄存共三拍。发读时预留响应空间，写不受 R 背压影响。
+  val depth = 3
+  val pending = Reg(UInt(log2Up(depth + 1) bits)) init 0
+  val room = pending =/= depth || io.axi.r.fire
   val ar = io.axi.ar.unburstify
-  val aw = io.axi.aw.unburstify
-  val w = io.axi.w
-  val r = io.axi.r
-  val b = io.axi.b
-
-  // Only paired AW/W beats compete for the port. A stalled response must not
-  // prevent progress in the other direction.
-  val readFree = !r.valid || r.ready
-  val writeFree = !b.valid || b.ready
+  when(ar.fire =/= io.axi.r.fire) {
+    pending := Mux(ar.fire, pending + 1, pending - 1)
+  }
   val writeTurn = RegInit(False)
-  ar.ready := readFree && !(aw.valid && w.valid && writeFree && writeTurn)
-  val grantWrite = writeFree && !(ar.valid && readFree && !writeTurn)
-  aw.ready := grantWrite && w.valid
-  w.ready := grantWrite && aw.valid
-  when(ar.fire || w.fire) { writeTurn := ar.fire }
+  val writePending = busCtrl.writeJoinEvent.valid && port.b.isFree
+  port.ar.translateFrom(ar.haltWhen(!room || (writeTurn && writePending))) { (cmd, beat) =>
+    cmd.assignSomeByName(beat.fragment)
+    cmd.len := 0
+  }
+  when(port.b.isStall || ar.fire) { busCtrl.writeHalt() }
+  when(ar.fire || busCtrl.writeOccur) { writeTurn := ar.fire }
 
-  // Check each beat before truncation: a burst can cross the 2 KiB boundary.
+  // 截取字地址前逐拍检查窗口，命中位和原始 LAST 与宏的 Q 对齐。
   val readHit = mapping.hit(ar.addr)
-  val writeHit = mapping.hit(aw.addr)
-  val write = w.fire && writeHit && w.strb.orR
-  val word = Mux(write, aw.addr(10 downto 2), ar.addr(10 downto 2))
-  val ram = EcosSram512x32()
-  val q = ram.access((ar.fire && readHit) || write, write, word, w.data, w.strb)
+  val writeAddr = busCtrl.writeAddress()
+  val writeHit = mapping.hit(writeAddr)
+  val write = busCtrl.writeOccur && writeHit
+  val word = Mux(write, writeAddr(10 downto 2), ar.addr(10 downto 2))
+  driver.dr_access(ar.fire && readHit, write, word, port.w.data, busCtrl.writeByteEnable())
 
-  // Q is already synchronous. The macro is write-through, so save the first
-  // stalled response before a concurrent write can change Q.
-  r.valid := RegNext(ar.fire || r.isStall) init False
-  r.id := RegNextWhen(ar.id, ar.fire)
-  r.last := RegNextWhen(ar.last, ar.fire)
-  val mapped = RegNextWhen(readHit, ar.fire)
-  val held = RegNext(r.isStall) init False
-  val snapshot = RegNextWhen(q, r.isStall && !held)
-  r.data := Mux(mapped, Mux(held, snapshot, q), B(0, 32 bits))
-  r.setOKAY()
-  when(!mapped) { r.setDECERR() }
+  // 工厂的响应级对应命令寄存器。其后两拍元数据跟随宏和 Q，无条件推进。
+  port.r.ready := True
+  when(!RegNext(readHit)) { busCtrl.readRsp.setDECERR() }
+  when(!RegNext(ar.last)) { busCtrl.readRsp.last := False }
+  val result = Stream(Axi4R(io.axi.config))
+  result.valid := Delay(port.r.valid, 2, init = False)
+  result.id := Delay(port.r.id, 2)
+  result.last := Delay(port.r.last, 2)
+  result.resp := Delay(port.r.resp, 2)
+  result.data := Mux(result.isDECERR(), B(0, 32 bits), driver.dr_read_data())
+  // 空队列直通已寄存的 Q；背压时保存所有在途读，包括错误拍。
+  io.axi.r << result.queueLowLatency(depth)
 
-  // One B per burst, retaining any address error until the response is taken.
+  // 工厂 B 寄存器与写引脚同拍装载，最早在宏执行写入的边沿握手。
   val error = RegInit(False)
-  when(b.fire) { error := False }
-  when(w.fire && !writeHit) { error := True }
-  b.valid := RegNext((w.fire && aw.last) || b.isStall) init False
-  b.id := RegNextWhen(aw.id, w.fire && aw.last)
-  b.setOKAY()
-  when(error) { b.setDECERR() }
+  when(port.b.fire) { error := False }
+  when(busCtrl.writeOccur && !writeHit) { error := True }
+  when(error) { port.b.setDECERR() }
 }

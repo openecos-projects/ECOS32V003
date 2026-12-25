@@ -23,7 +23,9 @@ case class PsramDriver(Qspi: QspiMaster) extends Area with PsramDriverApi {
   private val clkHz = ClockDomain.current.frequency.getValue.toLong
   private val resetWait = (clkHz * 30 / 1000000).toInt
   private val tCEM = (clkHz * 3 / 1000000).toInt
-  require(tCEM >= 1 + 2 * (8 + 6 + 8) + 1, "PSRAM read cannot fit in tCEM")
+  // 同频 PHY 每个 SCK 只占一拍；首段另有 load，帧末保留一拍 CS 低。
+  private val wordCycles = 8
+  require(tCEM >= 1 + 8 + 6 + wordCycles + 1, "PSRAM read cannot fit in tCEM")
 
   private object State extends SpinalEnum {
     val init, ready, dummy, firstRead, read, write, endFrame, recover = newElement()
@@ -73,7 +75,7 @@ case class PsramDriver(Qspi: QspiMaster) extends Area with PsramDriverApi {
 
   // 为当前握手、停钟恢复 load、完整数据字和末沿后 CS 保持留出预算。
   // 仅在完整段的末沿或停钟时结束，不截断正在移出的数据。
-  private val closeFrame = cmd || timer > tCEM - (1 + 1 + 2 * 8 + 1)
+  private val closeFrame = cmd || timer > tCEM - (1 + 1 + wordCycles + 1)
   private def spiCommand(opcode: Int): Unit = {
     qspi.dr_io_cs(False)
     qspi.dr_wr_req(B(opcode, 8 bits), 8, QspiMode.Spi, true)

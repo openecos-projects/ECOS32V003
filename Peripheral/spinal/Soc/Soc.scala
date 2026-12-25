@@ -49,9 +49,10 @@ case class Soc(gpioLen: Int = 16) extends Component {
   val uartCtrl = AxiLite4Uart(uartBase)
   // Append RX after I2C to keep the existing timer/SPI/I2C function numbers.
   private val uartRxSlot = gpioLen + 12
-  // No dedicated UART pads. An unrouted RX must idle high, not start a frame.
+  // Unrouted UART RX and active-low SPI slave CSN must both idle high.
+  private val spiCsnSlot = gpioLen + 7
   val ioMux = AxiLite4Mux(muxBase, MuxConfig(pinCount = gpioLen,
-    functionCount = 32.max(uartRxSlot + 1), disconnectedHigh = Set(uartRxSlot)))
+    functionCount = 32.max(uartRxSlot + 1), disconnectedHigh = Set(uartRxSlot, spiCsnSlot)))
   val gtim = AxiLite4Gtim(gtimBase, assumeSimultaneousAwW = true)
   val spi = AxiLite4Spi(spiBase)
   val i2c = AxiLite4I2c(i2cBase)

@@ -221,7 +221,7 @@ case class FlashDriver(Qspi: QspiMaster, cfg: FlashCfg = FlashCfg()) extends Are
             when(qspi.dr_wr_ready()) {
               when(readReq || writeReq || erasePending) {
                 // 已停钟可直接关帧；若本拍才产生末次下降沿，再保持 CS 一拍。
-                when(Qspi.sclk) { cnt := 5 }.otherwise {
+                when(qspi.dr_wr_last_fall()) { cnt := 5 }.otherwise {
                   qspi.dr_io_cs(True)
                   goto(ready)
                 }

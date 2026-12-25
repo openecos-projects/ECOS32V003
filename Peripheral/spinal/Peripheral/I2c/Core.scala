@@ -11,7 +11,6 @@ trait I2cCoreApi {
   def cr_cmd(data: Bits, write: Bool): Bits
   def cr_status(data: Bits, write: Bool): Bits
   def cr_rxdata(data: Bits, write: Bool): Bits
-  def cr_version(data: Bits, write: Bool): Bits
   def cr_irq_en(data: Bits, write: Bool): Bits
   def cr_irq_pending(data: Bits, write: Bool): Bits
   def cr_ownaddr(data: Bits, write: Bool): Bits
@@ -44,7 +43,6 @@ case class I2cCore(io: I2cDriverIo, cfg: I2cDriverConfig = I2cDriverConfig(), wi
     when(write) { ownAddr := data.resized }
     ownAddr
   }
-  override def cr_version(data: Bits, write: Bool): Bits = B(0x49320200L, 32 bits)
 
   override def cr_cmd_ready(): Bool = !driver.dr_busy()
   override def cr_cmd(data: Bits, write: Bool): Bits = {

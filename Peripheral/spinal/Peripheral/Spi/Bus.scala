@@ -1,6 +1,6 @@
 package CPU_TEST.peripheral.Spi
 
-import CPU_TEST.peripheral.Common.{Dio, MmioRegs}
+import CPU_TEST.peripheral.Common.MmioRegs
 import CPU_TEST.peripheral.PeripheralConfig
 import spinal.core._
 import spinal.lib._
@@ -9,27 +9,27 @@ import spinal.lib.bus.amba4.axi._
 import spinal.lib.bus.amba4.axilite._
 import spinal.lib.bus.misc.BusSlaveFactory
 
-case class SpiPins() extends Bundle {
-  val sck, csn, mosi, miso = Dio(1)
-}
-
-case class SpiBus(ADDR_BASE: BigInt, spi: SpiPins, timeoutCycles: Int, withInterrupt: Boolean)(busCtrl: BusSlaveFactory)
+case class SpiBus(ADDR_BASE: BigInt, spi: SpiPins, withInterrupt: Boolean)(busCtrl: BusSlaveFactory)
     extends Area {
-  val core = SpiCore(spi, timeoutCycles, withInterrupt)
+  val core = SpiCore(spi, withInterrupt)
   private val reg = MmioRegs(ADDR_BASE, busCtrl)
   reg.waitWrite(0x00, reg.strb.orR && !core.cr_data_ready())
   reg.waitWrite(0x08, reg.strb.orR && !core.cr_data_ready())
   reg.rw(0x00, core.cr_ctrl)
   reg.rw(0x04, core.cr_clkdiv)
-  // 任一字节有效即发送完整 WDATA，不按接收值合并。
+  // 任一字节有效即按完整 WDATA 启动主机或预装从机，不按接收值合并。
   reg.read(0x08, core.cr_data(reg.data, reg.writing(0x08, reg.strb.orR)))
+  // 已被背压的读响应只属于原队列，切换模式清空 FIFO 后不能再弹新字。
+  private val stale = RegInit(False)
+  stale := False
+  reg.onStall(0x08) { stale := stale || core.cr_mode_change() }
+  reg.onPop(0x08, core.cr_data_valid()) { when(!stale) { core.cr_data_pop() } }
   reg.w1c(0x0c, core.cr_status)
-  busCtrl.read(core.cr_version(reg.data, False), ADDR_BASE + 0x10)
   reg.rw(0x14, core.cr_irq_en)
   reg.w1c(0x18, core.cr_irq_pending)
 }
 
-case class AxiLite4Spi(ADDR_BASE: BigInt, timeoutCycles: Int = 100000, withInterrupt: Boolean = true,
+case class AxiLite4Spi(ADDR_BASE: BigInt, withInterrupt: Boolean = true,
                        assumeSimultaneousAwW: Boolean = true) extends Component {
   noIoPrefix()
   val io = new Bundle {
@@ -39,30 +39,28 @@ case class AxiLite4Spi(ADDR_BASE: BigInt, timeoutCycles: Int = 100000, withInter
   }
   val registerBus = if (assumeSimultaneousAwW) io.axi
                     else io.axi.pipelined(aw = StreamPipe.FULL, w = StreamPipe.FULL)
-  val bus = SpiBus(ADDR_BASE, io.spi, timeoutCycles, withInterrupt)(new AxiLite4SlaveFactory(registerBus, useWriteStrobes = true))
+  val bus = SpiBus(ADDR_BASE, io.spi, withInterrupt)(new AxiLite4SlaveFactory(registerBus, useWriteStrobes = true))
   io.irq := bus.core.cr_irq()
 }
 
-case class Axi4Spi(ADDR_BASE: BigInt, axiConfig: Axi4Config, timeoutCycles: Int = 100000,
-                   withInterrupt: Boolean = true) extends Component {
+case class Axi4Spi(ADDR_BASE: BigInt, axiConfig: Axi4Config, withInterrupt: Boolean = true) extends Component {
   noIoPrefix()
   val io = new Bundle {
     val axi = slave(Axi4(axiConfig))
     val spi = SpiPins()
     val irq = out Bool()
   }
-  val bus = SpiBus(ADDR_BASE, io.spi, timeoutCycles, withInterrupt)(new Axi4SlaveFactory(io.axi))
+  val bus = SpiBus(ADDR_BASE, io.spi, withInterrupt)(new Axi4SlaveFactory(io.axi))
   io.irq := bus.core.cr_irq()
 }
 
-case class Apb3Spi(ADDR_BASE: BigInt, apbConfig: Apb3Config, timeoutCycles: Int = 100000,
-                   withInterrupt: Boolean = true) extends Component {
+case class Apb3Spi(ADDR_BASE: BigInt, apbConfig: Apb3Config, withInterrupt: Boolean = true) extends Component {
   noIoPrefix()
   val io = new Bundle {
     val apb = slave(Apb3(apbConfig))
     val spi = SpiPins()
     val irq = out Bool()
   }
-  val bus = SpiBus(ADDR_BASE, io.spi, timeoutCycles, withInterrupt)(Apb3SlaveFactory(io.apb))
+  val bus = SpiBus(ADDR_BASE, io.spi, withInterrupt)(Apb3SlaveFactory(io.apb))
   io.irq := bus.core.cr_irq()
 }

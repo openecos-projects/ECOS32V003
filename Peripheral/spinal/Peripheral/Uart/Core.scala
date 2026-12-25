@@ -14,7 +14,6 @@ trait UartCoreApi {
   def cr_status(data: Bits, write: Bool): Bits
   def cr_irq_en(data: Bits, write: Bool): Bits
   def cr_irq_pending(data: Bits, write: Bool): Bits
-  def cr_version(data: Bits, write: Bool): Bits
   def cr_data_ready(): Bool
   def cr_data_valid(): Bool
   def cr_data_pop(): Unit
@@ -88,7 +87,6 @@ case class UartCore(dio: AxiUartIo, cfg: UartDriverConfig = UartDriverConfig(),
   override def cr_data_valid(): Bool = rxValid
   override def cr_data_pop(): Unit = pop := True
   override def cr_status(data: Bits, write: Bool): Bits = status
-  override def cr_version(data: Bits, write: Bool): Bits = B(0x55410100L, 32 bits)
 
   private val irqEn = if (irqEnabled) Reg(Bits(6 bits)) init 0 else B(0, 6 bits)
   override def cr_irq_en(data: Bits, write: Bool): Bits = {

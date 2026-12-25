@@ -5,7 +5,7 @@ import spinal.lib._
 
 /** QSPI PHY 配置。
   * @param withDivider true 时生成运行时分频配置寄存器（SCLK 可调）；
-  *                    false 时不生成分频寄存器，SCLK 固定为系统时钟/2（最高频率）。
+  *                    false 时传输期间反相转发系统时钟，空闲停低。
   * @param defaultIo 空闲/不发送时四根 IO 的默认状态，从 bit3 到 bit0：
   *                  1=输出高，0=输出低，-=高阻输入（释放）。
   *                  默认 `M"----"`，即全部释放。
@@ -35,6 +35,8 @@ trait QspiDriverApi {
   def dr_wr_req(data: Bits, scklen: UInt, mode: QspiMode, write: Boolean): Unit
   /** 空闲或末次下降沿可接收请求；同拍提交可续传，不续传时下一拍再释放片选。 */
   def dr_wr_ready(): Bool
+  /** 当前握手沿也是本段最后一个 SCLK 下降沿（区别于已停钟的 idle）。 */
+  def dr_wr_last_fall(): Bool
   def dr_wr_rdata(): Bits
   def dr_io_cs(cs: Bool): Unit
   def dr_cfg_div(div: UInt): Unit
@@ -50,7 +52,7 @@ case class QspiMaster() extends Bundle {
 
 /** Mode 0, MSB first, one request and at most 32 bits per direction.
   * Read RX while idle or at the chain boundary, before the next request clears it.
-  * SCLK = system clock / (2 * (div + 1)); CS is controlled by the caller.
+  * SCLK = fclk / (2 * (div + 1)) with divider, fclk otherwise. CS is caller-controlled.
   */
 case class QspiDriver(Qspi: QspiMaster, cfg: QspiDriverCfg = QspiDriverCfg()) extends Area with QspiDriverApi {
   private object Phase extends SpinalEnum { val idle, load, active = newElement() }
@@ -59,7 +61,6 @@ case class QspiDriver(Qspi: QspiMaster, cfg: QspiDriverCfg = QspiDriverCfg()) ex
   private val rxShift = Reg(Bits(32 bits)) init 0
   private val clocksLeft = Reg(UInt(8 bits)) init 0
 
-  // withDivider=false 时不生成分频寄存器，SCLK 固定最高频率（系统时钟/2）。
   private val configuredDiv: UInt = if (cfg.withDivider) {
     val r = Reg(UInt(8 bits)) init 0
     r.allowUnsetRegToAvoidLatch()
@@ -110,12 +111,19 @@ case class QspiDriver(Qspi: QspiMaster, cfg: QspiDriverCfg = QspiDriverCfg()) ex
 
   private val pinData = Reg(Bits(4 bits)) init 0
   private val pinOen = Reg(Bits(4 bits)) init 0
+  // 分频模式保存 SCLK 电平；同频模式只保存转发使能，在系统上升沿更新。
   private val sck = Reg(Bool()) init False
   private val csn = Reg(Bool()) init True
 
   Qspi.io_o := pinData
   Qspi.io_en := pinOen
-  Qspi.sclk := sck
+  if (cfg.withDivider) {
+    Qspi.sclk := sck
+  } else {
+    // 使能只在转发时钟的低相位更新，不用组合请求直接门控时钟。
+    // SCLK 只送引脚；内部收发和控制仍共用系统时钟。
+    Qspi.sclk := sck && !ClockDomain.current.readClockWire
+  }
   Qspi.csn := csn
 
   private val halfTick = if (cfg.withDivider) divider === activeDiv else True
@@ -123,8 +131,18 @@ case class QspiDriver(Qspi: QspiMaster, cfg: QspiDriverCfg = QspiDriverCfg()) ex
   private val lastFall = phase === Phase.active && sck && clocksLeft === 1 && halfTick
   private val ready = idle || lastFall
   private val continueTransfer = False
+  private val rxNext = if (cfg.spiOnly) {
+    rxShift(30 downto 0) ## Qspi.io_i(1)
+  } else {
+    val serial = rxShift(30 downto 0) ## (Qspi.io_i & rxPins).orR
+    val quad = rxShift(27 downto 0) ## Qspi.io_i
+    Mux(rxEnabled, Mux(rxQuad, quad, serial), rxShift)
+  }
+
   override def dr_wr_ready(): Bool = ready
-  override def dr_wr_rdata(): Bits = rxShift
+  override def dr_wr_last_fall(): Bool = lastFall
+  // 同频时采样与交接在同一沿，末组必须连同之前的 RX 一起返回。
+  override def dr_wr_rdata(): Bits = if (cfg.withDivider) rxShift else Mux(lastFall, rxNext, rxShift)
   override def dr_io_cs(cs: Bool): Unit = csn := cs
   override def dr_cfg_div(div: UInt): Unit = {
     require(div.getWidth <= 8, "QSPI divider is 8 bits")
@@ -196,35 +214,21 @@ case class QspiDriver(Qspi: QspiMaster, cfg: QspiDriverCfg = QspiDriverCfg()) ex
     driveHead(next)
   }
 
-  private def activeStep(): Unit = {
-    when(!sck) {
-      sck := True
-      if (cfg.spiOnly) {
-        rxShift := rxShift(30 downto 0) ## Qspi.io_i(1)
-      } else when(rxEnabled) {
-        when(rxQuad) {
-          rxShift := rxShift(27 downto 0) ## Qspi.io_i
-        }.otherwise {
-          val sample = (Qspi.io_i & rxPins).orR
-          rxShift := rxShift(30 downto 0) ## sample
-        }
+  private def fallingEdge(): Unit = {
+    when(clocksLeft === 1) {
+      when(!continueTransfer) {
+        sck := False
+        clocksLeft := 0
+        phase := Phase.idle
+        pinData := defaultData
+        pinOen := defaultOen
       }
     }.otherwise {
-      sck := False
-      when(clocksLeft === 1) {
-        when(!continueTransfer) {
-          clocksLeft := 0
-          phase := Phase.idle
-          pinData := defaultData
-          pinOen := defaultOen
-        }
-      }.otherwise {
-        clocksLeft := clocksLeft - 1
-        if (cfg.spiOnly) {
-          shiftTx(1)
-        } else when(txEnabled) {
-          when(txQuad) { shiftTx(4) } otherwise { shiftTx(1) }
-        }
+      clocksLeft := clocksLeft - 1
+      if (cfg.spiOnly) {
+        shiftTx(1)
+      } else when(txEnabled) {
+        when(txQuad) { shiftTx(4) } otherwise { shiftTx(1) }
       }
     }
   }
@@ -242,19 +246,23 @@ case class QspiDriver(Qspi: QspiMaster, cfg: QspiDriverCfg = QspiDriverCfg()) ex
       pinOen := (defaultOen & ~managed) | txPins
       driveHead(aligned)
       txShift := aligned
-      if (cfg.withDivider) { divider := 0 }
+      if (cfg.withDivider) { divider := 0 } else { sck := True }
       phase := Phase.active
     }
     is(Phase.active) {
       if (cfg.withDivider) {
         when(halfTick) {
           divider := 0
-          activeStep()
+          sck := !sck
+          when(!sck) { rxShift := rxNext } otherwise { fallingEdge() }
         }.otherwise {
           divider := divider + 1
         }
       } else {
-        activeStep()
+        // 此沿取回上一个下降沿发出的数据，并同时推出下一组。
+        // 续传时调用者取走 rxNext，dr_wr_req 将新段的移位寄存器清零。
+        when(!continueTransfer) { rxShift := rxNext }
+        fallingEdge()
       }
     }
   }

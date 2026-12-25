@@ -39,7 +39,6 @@ case class I2cBus(ADDR_BASE: BigInt, driverCfg: I2cDriverConfig, withInterrupt: 
   reg.read(0x14, core.cr_rxdata(reg.data, False))
   reg.onStall(0x14) { core.cr_rxdata_hold() }
   busCtrl.onRead(ADDR_BASE + 0x14) { core.cr_rxdata_pop() }
-  busCtrl.read(core.cr_version(reg.data, False), ADDR_BASE + 0x18)
   reg.rw(0x1c, core.cr_irq_en)
   reg.w1c(0x20, core.cr_irq_pending)
   reg.rw(0x24, core.cr_ownaddr)
