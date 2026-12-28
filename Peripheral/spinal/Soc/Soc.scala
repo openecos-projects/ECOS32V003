@@ -2,6 +2,7 @@ package CPU_TEST.Soc
 
 import CPU_TEST.BlackBox.Ecos32Core
 import CPU_TEST.SysConfig.Sys
+import CPU_TEST.peripheral.Atim.AxiLite4Atim
 import CPU_TEST.peripheral.Common.Dio
 import CPU_TEST.peripheral.Flash.{AxiFlash, AxiFlashIo}
 import CPU_TEST.peripheral.Gpio.AxiLiteGpio
@@ -20,7 +21,7 @@ import spinal.lib.bus.amba4.axi._
 import spinal.lib.bus.amba4.axilite.AxiLite4Utils._
 import spinal.lib.bus.misc.SizeMapping
 
-/** ECOS32V003: one AXI4 master, on-chip SRAM, Flash XIP, PSRAM and six AXI-Lite peripherals. */
+/** ECOS32V003: one AXI4 master, on-chip SRAM, Flash XIP, PSRAM and seven AXI-Lite peripherals. */
 case class Soc(gpioLen: Int = 16) extends Component {
   require(gpioLen >= 1 && gpioLen <= 32)
   noIoPrefix()
@@ -45,29 +46,36 @@ case class Soc(gpioLen: Int = 16) extends Component {
   val gtimBase = 0x40004000L
   val spiBase  = 0x40005000L
   val i2cBase  = 0x40006000L
+  val atimBase = 0x40007000L
   val gpioCtrl = AxiLiteGpio(gpioBase, gpioLen, withInterrupt = true)
   val uartCtrl = AxiLite4Uart(uartBase)
   // Append RX after I2C to keep the existing timer/SPI/I2C function numbers.
   private val uartRxSlot = gpioLen + 12
   // Unrouted UART RX and active-low SPI slave CSN must both idle high.
   private val spiCsnSlot = gpioLen + 7
+  private val atimSlot = uartRxSlot + 1
   val ioMux = AxiLite4Mux(muxBase, MuxConfig(pinCount = gpioLen,
-    functionCount = 32.max(uartRxSlot + 1), disconnectedHigh = Set(uartRxSlot, spiCsnSlot)))
+    functionCount = 32.max(atimSlot + 9), disconnectedHigh = Set(uartRxSlot, spiCsnSlot)))
   val gtim = AxiLite4Gtim(gtimBase, assumeSimultaneousAwW = true)
+  val atim = AxiLite4Atim(atimBase)
   val spi = AxiLite4Spi(spiBase)
   val i2c = AxiLite4I2c(i2cBase)
 
   val cpu = Ecos32Core()
   cpu.io.clint_sip := False
   cpu.io.clint_tip := False
-  cpu.io.plic_eip := gpioCtrl.io.irq || uartCtrl.io.irq || gtim.io.irq || spi.io.irq || i2c.io.irq
-  gtim.io.itr := 0 // No other timers in this system.
+  val atimIrq = atim.io.irqBreak || atim.io.irqUpdate || atim.io.irqCC || atim.io.irqTriggerCom
+  cpu.io.plic_eip := gpioCtrl.io.irq || uartCtrl.io.irq || gtim.io.irq || spi.io.irq || i2c.io.irq || atimIrq
+  // Register both directions so even reciprocal trigger configurations have no combinational loop.
+  gtim.io.itr := B"000" ## (RegNext(atim.io.trgo) init False)
+  atim.io.itr := B"000" ## (RegNext(gtim.io.trgo) init False)
   val cpuAxi = Axi4(PeripheralConfig.Axi4Cfg)
   cpu.connect(cpuAxi)
 
   // Decode the full address, including holes. The two decoders supply DECERR on misses.
   val peripherals = Seq(gpioBase -> gpioCtrl.io.axi, uartBase -> uartCtrl.io.axi,
-    muxBase -> ioMux.io.axi, gtimBase -> gtim.io.axi, spiBase -> spi.io.axi, i2cBase -> i2c.io.axi)
+    muxBase -> ioMux.io.axi, gtimBase -> gtim.io.axi, spiBase -> spi.io.axi, i2cBase -> i2c.io.axi,
+    atimBase -> atim.io.axi)
   val memories = Seq(flash -> flashCtrl.io.axi, psram -> psramCtrl.io.axi, sram -> sramCtrl.io.axi)
   val regions = memories.map(_._1) :+ SizeMapping(gpioBase, 0x8000)
   val reads = Axi4ReadOnlyDecoder(cpuAxi.config, regions, pendingMax = 1)
@@ -112,7 +120,17 @@ case class Soc(gpioLen: Int = 16) extends Component {
   val serial = Seq(spi.io.spi.sck, spi.io.spi.csn, spi.io.spi.mosi, spi.io.spi.miso,
                    i2c.io.i2c.scl, i2c.io.i2c.sda)
   for ((pins, i) <- serial.zipWithIndex) route(gpioLen + 6 + i, pins)
-  for (i <- uartRxSlot + 1 until ioMux.io.function.length) release(i)
+  for (i <- 0 until 4) route(atimSlot + i, atim.io.ch, i)
+  for (i <- 0 until 3) {
+    val f = ioMux.io.function(atimSlot + 4 + i)
+    f.o(0) := atim.io.chN(i)
+    f.oen(0) := atim.io.chNOe(i)
+  }
+  release(atimSlot + 7)
+  release(atimSlot + 8)
+  atim.io.etr := ioMux.io.function(atimSlot + 7).i(0)
+  atim.io.bkin := ioMux.io.function(atimSlot + 8).i(0)
+  for (i <- atimSlot + 9 until ioMux.io.function.length) release(i)
 
   io.gpio <> ioMux.io.pad
 }

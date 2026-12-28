@@ -1,0 +1,90 @@
+`timescale 1ns/1ps
+module atim_soc_tb;
+  bit clk, resetn, stopClock;
+  bit [15:0] gpio;
+  wire [15:0] pads, oe;
+  wire [3:0] dq, drive;
+  wire cs, sck;
+  reg [3:0] flashIn;
+  Soc dut(.clk(clk),.resetn(resetn),.gpio_i(gpio),.gpio_o(pads),.gpio_oen(oe),
+    .flash_dio_i(flashIn),.flash_dio_o(dq),.flash_dio_oen(drive),.flash_csn_o(cs),.flash_sck_o(sck),
+    .flash_csn_i(1'b1),.flash_sck_i(1'b0),.psram_dio_i(4'b0),.psram_csn_i(1'b1),.psram_sck_i(1'b0));
+  realtime halfPeriod;
+  initial begin
+    if(!$value$plusargs("half=%f",halfPeriod)) halfPeriod=10;
+    forever #(halfPeriod) if(!stopClock) clk=!clk;
+  end
+  // Flash status register QE=1. Decode the six address nibbles, mode A0 and four
+  // dummy clocks on the actual quad bus. The XIP controller shifts each word MSB first.
+  reg [31:0] rom[0:1023];
+  reg [23:0] address;
+  integer quads=0, dataN=0, fetches=0;
+  initial $readmemh("firmware.hex",rom);
+  always @(posedge cs or posedge sck) begin
+    if(cs) begin quads=0; dataN=0; address=0; end
+    else if(drive==15) begin
+      if(quads<6) address={address[19:0],dq};
+      quads++;
+    end else if(quads==8) begin
+      if(dataN==4) fetches++;
+      dataN++;
+    end
+  end
+  always @* begin
+    flashIn=4'hf;
+    // Full-rate PHY samples on the falling edge. dataN includes the current rising edge.
+    if(!cs && quads==8 && dataN>4)
+      flashIn=rom[(address>>2)+((dataN-5)/8)] >> (28-4*((dataN-5)%8));
+  end
+  wire [31:0] stage=dut.sramCtrl.ram.mem[0];
+  integer cycles=0, highs=0, lows=0, lastRise=0;
+  bit previous, checkedPWM;
+  reg [3:0] seen=0;
+  always @(posedge clk) if(resetn) begin
+    cycles++;
+    if(cycles>120000) $fatal(1,"timeout stage=%h fetch=%0d PC request=%h irq=%b",stage,fetches,dut.cpu_axi_araddr,dut.cpu_plic_eip);
+    if(dut.atimIrq) begin
+      if(dut.cpu_plic_eip!==1) $fatal(1,"lost CPU interrupt");
+      seen<=seen|{dut.atim_irqBreak,dut.atim_irqTriggerCom,dut.atim_irqCC,dut.atim_irqUpdate};
+    end
+    if((pads[2:0]&pads[6:4]&oe[2:0]&oe[6:4])!==0) $fatal(1,"shoot-through at GPIO");
+    if(stage===4 && !checkedPWM) begin
+      if(pads[0] && !previous) begin
+        if(lastRise!=0) begin
+          if(cycles-lastRise!=32 || highs!=9 || lows!=17) $fatal(1,"PWM period=%d high=%d comp=%d",cycles-lastRise,highs,lows);
+          checkedPWM=1;
+        end
+        lastRise=cycles; highs=0; lows=0;
+      end
+      highs+=pads[0]; lows+=pads[4];
+    end
+    previous=pads[0];
+  end
+  always @(stage) begin
+    if(stage==='1) $fatal(1,"firmware failure got=%h expected=%h",dut.sramCtrl.ram.mem[2],dut.sramCtrl.ram.mem[3]);
+    if(stage>0 && stage<=9) $display("stage %0d cycle %0d",stage,cycles);
+  end
+  initial begin
+    // Assert an explicit reset edge before the first clock so registered SRAM pins are known.
+    resetn=1; #1 resetn=0;
+    repeat(6) @(negedge clk); resetn=1;
+    wait(stage===1); if(oe!==0 || dut.uartCtrl_dio_rx_i!==1) $fatal(1,"reset GPIO and UART idle");
+    wait(stage===10);
+    if({oe[10],pads[10]}!==2'b11 || dut.uartCtrl_dio_rx_i!==0) $fatal(1,"UART routes");
+    gpio[11]=1; gpio[12]=1; #1;
+    if(dut.uartCtrl_dio_rx_i!==1 || dut.gtim_dio_i[0]!==1) $fatal(1,"legacy RX/GTIM routes");
+    wait(stage===2); if({oe[6:0],pads[6:0]}!=={7'h7f,7'h0f}) $fatal(1,"main routes");
+    wait(stage===3); if({oe[6:0],pads[6:0]}!=={7'h7f,7'h70}) $fatal(1,"complement routes");
+    wait(stage===5); if(!checkedPWM) $fatal(1,"PWM missing");
+    @(negedge clk); stopClock=1; #2 gpio[8]=1; #2;
+    if({oe[6:0],pads[6:0]}!==0) $fatal(1,"BKIN async shutdown");
+    #24 gpio[8]=0; #12; if(oe[6:0]!==0) $fatal(1,"BKIN not latched");
+    stopClock=0;
+    wait(stage===6); if(pads[6:0]!==15) $fatal(1,"manual recovery");
+    wait(stage===7); repeat(5) begin repeat(4) @(negedge clk); gpio[7]=1; repeat(4) @(negedge clk); gpio[7]=0; end
+    wait(stage===8); repeat(4) @(negedge clk); gpio[9]=1;
+    wait(stage===9); if(seen!==15 || dut.cpu_plic_eip!==0 || fetches==0) $fatal(1,"IRQ coverage=%h",seen);
+    $display("PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=%0.2f cycles=%0d",halfPeriod,cycles); $finish;
+  end
+  initial #4000000 $fatal(1,"wall-clock timeout");
+endmodule
