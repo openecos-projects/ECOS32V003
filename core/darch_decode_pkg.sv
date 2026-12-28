@@ -1,5 +1,9 @@
 package darch_decode_pkg;
     
+//-----------------------------------------------------------------
+// Typedef
+//-----------------------------------------------------------------
+
     typedef enum logic [6:0] {
         IDU_OPIMM   =   7'b0010011,
         IDU_OP      =   7'b0110011,
@@ -28,6 +32,7 @@ package darch_decode_pkg;
 
         // alu 操作
         logic               alu_en;
+        logic               alu_mdu;
         logic   [2:0]       alu_args;
         logic   [3:0]       alu_opt;
         logic   [31:0]      imm;
@@ -243,36 +248,51 @@ package darch_decode_pkg;
         result.err = 1'b1;
 
         if (fields.opcode == IDU_OP) begin
-            case ({fields.funct7, fields.funct3})
-                // add
-                10'b0000000_000 : begin result.err = 1'b0; result.alu_opt = 4'b0000; end
+            case (fields.funct7)
+                7'b0000000: begin
+                    case (fields.funct3)
+                        // add
+                        3'b000: begin result.err = 1'b0; result.alu_opt = 4'b0000; end
 
-                // sub
-                10'b0100000_000 : begin result.err = 1'b0; result.alu_opt = 4'b1000; end
+                        // sll
+                        3'b001: begin result.err = 1'b0; result.alu_opt = 4'b0100; end
 
-                // sll
-                10'b0000000_001 : begin result.err = 1'b0; result.alu_opt = 4'b0100; end
+                        // slt
+                        3'b010: begin result.err = 1'b0; result.alu_opt = 4'b0110; result.sign = 1'b1; end
 
-                // slt
-                10'b0000000_010 : begin result.err = 1'b0; result.alu_opt = 4'b0110; result.sign = 1'b1; end
+                        // sltu
+                        3'b011: begin result.err = 1'b0; result.alu_opt = 4'b0110; end
 
-                // sltu
-                10'b0000000_011 : begin result.err = 1'b0; result.alu_opt = 4'b0110; end
+                        // xor
+                        3'b100: begin result.err = 1'b0; result.alu_opt = 4'b0011; end
 
-                // xor
-                10'b0000000_100 : begin result.err = 1'b0; result.alu_opt = 4'b0011; end
+                        // srl
+                        3'b101: begin result.err = 1'b0; result.alu_opt = 4'b0101; end
 
-                // srl
-                10'b0000000_101 : begin result.err = 1'b0; result.alu_opt = 4'b0101; end
+                        // or
+                        3'b110: begin result.err = 1'b0; result.alu_opt = 4'b0010; end
 
-                // sra
-                10'b0100000_101 : begin result.err = 1'b0; result.alu_opt = 4'b1101; end
+                        // and
+                        3'b111: begin result.err = 1'b0; result.alu_opt = 4'b0001; end
 
-                // or
-                10'b0000000_110 : begin result.err = 1'b0; result.alu_opt = 4'b0010; end
+                        default: result.err_code = 4'd2;
+                    endcase
+                end
 
-                // and
-                10'b0000000_111 : begin result.err = 1'b0; result.alu_opt = 4'b0001; end
+                7'b0100000: begin
+                    case (fields.funct3)
+                        // sub
+                        3'b000: begin result.err = 1'b0; result.alu_opt = 4'b1000; end
+
+                        // sra
+                        3'b101: begin result.err = 1'b0; result.alu_opt = 4'b1101; end
+
+                        default: result.err_code = 4'd2;
+                    endcase
+                end
+
+                // 乘除法相关指令
+                7'b0000001: begin result.err = 1'b0; result.alu_mdu = 1'b1; result.alu_opt = {1'b0, fields.funct3}; end
 
                 default: result.err_code = 4'd2;
             endcase

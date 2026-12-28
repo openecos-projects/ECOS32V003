@@ -197,7 +197,7 @@ module darch_csr
         m_mip[7] = m_mip_mtip;
         m_mip[11] = m_mip_meip;
 
-        m_misa = 32'h4000_0100;
+        m_misa = 32'h4000_1100;
 
         m_mvendorid = 32'h7973_7978;
         m_marchid = 32'd25040111;
