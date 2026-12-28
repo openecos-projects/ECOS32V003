@@ -1,0 +1,69 @@
+% !TeX root = ATIM-spec.tex
+\topic{寄存器映射与总线行为}
+\textbf{BUS-01。} 偏移和复位值均为十六进制，间隔 4 字节。CNT、ARR 和 CCRx 使用全部 32 位，DMAR 继承目标位宽。其他寄存器仅低 16 位内的已定义字段有效。表中复位值为建议值。保留位读零写忽略。RW 可读写，W0C 写 0 清除，WO 写 1 触发、读零。硬件更新与软件访问冲突按本节和第 6 节处理。
+
+{\small\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{@{}l l l l l X@{}}
+\toprule\thead 偏移 & 简称 & WCH 参考 & 访问 & 复位 & 主要字段或作用 \\
+\midrule
+00 & CR1 & CTLR1 & RW & 0000 & CKD、ARPE、CMS、DIR、OPM、URS、UDIS、CEN \\
+04 & CR2 & CTLR2 & RW & 0000 & OIS、TI1S、MMS、CCDS、CCUS、CCPC \\
+08 & SMCR & SMCFGR & RW & 0000 & ETP、ECE、ETPS、ETF、MSM、TS、SMS \\
+0C & DIER & DMAINTENR & RW & 0000 & 中断及 DMA 使能 \\
+10 & SR & INTFR & W0C & 0000 & 事件与过捕获标志 \\
+14 & EGR & SWEVGR & WO & 0000 & 单拍软件事件 \\
+18 & CCMR1 & CHCTLR1 & RW & 0000 & 通道 1、2 模式 \\
+1C & CCMR2 & CHCTLR2 & RW & 0000 & 通道 3、4 模式 \\
+20 & CCER & CCER & RW & 0000 & 通道使能和极性 \\
+24 & CNT & CNT & RW & 0000 & 当前计数值 \\
+28 & PSC & PSC & RW & 0000 & 预分频值 \\
+2C & ARR & ATRLR & RW & FFFFFFFF & 32 位自动重载值 \\
+30 & RCR & RPTCR & RW & 0000 & 低 8 位重复计数值 \\
+34 & CCR1 & CH1CVR & RW & 0000 & 通道 1 捕获或比较值 \\
+38 & CCR2 & CH2CVR & RW & 0000 & 通道 2 捕获或比较值 \\
+3C & CCR3 & CH3CVR & RW & 0000 & 通道 3 捕获或比较值 \\
+40 & CCR4 & CH4CVR & RW & 0000 & 通道 4 捕获或比较值 \\
+44 & BDTR & BDTR & RW & 0000 & 刹车与锁定，低 8 位保留 \\
+48 & DCR & DMACFGR & RW & 0000 & DBL[12:8]、DBA[4:0] \\
+4C & DMAR & DMAADR & 间接 & 随目标 & 寄存器序列访问窗口 \\
+50 & DEADTIME & — & RW & 0000 & 低 16 位线性死区拍数 \\
+\bottomrule
+\end{tabularx}}
+\subsection{访问提交与副作用}
+\textbf{写入。} AW 与 W 可以分拍或同拍到达，配对后仅提交一次。WSTRB[3:0] 按小端顺序选择四个字节，未选中字节保持原值。直接与 DMAR 间接访问均须保留有效高半字。SR 未选中字节按全 1 处理。未选中任何有效字节时无副作用。BVALID 必须保持到握手完成。
+
+\textbf{读取。} AR 握手时锁存读数据并执行一次读副作用，背压期间 RDATA 与 RRESP 保持稳定。输入模式 CCRx 只读，读清对应 CCxIF。输出模式读 CCRx 不清标志。读写同址优先返回提交前的值。窗口内未定义或非字对齐地址建议返回 SLVERR 且不改变状态，主机须以对齐地址和字节选通访问。
+
+\textbf{计数冲突 T06.1。} CNT 有效写提交优先于重初始化和自然计数，取消同拍自然步进及其边界、比较和派生事件。写入本身不产生比较事件，不重置分频相位。PWM 按新 CNT 计算。独立捕获与触发仍有效，捕获与读清同拍保留新捕获。修改 CCxS 前应先关闭通道。
+
+\topic{位域、事件和 DMA 请求}
+\subsection{控制寄存器位域速查}
+{\small\begin{tabularx}{\linewidth}{l X}
+\toprule\thead 寄存器 & 位号与字段（未列位保留） \\
+\midrule
+CR1 & 9:8 CKD，7 ARPE，6:5 CMS，4 DIR，3 OPM，2 URS，1 UDIS，0 CEN。中心对齐或编码器模式下 DIR 由硬件更新。\\
+CR2 & 14 OIS4，13:8 依次为 OIS3N、OIS3、OIS2N、OIS2、OIS1N、OIS1。7 TI1S，6:4 MMS，3 CCDS，2 CCUS，0 CCPC。\\
+SMCR & 15 ETP，14 ECE，13:12 ETPS，11:8 ETF，7 MSM，6:4 TS，2:0 SMS。\\
+CCMR1/2 & 奇数通道在低字节，偶数通道在高字节。各字节 1:0 为 CCxS，0 输出、1 直接输入、2 交叉输入、3 TRC。输出时 7 OCxCE，6:4 OCxM，3 OCxPE，2 OCxFE。输入时 7:4 ICxF，3:2 ICxPSC。\\
+CCER & 通道 $x$ 从位 $4(x-1)$ 开始，低到高为 CCxE、CCxP、CCxNE、CCxNP。CH4 无互补使能。输入模式下极性字段按捕获边沿解释。\\
+\bottomrule
+\end{tabularx}}
+\subsection{事件矩阵 EVT-01}
+SR、DIER 和 EGR 的低 8 位分别为事件标志、中断使能和软件事件。IRQ 等于同组各标志与对应使能相与后求或。屏蔽中断不阻止状态记录。
+
+\begin{tabularx}{\linewidth}{l l l l l X}
+\toprule\thead 位 & SR & DIER & EGR & DMA 使能位 & 中断组 \\
+\midrule
+0 & UIF & UIE & UG & 8 & Update \\
+1～4 & CCxIF & CCxIE & CCxG & 9～12 & CC \\
+5 & COMIF & COMIE & COMG & 13 & TriggerCom \\
+6 & TIF & TIE & TG & 14 & TriggerCom \\
+7 & BIF & BIE & BG & 无 & Break \\
+\bottomrule
+\end{tabularx}
+
+\textbf{T06.5。} 所有标志同拍置位优先于清除。输入捕获时，若拍前 CCxIF 为 1 且本通道旧值未在同拍成功锁存到读响应，则置 CCxOF。成功快照返回旧值，CCRx 保存新值，CCxIF 置位。仅有 ARVALID 或写 SR 不算快照。SR[12:9] 为 CC4OF 至 CC1OF，已有标志仅能写 0 清除。UG 受 UDIS、URS 约束，见第 2 节。EGR 事件仅在写入提交时触发一次。
+\subsection{DMA-01 请求与间接访问}
+建议请求在事件采样后输出一拍，连续事件允许连续有效。CCDS 为 0 时按通道事件触发，为 1 时用 UEV 触发已使能的 CC 请求。更新请求按 UIF 的产生条件触发。请求不依赖 SR 是否已清零。脉冲接收能力见 Q4。
+
+DMAR 访问字索引 $DBA+i$，偏移为索引乘 4。写 DCR 清索引，首项 $i=0$。每笔成功访问推进一次，含 $DBL+1$ 项后回绕。DBL 有效范围 0～17。建议仅允许序列覆盖 CR1 至 BDTR，DEADTIME 直接访问。越界报 SLVERR 且不推进。读写共享索引，并发访问先读后写，背压不得重复推进。间接访问继承目标的清除、锁定和触发规则。

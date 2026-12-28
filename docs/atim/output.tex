@@ -1,0 +1,69 @@
+% !TeX root = ATIM-spec.tex
+\topic{互补输出与死区时序}
+\subsection{单通道契约 DT-01}
+CH1～3 各用一套状态机和一个倒计数器，主侧和互补侧分时使用本对计数器。全模块共三个死区计数器，共享 \reg{DEADTIME[15:0]} 配置，可同时处理不同方向的换向。CH4 无死区计数器。逻辑导通请求在应用引脚极性之前必须互斥。关闭一路不能通过反相另一侧的实际引脚来实现。
+
+\begin{center}
+\begin{tikzpicture}[x=9mm,y=8mm,font=\small]
+\foreach \x in {2,9}{\fill[pale] (\x,-.3) rectangle (\x+1.5,5.2);\draw[muted,dashed] (\x,-.35)--(\x,5.2) (\x+1.5,-.35)--(\x+1.5,5.2);\draw[<->,accent] (\x,5.5)--node[above]{$N$ 拍}(\x+1.5,5.5);}
+\foreach \y/\lab in {4.5/OCxREF,2.5/mainOn,0.5/compOn}{\node[anchor=east] at (-.3,\y){\lab};}
+\draw[thick,ink] (0,4)-|(2,5)-|(9,4)--(14,4);
+\draw[very thick,accent] (0,2)-|(3.5,3)-|(9,2)--(14,2);
+\draw[very thick,ink] (0,1)-|(2,0)-|(10.5,1)--(14,1);
+\draw[->,muted] (0,-.6)--(14,-.6) node[right]{时间};
+\foreach \x/\lab in {2/k,3.5/k+N,9/j,10.5/j+N}{\node[below] at (\x,-.6){$\lab$};}
+\end{tikzpicture}
+\end{center}
+{\small\color{muted}图 1\quad 双路使能、无故障时的逻辑请求。浅橙区域内两路关闭。时间轴以 IP 时钟为单位。}
+
+\textbf{换向。} 在第 $k$ 个上升沿采样到新方向，旧侧在该沿后立即为 0。若允许输出且方向持续有效，新侧在第 $k+N$ 个沿后为 1。$N=0$ 时同沿切换。首次使能与故障恢复按新请求处理。死区计数使用 IP 时钟，独立于 PSC、CEN 和计数门控。IP 时钟停振时等待暂停，BKIN 仍可关断。
+
+\textbf{计数规则。} 当 $N>0$ 时，在请求沿装入 N 并记住目标侧。后续每拍若请求仍有效，余值大于 1 时递减，等于 1 时清零并开启目标侧。等待方向由状态机保存。$N=0$ 旁路等待。\par
+\textbf{取消。} 等待期间若方向反转，取消旧请求并从当前拍重新等待。反转与到期同拍时反转优先。禁用、复位或故障取消所有等待。接受新方向时装入当拍写入前的 N，后续改写不影响当前等待。仅使能一路时也按此规则处理，另一侧保持禁止。此项属于 ECOS 提案，见 Q2。
+\subsection{16 位线性死区 DT-02}
+\reg{DEADTIME[15:0]} 为无符号周期数 N，范围 0～65535。每增加 1，延迟增加一个 IP 输入时钟周期。$t_{\mathrm{dead}}=N/f_{\mathrm{clk}}$，不受 CKD 或 PSC 影响。写 0 允许同拍切换。
+
+\begin{tabularx}{\linewidth}{l X r r}
+\toprule\thead 写入值 & N（拍） & 50 MHz & 80 MHz \\
+\midrule
+\reg{0x0001} & 1 & 20 ns & 12.5 ns \\
+\reg{0x0028} & 40 & 800 ns & 500 ns \\
+\reg{0x0100} & 256 & 5.12 微秒 & 3.2 微秒 \\
+\reg{0xFFFF} & 65535 & 1310.7 微秒 & 819.1875 微秒 \\
+\bottomrule
+\end{tabularx}
+
+若要求最小延迟 $t_{\min}$，取 $N=\lceil t_{\min} f_{\mathrm{clk}}\rceil$。超出 65535 时软件应报告无法满足，禁止截断回绕。改变 IP 时钟频率后应重新计算。
+
+\topic{刹车、关断状态与换相}
+\subsection{BDTR 寄存器概览}
+\begin{center}
+\begin{tikzpicture}[x=9mm,y=10mm,font=\footnotesize\sffamily]
+\foreach \x/\lab in {0/MOE,1/AOE,2/BKP,3/BKE,4/OSSR,5/OSSI}{\draw[fill=pale,draw=muted] (\x,0) rectangle ++(1,1);\node at (\x+.5,.5){\lab};\node at (\x+.5,1.3){\pgfmathparse{int(15-\x)}\pgfmathresult};}
+\draw[fill=brand!24,draw=muted] (6,0) rectangle (8,1);\node at (7,.5){LOCK};\node at (7,1.3){9:8};
+\draw[fill=black!5,draw=muted] (8,0) rectangle (16,1);\node at (12,.5){保留};\node at (12,1.3){7:0};
+\end{tikzpicture}
+\end{center}
+\textbf{BRK-01 异步关断。} BKE 使能且 BKIN 达到 BKP 所选电平（1 高、0 低）时，硬件异步锁存禁止状态，强制七路输出按 OUT-01 关断，无需等待时钟沿。满足最小脉宽的故障即使在停钟期间出现并消失，也必须保持关断。时钟域采到锁存故障时清 MOE、置 BIF 并取消旧等待，计数链保持原运行状态。软件 BG 在写提交时同步执行相同关断和状态更新，不依赖 BKE。
+
+\textbf{BRK-02 同步恢复。} BKIN 解除后经两级触发器同步释放，仅产生恢复许可。许可前的开启动作不排队。AOE 默认为 0，须在许可后重新写 MOE；AOE 为 1 时可在许可后的首个有效 UEV 自动置 MOE。清 BIF 不恢复输出。重新使能时按最新生效配置和当前方向执行完整死区。再次故障立即撤销许可并重启同步流程。优先级依次为复位、故障、软件清 MOE、重新使能、正常换向。
+\subsection{输出状态提案 OUT-01（Q1、Q3）}
+对主侧及互补侧分别决定输出使能 OE 与输出值 O。P 为当前侧极性，OIS 为该侧空闲位。表中从上向下首个匹配项生效。OE 为 0 时 O 固定为 0，引脚实际电平取决于外部电路。
+
+\begin{tabularx}{\linewidth}{X l l}
+\toprule\thead 条件 & OE & O \\
+\midrule
+复位中、通道处于输入模式或整对未启用 & 0 & 0 \\
+MOE 关闭或故障，OSSI 为 0 & 0 & 0 \\
+MOE 关闭或故障，OSSI 为 1 & 1 & OIS \\
+MOE 开启，该侧已启用 & 1 & 导通请求异或 P \\
+本侧禁用，对侧启用且 OSSR 为 1 & 1 & P（无效电平）\\
+其他情况 & 0 & 0 \\
+\bottomrule
+\end{tabularx}
+
+CH4 只检查本侧使能。\textbf{T06.7。} 刹车仅禁止输出并取消待导通请求。计数、捕获、TRGO、IRQ、DMA、UEV 与 COM 配置提交仍遵循各自规则。系统须保证 OIS、极性、引脚复用及外部偏置组合确实关闭功率级。端到端关断时限待 Q1 确认。
+\subsection{换相与锁定 COM-01 / LCK-01}
+CCPC 使能时，前三路输出的 CCxE、CCxNE 和 OCxM 先写预装载。COMG 或 CCUS 允许的 TRGI 上升沿将三路配置同步提交。UEV 负责周期与比较值，COM 负责通道控制。两者同拍分别提交，故障仍优先禁止输出。新启用侧经过死区。
+
+LOCK 编码 0～3 表示关闭及三级保护。建议复位后首次写 BDTR 高字节时锁存等级，直至外设复位。一级保护 DEADTIME、BKE、BKP、AOE 与 OIS；二级再保护输出极性及 OSSI/OSSR；三级再保护输出模式及 OCxPE。直接和间接写入遵循同一保护。范围待 Q3 确认。

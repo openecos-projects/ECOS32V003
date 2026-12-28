@@ -1,0 +1,82 @@
+% !TeX root = ATIM-input-review.tex
+\reviewpage{I07}{I07 捕获预分频与事件分发}
+\subsection{推荐 A：分频器放在捕获支路}
+ICxPSC 决定每隔几个合格边沿写入一次 CCRx。每个通道单独计数。备选 B 在分支前统一分频，虽能减少部分下游翻转，却会同时改变触发复位周期和编码器步数，因此不建议用于本设计。
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small,box/.style={draw=ink,rounded corners=1mm,minimum height=9mm,minimum width=32mm},a/.style={->,thick,draw=ink}]
+\node[box] (in) at (0,0) {滤波后电平};
+\node[box] (edge) at (47,0) {边沿与极性};
+\node[box,fill=pale] (psc) at (94,0) {ICxPSC};
+\node[box] (cap) at (94,-19) {CCRx / CCxIF};
+\node[box] (enc) at (0,-19) {编码器 A、B};
+\node[box] (trg) at (47,-19) {触发选择};
+\draw[a] (in)--(edge);\draw[a] (edge)--(psc);\draw[a] (psc)--(cap);\draw[a] (in)--(enc);\draw[a] (edge)--(trg);
+\end{tikzpicture}
+\end{center}
+门控触发还需保留稳定电平。图中只画主要分支。TRC 经触发选择产生事件后可送入 ICxPSC，不能反馈至其自身的触发选择。软件 CCxG 直接按规格捕获拍前 CNT，不推进硬件分频进度。
+
+\begin{tabularx}{\linewidth}{l c c X}
+\toprule\thead ICxPSC & 除数 M & 重装余值 & 从使能后开始编号的捕获事件 \\
+\midrule
+00 & 1 & 0 & 1、2、3、4……\\
+01 & 2 & 1 & 2、4、6、8……\\
+10 & 4 & 3 & 4、8、12、16……\\
+11 & 8 & 7 & 8、16、24、32……\\
+\bottomrule
+\end{tabularx}
+
+\textbf{候选实现。} 每路使用 3 位余值，启用时预置为 $M-1$。只有选中极性的有效事件推进计数。拍前余值为 0 则捕获并重装，否则减一。禁用、切换源、修改极性或分频时重新装入初值。正常 UG 和从模式计数复位不清捕获分频进度。
+\subsection{ETR 有独立的 ETPS}
+建议 ETR 使用同步、极性、ETF 滤波、边沿检测、ETPS 分频的顺序。ETPS 选择每 1、2、4、8 个合格边沿转发一次。外部计数使用选中事件；需要电平的门控模式，建议保留被选中脉冲的有效宽度。禁止把事件脉冲直接当作门控电平。
+
+\callout{已确定 ATIM 先 ETF 后 ETPS，毛刺不推进分频相位。现有 GTIM 保持先 ETPS 后 ETF。}
+
+\reviewpage{I08}{I08 输入速率与延迟预算}
+\textbf{A 统一频率上限。} 便于驱动描述，但无法表达占空比和档位的影响。\textbf{B 分模式约束（推荐）。} 分别规定高电平、低电平和相邻相位边沿间隔。以下数值是数字采样预算，不是芯片引脚实测指标。
+\subsection{脉宽与频率}
+令 $T=1/f_{clk}$，采样周期为 $S T$。在滤波器已经建立基线、理想采样且相位任意时，要覆盖连续 N 次采样，建议高、低电平各留 $W=N S T$ 的窗口。严格短于 $(N-1) S T$ 的同步后脉冲无法覆盖 N 个采样点；中间区域取决于相位。旁路档仍需同步器采到有效电平。
+
+{\small\begin{tabularx}{\linewidth}{l c c X X r}
+\toprule\thead 档位 & S & N & 50 MHz 的 W & 80 MHz 的 W & 80 MHz 方波上界 \\
+\midrule
+0 & 1 & 1 & 20 ns & 12.5 ns & 40 MHz \\
+2 & 1 & 4 & 80 ns & 50 ns & 10 MHz \\
+5 & 2 & 8 & 320 ns & 200 ns & 2.5 MHz \\
+9 & 8 & 8 & 1.28 微秒 & 0.8 微秒 & 625 kHz \\
+F & 32 & 8 & 5.12 微秒 & 3.2 微秒 & 156.25 kHz \\
+F，$d=4$ & 128 & 8 & 20.48 微秒 & 12.8 微秒 & 39.0625 kHz \\
+\bottomrule
+\end{tabularx}}
+
+表中未标注的行取 $d=1$。方波上界为 $1/(2W)$。占空比为 $D$ 时，将每侧裕量记为 $G$，输入频率预算为 $\min(D,1-D)/(W+G)$。表内取 $G=0$。实际需考虑 PAD、时钟偏差、建立保持窗口、抖动和跨域不确定性，不能以表中极限承诺无丢脉冲。
+
+\textbf{例。} 80 MHz 时测量 1 MHz、10\% 占空比输入，最短高电平只有 100 ns。档位 5 需要 200 ns，无法覆盖；档位 2 需要 50 ns，尚留 50 ns 裕量。提高 ICxPSC 不会放宽前端脉宽要求。
+\subsection{延迟与测量误差}
+若同步级数为 K，末级在第 0 拍后改变，滤波器在后续第 1～S 拍首次采样。第 N 次采样在第 $(N-1)S+1$ 至 $NS$ 拍完成。若 CCR 在稳定值改变后的下一拍捕获，再加一拍。旁路档跳过滤波等待。输入至末级另计约 $K-1$ 至 K 拍，不含亚稳态延长。
+
+同相位、同配置的两条路径可以抵消固定延迟，但边沿量化误差仍在。编码器建议两相等深、同档、同相采样，并保证相邻相位边沿间隔大于采样周期加路径偏差裕量；若检测到两位同时翻转，建议忽略本步并在仿真中报出非法跳变。
+
+\reviewpage{checks}{验收清单与评审记录}
+\subsection{建议的验收用例}
+{\small\begin{tabularx}{\linewidth}{l X}
+\toprule\thead 编号 & 激励及可观察判据 \\
+\midrule
+I01 & 异步输入遍历边沿相位。结构检查首级扇出、同步级间组合逻辑及同步链约束。仿真不能证明 MTBF。\\
+I02 & 逐路测试直连、配对交叉、TRC 和 TI1S。CH1/2 同取 TI1 时分别捕获上升与下降沿。检查改路由不产生伪事件。\\
+I03 & 对每个 N 注入 $N-1$、N、$N+1$ 个连续反向样本。检查短脉冲被抑制，达到阈值只翻转一次，反向样本中断后重新累计。\\
+I04 & 交叉覆盖 16 档与三种有效 CKD。检查编码 0 始终旁路、编码 F 最长窗口为 1024 拍。\\
+I05 & 任意时刻重配一路，观察其他四路采样相位不变。相同配置的通道对齐，分别检查 1 和 128 拍间隔。\\
+I06 & 复位时输入保持高，初始化不报上升沿。建立基线后再切换输入，验证单边沿、双边沿和编码器两路同时变化。\\
+I07 & 分别注入 16 个合格边沿，捕获次数应为 16、8、4、2。插入 CCxG 检查分频相位不变。ETR 注入毛刺对比分频次序。\\
+I08 & 在 50/80 MHz 下扫描脉宽与相位，覆盖稳定窗口两侧。记录丢边沿、重复事件、延迟上下界及两通道时间偏差。\\
+\bottomrule
+\end{tabularx}}
+\subsection{联合用例：PWM 输入测量}
+假设时钟 80 MHz，PSC=0，ARR 足够大，两个通道滤波旁路、捕获不分频，输入基线已建立。周期 1000 拍，高电平 250 拍。CH1 直连上升沿捕获并触发从模式复位，CH2 交叉下降沿捕获。若两个分支延迟一致，第二个上升沿应读到 CCR1=1000、CCR2=250，即 80 kHz、25\%。按 T06.3 先捕获再复位。若启用 MSM 或增加事件流水，须重新核对两条路径的延迟差。
+\subsection{评审结论}
+已采用推荐组合\quad \reg{I01=A I02=B I03=A I04=A I05=B I06=B I07=A I08=B}
+
+需补充的应用数据：最短高低电平、编码器相邻边沿间隔、允许的测量误差、MTBF 目标。按 I08 核算具体应用的滤波档位与裕量。
+
+{\footnotesize\color{muted}参考基线\quad ECOS \reg{db9ae23}，\reg{Peripheral/spinal/Peripheral/Gtim/Driver.scala}。面积仅参考 ICS55 v2 9T SVT X1 单元。首版 RTL 验证记录见 validation.md。引脚裕量和工艺签核仍待确认。}
