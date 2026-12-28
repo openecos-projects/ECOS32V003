@@ -4,15 +4,16 @@
 // exu_rd [4:0]
 // exu_imm [31:0]
 //
-// exu_alu_args [2:0] :         pc_opt [0:0] :
+// alu_args [2:0] :             pc_opt [0:0] :
 //      000 rs1, rs2                0 exception
 //      001 rs1, imm                  && exu_jump && !decode.alu_en => mret
 //      010 pc , imm                  && exu_jump => branch
 //      100 csr, rs1                1 pc + 4
 //      101 csr, imm
 //                              exu_jump [0:0] 交换提供给 abt 的 pc <==> rd
-// exu_alu_opt [3:0] :          exu_alu_en [0:0] 是否启用 alu
-//      0000 add
+//
+// alu_opt [3:0] :              alu_en [0:0] 是否启用 alu
+//      0000 add                alu_mdu [0:0] 是否为 mdu 计算
 //      1000 sub
 //      0001 and                csr_wen [0:0]
 //      1001 andn               csr_ren [0:0]
@@ -25,6 +26,8 @@
 //      1110 compare (>=)
 //      0111 equal
 //      1111 not equal
+//
+// MUL/DIV 复用 alu_opt，直接以 funct3 作为 opt 的值
 //
 // sign [0:0] : 是否为无符号操作
 // fencei [0:0] : fencei

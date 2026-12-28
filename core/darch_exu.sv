@@ -79,11 +79,15 @@ module darch_exu
 //-----------------------------------------------------------------
 
     // alu 参数
-    reg                 m_alu_en;
+    reg                 m_alu_valid;
+    reg                 m_alu_mdu;
     reg     [3:0]       m_alu_opt;
     reg     [31:0]      m_alu_arg1;
     reg     [31:0]      m_alu_arg2;
     logic   [31:0]      m_alu_res;
+    logic   [31:0]      m_alu_out;
+    logic               m_alu_ready;
+    logic               m_alu_handshake;
 
     // gpr 参数
     reg                 m_gpr_wen;
@@ -97,7 +101,7 @@ module darch_exu
 
     // 指示 jal jalr branch，通过 pc opt 区分 jal? branch
     reg                 m_jump;
-    logic               m_branch; // 分支是否跳转
+    logic               m_branch;           // 分支是否跳转
     reg     [31:0]      m_imm;
     reg                 m_pc_opt;
 
@@ -107,6 +111,7 @@ module darch_exu
     reg     [1:0]       m_mem_m;
     reg     [31:0]      m_mem_d;
     logic               m_mem_misaligned;
+    logic   [1:0]       m_mem_laddr;        // 低两位地址和
     logic   [3:0]       m_mem_ecode;
 
     // 通用控制参数
@@ -132,7 +137,7 @@ module darch_exu
     // 握手控制
     reg                 m_font;
     reg                 m_back;
-    logic               m_xor_ctrl; // font xor back
+    logic               m_xor_ctl;
 
     // 控制信号
     logic               m_idu_handshake;
@@ -143,13 +148,17 @@ module darch_exu
     logic   [31:0]      m_adder_arg;
     logic   [31:0]      m_adder;
 
+    logic               m_reset;
+
 //-----------------------------------------------------------------
 // External Interface
 //-----------------------------------------------------------------
 
     always_comb begin
-        ed_ready = (!m_xor_ctrl || m_abt_handshake) && !m_raw_lock;
-        ea_valid = m_xor_ctrl; // 单周期执行，开始=结束
+        // 当识别到有效指令后，若有 alu 操作则等待 alu ready
+        // 若无 alu 操作，则默认下一周期完成
+        ed_ready = (!m_xor_ctl || m_abt_handshake) && !m_raw_lock;
+        ea_valid = m_xor_ctl && (!m_alu_valid || m_alu_ready);
     end
 
 
@@ -170,14 +179,13 @@ module darch_exu
         ea_mem_s   = m_sign;
         ea_mem_m   = m_mem_m;
         ea_mem_e   = ce_intr_en || m_mem_misaligned ? 1'b0 : m_mem_e;
-        m_mem_ecode =  m_mem_w ? 4'd6 : 4'd4;
 
-        ea_jmp_en = ce_intr_en ? 1'b0 :             // 中断
-                     m_pc_opt ? m_jump :            // jal jalr
-                     m_alu_en ? m_branch : 1'b0;    // 分支
+        ea_jmp_en = ce_intr_en ? 1'b0 :                 // 中断
+                     m_pc_opt ? m_jump :                // jal jalr
+                     m_alu_valid ? m_branch : 1'b0;     // 分支
 
         ea_jmp_pc = m_pc_opt ? m_alu_res & (~32'b1) :
-                     m_alu_en && m_branch ? m_adder : '0;
+                     m_alu_valid && m_branch ? m_adder : '0;
 
         ea_err_pc      = m_pc;
         ea_err_inst    = m_inst;
@@ -188,7 +196,7 @@ module darch_exu
                           m_err ? m_err_code :                  // 前模块异常
                           m_mem_misaligned ? m_mem_ecode : '0;  // 未对齐访存
 
-        ea_err_ret     = !ce_intr_en && !m_pc_opt && !m_alu_en && m_jump;
+        ea_err_ret     = !ce_intr_en && !m_pc_opt && !m_alu_valid && m_jump;
 
         ea_intr        = ce_intr_en;
 
@@ -200,15 +208,21 @@ module darch_exu
 //-----------------------------------------------------------------
 
     always_comb begin
+        m_xor_ctl = m_font ^ m_back;
+        m_reset = reset || err_refresh;
+
+        m_alu_handshake = m_alu_valid && m_alu_ready;
+        m_alu_res = m_alu_handshake ? m_alu_out : '0;
+
+        // 不等式成立则跳转
+        m_branch        = m_alu_res[0];
+
         m_idu_handshake = de_valid && ed_ready;
         m_abt_handshake = ea_valid && ae_ready;
 
         m_csr_en        = m_csr_wen || m_csr_ren;
 
-        // 不等式成立则跳转
-        m_branch        = m_alu_res[0];
-
-        m_adder_arg     = !m_pc_opt && m_alu_en && m_branch ? m_imm : 32'd4;
+        m_adder_arg     = !m_pc_opt && m_alu_valid ? m_imm : 32'd4;
         m_adder         = m_pc + m_adder_arg;
 
         // raw 锁
@@ -217,19 +231,20 @@ module darch_exu
         m_raw_rs1       = de_decode.gpr_ren[0] && (m_raw_gpr == de_decode.gpr_rs1);
         m_raw_rs2       = de_decode.gpr_ren[1] && (m_raw_gpr == de_decode.gpr_rs2);
         m_raw_lock      = (m_raw_rs1 || m_raw_rs2) && m_raw_gpr != '0;
-
-        m_xor_ctrl      = m_font ^ m_back;
    end
+
 
     // 访存地址对齐判断
     always_comb begin
         m_mem_misaligned = 1'b0;
+        m_mem_laddr = m_alu_arg1[1:0] + m_alu_arg2[1:0];
+        m_mem_ecode =  m_mem_w ? 4'd6 : 4'd4;
 
         if (m_mem_e) begin
             case (m_mem_m)
                 2'b00 : ;
-                2'b01 : m_mem_misaligned = m_alu_res[0];
-                2'b10 : m_mem_misaligned = m_alu_res[1:0] != 2'b0;
+                2'b01 : m_mem_misaligned = m_mem_laddr[0];
+                2'b10 : m_mem_misaligned = m_mem_laddr != 2'b0;
                 2'b11 : ;
                 default:;
             endcase
@@ -242,13 +257,14 @@ module darch_exu
 
     // alu 数据缓存
     always_ff @(posedge clock) begin
-        if (reset || err_refresh) begin
-            m_alu_en <= 1'b0;
+        if (m_reset) begin
+            m_alu_valid <= 1'b0;
         end
         else if (m_idu_handshake) begin
-            m_alu_en <= de_decode.alu_en;
+            m_alu_valid <= de_decode.alu_en;
             m_alu_opt <= de_decode.alu_opt;
             m_imm <= de_decode.imm;
+            m_alu_mdu <= de_decode.alu_mdu;
 
             // alu 参数分配
             case (de_decode.alu_args)
@@ -260,13 +276,13 @@ module darch_exu
                 default: begin m_alu_arg1 <= '0; m_alu_arg2 <= '0; end
             endcase
         end
-        else if (m_abt_handshake) m_alu_en <= 1'b0;
+        else if (m_abt_handshake) m_alu_valid <= 1'b0;
     end
 
 
     // gpr/csr 数据缓存
     always_ff @(posedge clock) begin
-        if (reset || err_refresh) begin
+        if (m_reset) begin
             m_csr_ren <= 1'b0;
             m_gpr_wen <= 1'b0;
             m_csr_wen <= 1'b0;
@@ -282,6 +298,7 @@ module darch_exu
             m_csr_rdata <= ce_rdata;
         end
         else if (m_abt_handshake) begin
+
             m_csr_ren <= 1'b0;
             m_gpr_wen <= 1'b0;
             m_csr_wen <= 1'b0;
@@ -291,7 +308,7 @@ module darch_exu
 
     // 访存参数保持
     always_ff @(posedge clock) begin
-        if (reset || err_refresh) begin
+        if (m_reset) begin
             m_mem_e <= 1'b0;
         end
         else if (m_idu_handshake) begin
@@ -308,7 +325,7 @@ module darch_exu
 
     // 其他数据缓存
     always_ff @(posedge clock) begin
-        if (reset || err_refresh) begin
+        if (m_reset) begin
             m_sign <= 1'b0;
             m_jump <= 1'b0;
             m_pc_opt <= 1'b0;
@@ -333,7 +350,7 @@ module darch_exu
 
     // 错误信息保持
     always_ff @(posedge clock) begin
-        if (reset || err_refresh) begin
+        if (m_reset) begin
             m_err <= 1'b0;
             m_err_code <= '0;
         end
@@ -346,7 +363,7 @@ module darch_exu
 
     // raw 保护
     always_ff @(posedge clock) begin
-        if (reset || err_refresh)
+        if (m_reset)
             m_raw_addr <= '0;
         else if (m_idu_handshake && de_decode.mem_en && !de_decode.mem_type)
             m_raw_addr <= de_decode.gpr_rd; // load 指令触发
@@ -357,12 +374,12 @@ module darch_exu
 
     // font back 流控
     always_ff @(posedge clock) begin
-        if (reset || err_refresh)
+        if (m_reset)
             m_font <= 1'b0;
         else if (m_idu_handshake)
             m_font <= ~m_font;
 
-        if (reset || err_refresh)
+        if (m_reset)
             m_back <= 1'b0;
         else if (m_abt_handshake)
             m_back <= ~m_back;
@@ -372,14 +389,22 @@ module darch_exu
 // Instantiation
 //-----------------------------------------------------------------
 
+    // darch 的 alu 代表着统一的计算单元
+    // 逻辑算术，乘除法，甚至之后的浮点，都会实例化到其中
+    // 感觉这样看着清爽一些
     darch_alu alu
     (
-        .en  (m_alu_en),
-        .opt (m_alu_opt),
-        .arg1(m_alu_arg1),
-        .arg2(m_alu_arg2),
-        .sign(m_sign),
-        .res (m_alu_res)
+        .clock  (clock),
+        .reset  (m_reset),
+        .valid  (m_alu_valid),
+        .finish (m_abt_handshake),
+        .opt    (m_alu_opt),
+        .arg1   (m_alu_arg1),
+        .arg2   (m_alu_arg2),
+        .sign   (m_sign),
+        .mdu    (m_alu_mdu),
+        .ready  (m_alu_ready),
+        .res    (m_alu_out)
     );
 
 endmodule
