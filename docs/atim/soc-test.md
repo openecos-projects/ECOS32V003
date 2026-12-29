@@ -25,9 +25,20 @@ MUX 基址为 `0x40003000`。写 `4 × pad` 选择输出功能，写 `0x100 + 4 
 
 从仓库根目录运行 `Peripheral/spinal/Soc/test/check-atim.sh`。依赖项目标准 JDK、sbt、sv2v 0.0.13、RISC-V GNU binutils、Icarus Verilog 12 和 Yosys 0.52。可通过 `RISCV_PREFIX` 选择交叉工具前缀，默认为 `riscv64-unknown-elf-`。将上述工具加入 PATH。层级检查使用 `Ecosip/` 下的 SRAM 桩，仿真仅编译同目录的厂商行为模型。
 
-- 重新生成 `verilog/Soc.v`，使用仓库 Darch CPU 及 AXI 展平封装。Yosys 层级及 `check -assert` 为 0 个问题，确认 ATIM、GTIM、CPU、SystemFabric 及两种 SRAM 各一个实例。首次运行前用 `Ecosip/fetch-sram.sh` 获取两种 SRAM 宏。
-- [固件](../../Peripheral/spinal/Soc/test/atim.S) 从 `0x20000000` 启动，经过 QSPI、指令缓存和真实总线完成访问。50 MHz 和 80 MHz 均通过，含 DMA 固件的默认顶层每档 37,450 拍（含 GTIM 读捕获边界、重复 CCR 读者拒绝及 SPI 在途帧中止重启），第二测试主机并发时每档 11,695 拍，完成 433 组并发读写及 5,120 字全地址验证。80 MHz 是改变测试时钟周期，生成时工程默认频率仍为 50 MHz。
+- 重新生成 `verilog/Soc.v` 和 `verilog/SocWithMaster.v`，使用仓库 Darch CPU 及 AXI 展平封装。两个顶层的 Yosys 层级及 `check -assert` 均为 0 个问题，确认 ATIM、GTIM、CPU、IFU、仲裁器、SystemFabric 及两种 SRAM 各一个实例，无 `darch_icache`。首次运行前用 `Ecosip/fetch-sram.sh` 获取两种 SRAM 宏。
+- [固件](../../Peripheral/spinal/Soc/test/atim.S) 从 `0x20000000` 启动，经 QSPI XIP 和 AXI 取指。50 MHz 和 80 MHz 均通过。默认顶层含 DMA、GTIM 读捕获边界、重复 CCR 读者拒绝及 SPI 在途帧中止重启。第二测试主机完成 729 组并发读写及 5,120 字全地址验证。80 MHz 仅改变测试时钟周期，生成时工程默认频率仍为 50 MHz。
 - 验证 UART 分频寄存器及 TX/RX 路由、GTIM CH1 输入、GTIM 与 ATIM 地址隔离、七路输出及互补互斥。CH4 驱动时，另两路写 32 和 `0xff` 均读回 32，输出和使能均为 0。ARR=31、CCR1=12、死区 3 拍时，实测周期 32 拍，主侧导通 9 拍，互补侧 17 拍。
 - 在时钟停振期间从 GPIO8 注入故障，确认七路关断并保持。复钟后 CPU 响应中断并手动重新使能。另验证 ETR 的 5 次计数、CH1 捕获 `0x80000001`、读清标志。刹车、更新、捕获比较、换相、触发累计进入处理程序 5 次。
 - 双向各验证两次 UG。另逐拍统计主端 TRGO 并与 CPU 读回的从端 CNT 比较：中心对齐 ARR=1 和 ARR=2 加 MSM 两种模式下，每个有效拍均计数一次。使能与强制 OC1REF 持续高时均只计一次；门控模式按高电平持续拍数计数。
 - [测试平台](../../Peripheral/spinal/Soc/test/atim_soc_tb.sv) 使用简化 QSPI 只读模型和 ICS55 SRAM 厂商行为模型，PSRAM 未参与测试。未执行整机物理时序或功率级关断实测。SpinalHDL 对 SRAM 响应队列、UART 和 SPI FIFO 给出异步读写优先级警告。测试产物位于 `Peripheral/spinal/target/atim-soc/`。
+
+## 无 ICache 取指回归
+
+测试区分取指、CPU 数据访问和 DMA。检查取指使用 ID 0、32 位单拍 AXI 读，背压期间地址稳定，跳转或中断后丢弃失效响应，并逐条比对进入译码的 PC、指令和 ROM 内容。以下统计截至固件写入成功标记，两档频率结果相同。
+
+| 配置 | 原周期数（`bf800ff`，带 ICache） | 无 ICache 周期数 | 取指 AR 握手 | 重复地址有效返回 | 丢弃的旧响应 |
+|---|---:|---:|---:|---:|---:|
+| `Soc` | 37,450 | 50,491 | 4,222 | 1,893 | 656 |
+| `SocWithMaster` | 11,695 | 19,679 | 1,562 | 501 | 223 |
+
+两种配置的取指 AR 至 R 握手间隔均为 1～1,585 拍，包含启动过程。Flash 控制器仍保留单字缓存和顺序预取，CPU 重新发出 AXI 读不意味着必然开启新的 QSPI 帧。上述周期仅反映这两组固件及仿真负载。

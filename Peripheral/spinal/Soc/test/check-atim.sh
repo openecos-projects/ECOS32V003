@@ -9,11 +9,11 @@ sram0=Ecosip/$bank0/verilog/$bank0
 sram1=Ecosip/$bank1/verilog/$bank1
 mkdir -p "$out"
 (cd Peripheral/spinal && sbt 'runMain CPU_TEST.Soc.GenerateSoc' 'runMain CPU_TEST.Soc.GenerateFabricTest')
-sv2v --top=darch_cpu_flat core/{darch_decode_pkg,axi_if,darch_adder,darch_div,darch_lzc,darch_mul,darch_qtab,darch_alu,darch_arbiter,darch_csr,darch_exu,darch_gpr,darch_icache,darch_idu,darch_ifu,darch_lsu,darch_cpu}.sv Peripheral/spinal/BlackBox/rtl/darch_cpu_flat.sv > "$out/cpu.v"
+sv2v --top=darch_cpu_flat core/{darch_decode_pkg,axi_if,darch_adder,darch_div,darch_lzc,darch_mul,darch_qtab,darch_alu,darch_arbiter,darch_csr,darch_exu,darch_gpr,darch_idu,darch_ifu,darch_lsu,darch_cpu}.sv Peripheral/spinal/BlackBox/rtl/darch_cpu_flat.sv > "$out/cpu.v"
 for top in Soc SocWithMaster; do
   dmaCount=1
   if [[ $top == SocWithMaster ]]; then dmaCount=0; fi
-  yosys -ql "$out/$top.log" -p "read_verilog -lib ${sram0}_stub.v ${sram1}_stub.v; read_verilog -sv $out/cpu.v verilog/$top.v; hierarchy -check -top $top; proc; check -assert; select -assert-count $dmaCount t:DmaController; select -assert-count 1 t:SystemFabric; select -assert-count 1 t:AxiLite4Atim; select -assert-count 1 t:AxiLite4Gtim; select -assert-count 1 t:darch_cpu_flat; select -assert-count 1 t:$bank0; select -assert-count 1 t:$bank1"
+  yosys -ql "$out/$top.log" -p "read_verilog -lib ${sram0}_stub.v ${sram1}_stub.v; read_verilog -sv $out/cpu.v verilog/$top.v; hierarchy -check -top $top; proc; check -assert; select -assert-count $dmaCount t:DmaController; select -assert-count 1 t:SystemFabric; select -assert-count 1 t:AxiLite4Atim; select -assert-count 1 t:AxiLite4Gtim; select -assert-count 1 t:darch_cpu_flat; select -assert-count 1 t:darch_ifu; select -assert-count 1 t:darch_arbiter; select -assert-none t:darch_icache; select -assert-count 1 t:$bank0; select -assert-count 1 t:$bank1"
 done
 python3 Peripheral/spinal/bench/xbar/sim.py --production
 prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}

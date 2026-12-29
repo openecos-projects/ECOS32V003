@@ -69,7 +69,7 @@ CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/
   mkdir -p verilog
   sv2v --top=darch_cpu_flat \
     core/{darch_decode_pkg,axi_if,darch_adder,darch_div,darch_lzc,darch_mul,darch_qtab,darch_alu,darch_arbiter,darch_csr,darch_exu}.sv \
-    core/{darch_gpr,darch_icache,darch_idu,darch_ifu,darch_lsu,darch_cpu}.sv \
+    core/{darch_gpr,darch_idu,darch_ifu,darch_lsu,darch_cpu}.sv \
     Peripheral/spinal/BlackBox/rtl/darch_cpu_flat.sv > verilog/darch_cpu_flat.v
   grep -q '^module darch_cpu_flat' verilog/darch_cpu_flat.v
 )

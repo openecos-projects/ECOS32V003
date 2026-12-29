@@ -20,7 +20,7 @@
 \section{系统目标与阅读索引}
 \textbf{S01 产品定位。} 面向嵌入式控制，功能规模参照 CH32V103。首版以 ICS55 MPC 验证为目标，采用 Darch RV32IM、外部 Flash XIP、片上 SRAM 与可扩展 PSRAM。目标主频 80 MHz。软件遵循 ECOS 寄存器与中断约定。
 
-\note{实现基线为 AXI4 双主机、20 KiB 双 Bank SRAM、八通道 DMA 和 ATIM。当前 CPU 仍有指令缓存，外部中断共享。无缓存、PLIC、CLINT、IWDG 等为规划目标，非已接入功能。}
+\note{当前已接入无缓存 Darch CPU、AXI4 双主机互联、20 KiB 双 Bank SRAM、八通道 DMA 和 ATIM。外部中断仍共享，PLIC、CLINT、IWDG 等为规划目标。}
 \begin{center}
 \begin{tikzpicture}[x=1mm,y=1mm,font=\small,box/.style={draw=ink,rounded corners=1mm,minimum width=32mm,minimum height=10mm,align=center},bus/.style={box,fill=pale,draw=accent,minimum width=146mm},path/.style={thick,draw=ink,->}]
 \node[box] (cpu) at (-37,0) {Darch CPU};
@@ -44,15 +44,15 @@ S18 & 功能验收和系统性能测量 & \pageref{accept}～\pageref{performanc
 
 \topic{处理器、互联与数据搬运}\label{fabric}
 \subsection{S02 CPU 接口}
-CPU 团队维护内核。SoC 保留单个 AXI4 主接口、32 位地址与数据、现有复位向量和 MEIP、MTIP、MSIP 三类中断输入。保留现有 CPU 突发事务支持。CPU 原生 ID 为 4 位，当前 LSU 发出 ID 0。若 CPU 开始使用其他 ID，须复核封装的 ID 缩位和响应路由。
+CPU 团队维护内核。SoC 保留单个 AXI4 主接口、32 位地址与数据、现有复位向量和 MEIP、MTIP、MSIP 三类中断输入。互联保留突发支持，当前 CPU 只发单拍请求。CPU 原生 ID 为 4 位，LSU 发出 ID 0。若 CPU 使用其他 ID，须复核封装的 ID 缩位和响应路由。
 \subsection{S03 Crossbar 与 S04 轮询}
 CPU 与 DMA 访问不同目标时应可并行。例如 CPU 等待 Flash 返回时，DMA 可以在外设与 SRAM 之间传输。两个主机争用同一目标时，按已获服务的事务轮流授权。只有一方请求时允许连续服务。已开始的突发不在中途换主，背压期间保持事务归属。
 
 轮询保证的公平性以目标持续取得进展为前提。单端口 SRAM 的读写仍需仲裁。共享外设桥可能让不同寄存器访问互相等待。回归须覆盖长突发、读写背压和跨主机响应归属。
-\subsection{S05 双 Bank SRAM 与 S06 无缓存目标}
+\subsection{S05 双 Bank SRAM 与 S06 无缓存 CPU}
 CPU 与 DMA 可访问连续的 20 KiB SRAM。两组独立仲裁，各用一个 ICS55 单端口宏。Bank 0 为 $2048\times32$ 位（8 KiB），Bank 1 为 $3072\times32$ 位（12 KiB）。地址边界见 S12。
 
-目标 CPU 无 ICache、无 DCache。当前 ICache 由 CPU 团队后续移除。软件在 DMA 传输前后仍需明确缓冲区所有权和访问顺序。无缓存版本须重新测量 XIP 取指延迟，已有启动用例不能替代这一测量。
+当前 CPU 无 ICache、无 DCache。取指与数据访问共用 LSU，重复执行同一地址也会重新发起 AXI 读取。流水线刷新后，已发出的旧取指仍等待读响应并丢弃结果。软件在 DMA 传输前后仍需明确缓冲区所有权和访问顺序。
 \subsection{S07 外设接口与 S08 DMA}
 普通外设采用 AXI4-Lite。DMA 通过从接口接收 CPU 配置，使用独立 AXI4 主接口搬运数据。八通道共用单引擎，四级固定优先级，同级逐项轮询。通道调度与 S04 总线仲裁相互独立。
 

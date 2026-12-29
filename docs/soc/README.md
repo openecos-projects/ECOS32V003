@@ -2,7 +2,7 @@
 
 [阅读六页 PDF](SOC-architecture.pdf) · [架构源文件](SOC-architecture.tex) · [验收计划](acceptance.tex)
 
-本规格书记录 S01～S18 的设计决策。文中“已接入”以 [ATIM 集成快照 33b7742](https://github.com/openecos-projects/ECOS32V003/commit/33b7742e2bf0992a87ed193f6fa1f9647dca5218) 为准，相关实现见 [PR #2](https://github.com/openecos-projects/ECOS32V003/pull/2)。双主机互联、双 Bank SRAM、无缓存 CPU 和 DMA 等属于目标架构。S18 列出验收计划，实际性能门槛待测量后评审。
+本规格书记录 S01～S18 的设计决策。当前已接入[无缓存 Darch CPU](../../core/darch_cpu.sv)、AXI4 双主机互联、20 KiB 双 Bank SRAM、八通道 DMA 和 ATIM。功能回归见[整机测试结果](../atim/soc-test.md)。S18 列出验收计划，实际性能门槛待测量后评审。
 
 | 页码 | 内容 |
 |---|---|

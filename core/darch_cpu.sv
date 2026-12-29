@@ -17,22 +17,22 @@ module darch_cpu
     axi_if.master           axi_m
 );
 
-    // (icache : ih)    (ifu : f)   (arbiter : a)   (idu : d) 
-    // (csr : c)        (gpr : g)   (lsu : l)       (exu : e)
-    // (pmc : p)
+    // (ifu : f)    (idu : d)   (exu : e)   (arbiter : a)
+    // (csr : c)    (gpr : g)   (lsu : l)   (pmc : p)
 
 //-----------------------------------------------------------------
 // Logic Signal
 //-----------------------------------------------------------------
 
-    // ifu -> icache
-    logic               fih_valid;
-    logic   [31:0]      fih_addr;
+    // ifu -> arbiter
+    logic               fa_valid;
+    logic   [31:0]      fa_addr;
 
-    // icache -> ifu
-    logic               ihf_ready;
-    logic   [31:0]      ihf_inst;
-    logic               ihf_err;
+    // arbiter -> ifu
+    logic               af_ready;
+    logic   [31:0]      af_inst;
+    logic               af_err;
+    logic   [31:0]      af_jmp_pc;
 
     // ifu -> idu
     logic               fd_valid;
@@ -103,18 +103,6 @@ module darch_cpu
     logic               ae_wb_en;
     logic   [4:0]       ae_wb_gpr;
 
-    // icache -> arbiter
-    logic               iha_rvalid;
-    logic   [31:0]      iha_raddr;
-    logic   [7:0]       iha_rlen;
-    logic               iha_rburst;
-    logic   [1:0]       iha_rmask;
-
-    // arbiter -> icache
-    logic               aih_rready;
-    logic   [31:0]      aih_rdata;
-    logic               aih_rerr;
-
     // arbiter -> lsu
     logic               al_rvalid;
     logic   [31:0]      al_raddr;
@@ -153,10 +141,6 @@ module darch_cpu
     logic   [31:0]      cf_epc;
     logic   [31:0]      cf_tvec;
 
-    // arbiter -> ifu
-    logic               af_jmp;
-    logic   [31:0]      af_jmp_pc;
-
     // 全局指令提交与流水线控制信号
     logic   [31:0]      end_pc;
     logic   [31:0]      end_inst;
@@ -167,7 +151,6 @@ module darch_cpu
     logic               err_except;
     logic   [3:0]       err_code;
     logic               err_ret;
-    logic               icache_fence;
 
 //-----------------------------------------------------------------
 // External Interface
@@ -189,11 +172,11 @@ module darch_cpu
         .clock          (clock),
         .reset          (reset),
 
-        .fih_valid      (fih_valid),
-        .ihf_ready      (ihf_ready),
-        .fih_addr       (fih_addr),
-        .ihf_inst       (ihf_inst),
-        .ihf_err        (ihf_err),
+        .fa_valid       (fa_valid),
+        .af_ready       (af_ready),
+        .fa_addr        (fa_addr),
+        .af_inst        (af_inst),
+        .af_err         (af_err),
 
         .fd_valid       (fd_valid),
         .df_ready       (df_ready),
@@ -203,45 +186,12 @@ module darch_cpu
         .fd_inst_ecode  (fd_inst_ecode),
 
         .err_refresh    (err_refresh),
-        .af_jmp         (af_jmp),
         .af_jmp_pc      (af_jmp_pc),
         .err_except     (err_except),
         .err_intr       (err_intr),
         .cf_tvec        (cf_tvec),
         .err_ret        (err_ret),
-        .cf_epc         (cf_epc),
-        .end_pc         (end_pc),
-        .icache_fence   (icache_fence)
-    );
-
-
-    // ICACHE
-    darch_icache #(
-        .BLOCK_INSTS    (4),
-        .BLOCK_NUMS     (2),
-        .ICACHE_BURST   (0)
-    ) icache
-    (
-        .clock          (clock),
-        .reset          (reset),
-
-        .fih_valid      (fih_valid),
-        .ihf_ready      (ihf_ready),
-        .fih_addr       (fih_addr),
-        .ihf_inst       (ihf_inst),
-        .ihf_err        (ihf_err),
-
-        .iha_rvalid     (iha_rvalid),
-        .aih_rready     (aih_rready),
-        .aih_rdata      (aih_rdata),
-        .iha_raddr      (iha_raddr),
-        .iha_rlen       (iha_rlen),
-        .iha_rburst     (iha_rburst),
-        .iha_rmask      (iha_rmask),
-        .aih_rerr       (aih_rerr),
-
-        .icache_fence   (icache_fence),
-        .err_refresh    (err_refresh)
+        .cf_epc         (cf_epc)
     );
 
 
@@ -405,14 +355,11 @@ module darch_cpu
         .la_werr        (la_werr),
         .la_wfinish     (la_wfinish),
 
-        .iha_rvalid     (iha_rvalid),
-        .aih_rready     (aih_rready),
-        .aih_rdata      (aih_rdata),
-        .iha_raddr      (iha_raddr),
-        .iha_rlen       (iha_rlen),
-        .iha_rburst     (iha_rburst),
-        .iha_rmask      (iha_rmask),
-        .aih_rerr       (aih_rerr),
+        .fa_valid       (fa_valid),
+        .af_ready       (af_ready),
+        .fa_addr        (fa_addr),
+        .af_inst        (af_inst),
+        .af_err         (af_err),
 
         .ea_valid       (ea_valid),
         .ae_ready       (ae_ready),
@@ -453,7 +400,6 @@ module darch_cpu
         .ac_waddr       (ac_waddr),
         .ac_wdata       (ac_wdata),
 
-        .af_jmp         (af_jmp),
         .af_jmp_pc      (af_jmp_pc),
 
         .end_pc         (end_pc),
@@ -466,8 +412,7 @@ module darch_cpu
         .err_intr       (err_intr),
         .err_except     (err_except),
         .err_code       (err_code),
-        .err_ret        (err_ret),
-        .icache_fence   (icache_fence)
+        .err_ret        (err_ret)
     );
 
 

@@ -77,11 +77,58 @@ module atim_soc_tb;
   `include "board.svh"
   assign board={sdaBus,sclBus,gpio[13:11],oe[10] ? pads[10] : 1'b1,gpio[9:0]};
 `endif
+  // Track instruction reads separately from CPU loads and DMA reads of the same ROM.
+  bit ifStalled, ifPending, discard, wordReady;
+  bit [2047:0] seenPC;
+  reg [31:0] ifPC, wordPC;
+  integer ifStart, minWait=120000, maxWait=0, ifReads=0, refetches=0, drops=0;
+  task automatic checkFetch;
+    begin
+      if(dut.cpu.core.fd_valid && dut.cpu.core.df_ready && !dut.cpu.core.err_refresh) begin
+        if(!wordReady || dut.cpu.core.fd_pc!==wordPC || dut.cpu.core.fd_inst!==rom[wordPC[12:2]])
+          $fatal(1,"decode without matching AXI instruction at %h",dut.cpu.core.fd_pc);
+        wordReady=0;
+      end
+      // A redirect may occur while the old AR is stalled, before its handshake.
+      if(ifStalled && (dut.cpu.axi_arvalid!==1 || dut.cpu.axi_araddr!==ifPC))
+        $fatal(1,"XIP fetch withdrawn or changed under backpressure at %h",ifPC);
+      if(dut.cpu.axi_arvalid && !dut.cpu.core.arbiter.m_working) begin
+        if(ifPending || dut.cpu.axi_arlen!==0 || dut.cpu.axi_arsize!==2 || dut.cpu.axi_arburst!==0 ||
+           dut.cpu.axi_araddr[31:13]!==19'h10000 || dut.cpu.axi_araddr[1:0]!==0)
+          $fatal(1,"invalid single-word XIP fetch at %h",dut.cpu.axi_araddr);
+        ifPC=dut.cpu.axi_araddr;
+        ifStalled=!dut.cpu.axi_arready;
+        if(dut.cpu.axi_arready) begin ifPending=1; ifStart=cycles; ifReads++; end
+      end
+      if(dut.cpu.core.err_refresh) begin
+        wordReady=0;
+        if(ifStalled || ifPending) discard=1;
+      end
+      if(dut.cpu.core.af_ready && !(ifPending && dut.cpu.axi_rvalid && dut.cpu.axi_rready))
+        $fatal(1,"IFU accepted an instruction without an AXI response");
+      if(ifPending && dut.cpu.axi_rvalid && dut.cpu.axi_rready) begin
+        if(dut.cpu.axi_rlast!==1 || dut.cpu.axi_rid!==0 || dut.cpu.axi_rresp!==0 ||
+           dut.cpu.axi_rdata!==rom[ifPC[12:2]] || dut.cpu.core.af_ready!==(!discard))
+          $fatal(1,"bad XIP response at %h data=%h discard=%b ready=%b",
+            ifPC,dut.cpu.axi_rdata,discard,dut.cpu.core.af_ready);
+        if(cycles-ifStart<minWait) minWait=cycles-ifStart;
+        if(cycles-ifStart>maxWait) maxWait=cycles-ifStart;
+        if(discard) drops++;
+        else begin
+          if(seenPC[ifPC[12:2]]) refetches++;
+          seenPC[ifPC[12:2]]=1;
+          wordPC=ifPC; wordReady=1;
+        end
+        ifPending=0; discard=0;
+      end
+    end
+  endtask
   always @(posedge clk) if(resetn) begin
     cycles++;
     if(cycles>120000) $fatal(1,"timeout stage=%h fetch=%0d PC request=%h irq=%b",stage,fetches,dut.cpu_axi_araddr,dut.cpu_plic_eip);
     if((dut.cpu.axi_arvalid && dut.cpu.axi_arid!==0) || (dut.cpu.axi_awvalid && dut.cpu.axi_awid!==0))
       $fatal(1,"CPU no longer uses fixed AXI ID 0");
+    if(!dut.cpu.reset) checkFetch();
     if(dut.atimIrq) begin
       if(dut.cpu_plic_eip!==1) $fatal(1,"lost CPU interrupt");
       seen<=seen|{dut.atim_irqBreak,dut.atim_irqTriggerCom,dut.atim_irqCC,dut.atim_irqUpdate};
@@ -126,6 +173,9 @@ module atim_soc_tb;
     for(mode=0;mode<5;mode++) checkCascade(20+mode);
     for(mode=0;mode<5;mode++) checkCascade(30+mode);
     wait(stage===9); if(seen!==15 || dut.cpu_plic_eip!==0 || fetches==0) $fatal(1,"IRQ coverage=%h",seen);
+    if(!refetches || !drops) $fatal(1,"missing repeated fetch or in-flight flush");
+    $display("PASS uncached XIP: AR=%0d repeated=%0d discarded=%0d AR-to-R=%0d..%0d cycles",
+      ifReads,refetches,drops,minWait,maxWait);
 `ifndef SECOND_MASTER
     if(dut.fabric.sram0.ram.mem[1]!==6 || !i2cDone || completions!=64 || !faultsChecked)
       $fatal(1,"DMA test incomplete");

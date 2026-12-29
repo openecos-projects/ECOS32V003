@@ -5,12 +5,12 @@ module darch_ifu
     input   logic               clock,
     input   logic               reset,
 
-    // 取指请求 icache 交互
-    output  logic               fih_valid,
-    input   logic               ihf_ready,
-    output  logic   [31:0]      fih_addr,
-    input   logic   [31:0]      ihf_inst,
-    input   logic               ihf_err,        // 取指异常，当 ifu 握手时有效
+    // arbiter 取指信号
+    output  logic               fa_valid,
+    input   logic               af_ready,
+    output  logic   [31:0]      fa_addr,
+    input   logic   [31:0]      af_inst,
+    input   logic               af_err,         // 取指异常，当 ifu 握手时有效
 
     // idu 交互
     output  logic               fd_valid,
@@ -23,8 +23,7 @@ module darch_ifu
     // 跳转/异常/中断/fencei 都会使 err_refresh 置高
     input   logic               err_refresh,    // 刷新使能
 
-    // 跳转
-    input   logic               af_jmp,
+    // 跳转或 fencei 后的取指地址
     input   logic   [31:0]      af_jmp_pc,
 
     // 异常/中断
@@ -33,11 +32,7 @@ module darch_ifu
     input   logic   [31:0]      cf_tvec,        // 异常处理地址
 
     input   logic               err_ret,        // 异常处理返回
-    input   logic   [31:0]      cf_epc,
-
-    //  fencei
-    input   logic   [31:0]      end_pc,         // 当 fencei 触发时，更新 pc + 4
-    input   logic               icache_fence
+    input   logic   [31:0]      cf_epc
 );
 
 //-----------------------------------------------------------------
@@ -48,7 +43,7 @@ module darch_ifu
     reg                 m_font;
     reg                 m_back;
     logic               m_xor_ctrl; // font xor back
-    logic               m_ich_handshake;
+    logic               m_abt_handshake;
     logic               m_idu_handshake;
 
     reg     [31:0]      m_if_pc;        // 当前取指 pc
@@ -68,10 +63,10 @@ module darch_ifu
 // External Interface
 //-----------------------------------------------------------------
 
-    // icache 交互
+    // arbiter 交互
     always_comb begin
-        fih_valid   =   (m_xor_ctrl || m_idu_handshake) && !m_stop;
-        fih_addr    =   m_idu_handshake ? m_next_pc : m_if_pc;
+        fa_valid    =   (m_xor_ctrl || m_idu_handshake) && !m_stop;
+        fa_addr     =   m_xor_ctrl ? m_if_pc : m_next_pc;
     end
 
 
@@ -90,11 +85,11 @@ module darch_ifu
 
     always_comb begin
         m_if_misaligned =   m_if_pc[1:0] != 2'b0;
-        m_stop          =   m_if_err || m_if_misaligned;
+        m_stop          =   reset || err_refresh || m_if_err || m_if_misaligned;
         m_next_pc       =   m_if_pc + 32'd4;
 
         m_idu_handshake =   fd_valid && df_ready;
-        m_ich_handshake =   fih_valid && ihf_ready;
+        m_abt_handshake =   fa_valid && af_ready;
 
         m_xor_ctrl      =   m_font ^ m_back;
     end
@@ -117,11 +112,11 @@ module darch_ifu
             m_if_err <= 1'b1;
             m_if_ecode <= 4'd0;
         end
-        else if (m_ich_handshake) begin
+        else if (m_abt_handshake) begin
             // 取指完成
-            m_inst <= ihf_inst;
+            m_inst <= af_inst;
             // 取指错误处理
-            m_if_err <= ihf_err;
+            m_if_err <= af_err;
             m_if_ecode <= 4'd1;
         end
     end
@@ -134,9 +129,7 @@ module darch_ifu
         else if (err_refresh) begin
             // 流水线刷新处理
             m_if_pc <= err_intr || err_except ? cf_tvec :
-                       err_ret ? cf_epc :
-                       af_jmp ? af_jmp_pc :
-                       icache_fence ? end_pc + 32'd4 : `RESET_PC;
+                       err_ret ? cf_epc : af_jmp_pc;
         end
         else if (m_idu_handshake)
             m_if_pc <= m_next_pc;
@@ -149,7 +142,7 @@ module darch_ifu
             m_font <= 1'b1;
         else if (m_xor_ctrl && m_if_misaligned)
             m_font <= ~m_font;
-        else if (m_ich_handshake)
+        else if (m_abt_handshake)
             m_font <= ~m_font;
 
         if (reset || err_refresh)
