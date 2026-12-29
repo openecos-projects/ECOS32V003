@@ -16,6 +16,8 @@ case class GpioCore(pins: Dio, withInterrupt: Boolean) extends Area {
   }
   def cr_data_out(data: Bits, write: Bool): Bits = rw(output, data, write)
   def cr_data_in(): Bits = driver.dr_input()
+  def eventRise: Bits = driver.dr_rise()
+  def eventFall: Bits = driver.dr_fall()
   def cr_output_enable(data: Bits, write: Bool): Bits = rw(enable, data, write)
   def cr_data_set(data: Bits, write: Bool): Unit = when(write) { output := output | data.resize(pins.len) }
   def cr_data_clr(data: Bits, write: Bool): Unit = when(write) { output := output & ~data.resize(pins.len) }

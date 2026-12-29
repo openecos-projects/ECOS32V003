@@ -18,7 +18,7 @@ vvp "$out/deadtime_tb"
 for half in 10 6.25; do vvp "$out/atim_tb" +half=$half; done
 synth="read_verilog $rtl; hierarchy -check -top AxiLite4Atim; synth -flatten -noabc -top AxiLite4Atim; check -assert; select -assert-none t:\$_DLATCH*; stat"
 if [[ -n ${LIBERTY:-} ]]; then
-  synth+="; dfflibmap -liberty $LIBERTY; abc -liberty $LIBERTY -constr $testdir/ics55.constr -D 10000; splitnets; clean; iopadmap -bits -outpad BUFX0P5_9TSVT A:Y AxiLite4Atim/w:axi_* AxiLite4Atim/w:dma* AxiLite4Atim/w:ch*; stat -liberty $LIBERTY; write_verilog -noattr -noexpr -nodec $out/mapped.v"
+  synth+="; dfflibmap -liberty $LIBERTY; abc -liberty $LIBERTY -constr $testdir/ics55.constr -D 10000; splitnets; clean; iopadmap -bits -outpad BUFX0P5_9TSVT A:Y AxiLite4Atim/w:axi_* AxiLite4Atim/w:dma* AxiLite4Atim/w:ch* AxiLite4Atim/w:outputsEnabled; stat -liberty $LIBERTY; write_verilog -noattr -noexpr -nodec $out/mapped.v"
 fi
 yosys -ql "$out/synth.log" -p "$synth"
 grep -E 'Found and reported|Chip area' "$out/synth.log" | tail -4

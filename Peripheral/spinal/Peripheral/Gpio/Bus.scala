@@ -28,17 +28,20 @@ case class GpioBus(base: BigInt, pins: Dio, withInterrupt: Boolean)(bus: BusSlav
 }
 
 case class AxiLite4Gpio(addrBase: BigInt, gpioLen: Int, withInterrupt: Boolean = true,
-                        assumeSimultaneousAwW: Boolean = true) extends Component {
+                        assumeSimultaneousAwW: Boolean = true, withEvents: Boolean = false) extends Component {
+  require(!withEvents || withInterrupt)
   noIoPrefix()
   val io = new Bundle {
     val axi = slave(AxiLite4(PeripheralConfig.Axi4LiteCfg))
     val dio = Dio(gpioLen)
     val irq = withInterrupt generate out(Bool())
+    val rise, fall = withEvents generate out(Bits(gpioLen bits))
   }
   val port = if (assumeSimultaneousAwW) io.axi
              else io.axi.pipelined(aw = StreamPipe.FULL, w = StreamPipe.FULL)
   val bus = GpioBus(addrBase, io.dio, withInterrupt)(new AxiLite4SlaveFactory(port, useWriteStrobes = true))
   if (withInterrupt) io.irq := bus.core.cr_irq()
+  if (withEvents) { io.rise := bus.core.eventRise; io.fall := bus.core.eventFall }
 }
 
 case class Axi4Gpio(addrBase: BigInt, gpioLen: Int, axiConfig: Axi4Config,

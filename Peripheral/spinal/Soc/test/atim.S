@@ -53,6 +53,9 @@ _start:
   li s4, 0x40001000
   .include "rcc.S"
   .include "crc.S"
+.ifdef DMA_TEST
+  .include "event.S"
+.endif
   put s3,0,1
   put s3,4,0
   # Local interrupts must reach the CPU independently of PLIC.

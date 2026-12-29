@@ -23,7 +23,18 @@
 
 外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，SPI 从机 CS_n 空闲保持高。两者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41 和 23 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28–108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
 
-## 100 MHz 布局前结果（含 CRC）
+## 100 MHz 布局前结果（含事件矩阵）
+
+[事件矩阵](../Peripheral/spinal/Peripheral/Event/README.md) 位于 `0x4000D000`。默认整机固件验证 GPIO13 上升沿同时启动 GTIM 和 ATIM，两个更新事件分别启动 DMA 请求 20 和 21。MPC 启动程序使用软件触发 GTIM ITR1，由 GTIM 更新 TRGO 启动 DMA 请求 20，并检查状态位和跨 Bank 复制结果。见[功能记录](reports/event-functional.rpt)。
+
+| ECC 输入 | 最差建立裕量 | 最差保持裕量 | 电气违例数 | 映射面积 µm² |
+|---|---:|---:|---:|---:|
+| [直接综合](reports/event-base.rpt) | −0.102 ns | −0.419 ns | 3631 | 324356 |
+| [修复网表后重新跑 ECC](reports/event-fixed.rpt) | +0.313 ns | +0.127 ns | 0 | 340027 |
+
+两次均为 SS 1.08 V 125 °C、10 ns，只有修复后的网表通过 ECC 布局前检查。独立矩阵的 SVT 映射面积为 2152.08 µm²。[OpenSTA 复查](reports/event-corners.rpt) 的 FF 最差保持裕量为 +0.0150 ns。ECC 不覆盖 BKIN 输入至输出组合路径，通用同步 IO 预算下 SS、FF 分别报 −4.1799 ns 和 −2.8790 ns，宏内传播延迟分别为 1.9799 ns 和 0.6790 ns。`corners.sh` 仍返回 1。独立异步关断指标、布线和多角签核待完成。
+
+## 历史对比（含 CRC，加入事件矩阵前）
 
 [CRC 模块](../Peripheral/spinal/Peripheral/Crc/README.md) 在 `0x4000C000`。启动程序在 WWDG 超时前留下非空结果，重新启动后先检查 CRC 清零，再用两次字写和一次字节写校验 `123456789`。仅在读回 `0xCBF43926` 后继续。独立测试、整机 RTL 和官方模板结果见[功能记录](reports/crc-functional.rpt)。
 

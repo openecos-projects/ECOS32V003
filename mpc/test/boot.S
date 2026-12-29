@@ -92,13 +92,35 @@ recovered:
   sw t0, 0x4c(a0)
   li a1, 1
   sw a1, 0x44(a0)
+  # Software event -> GTIM ITR1 one-shot -> TRGO update -> DMA20.
+  li a2, 0x40004000
+  li a3, 0x4000d000
+  li a1, 15
+  sw a1, 44(a2)
+  li a1, 8
+  sw a1, 0(a2)
+  li a1, 0x20
+  sw a1, 4(a2)
+  li a1, 0x16
+  sw a1, 8(a2)
+  li a1, 35
+  sw a1, 0(a3)
+  li a1, 33
+  sw a1, 8(a3)
+  li a1, 20
+  sw a1, 0x50(a0)
   li a1, 0xac1
   sw a1, 0x40(a0)
+  li a1, 1
+  sw a1, 0x24(a3)
 1:lw a1, 0x54(a0)
   andi a1, a1, 3
   bnez a1, 1b
   lw a1, 0x58(a0)
   bnez a1, fail
+  lw a1, 0x20(a3)
+  li a2, 5
+  bne a1, a2, fail
   lw t2, -4(t0)
   bne t2, t1, fail
   lw t2, 0(t0)
