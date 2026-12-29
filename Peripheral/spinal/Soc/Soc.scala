@@ -14,6 +14,7 @@ import CPU_TEST.peripheral.Mux.MuxConfig
 import CPU_TEST.peripheral.Psram.{AxiPsram, AxiPsramIo}
 import CPU_TEST.peripheral.Spi.AxiLite4Spi
 import CPU_TEST.peripheral.Rcc.{AxiLite4Rcc, RccMap, RccPort}
+import CPU_TEST.peripheral.Wwdg.{AxiLite4Wwdg, WwdgMap}
 import CPU_TEST.peripheral.Uart.AxiLite4Uart
 import spinal.core._
 import spinal.lib._
@@ -36,7 +37,9 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
 
   val rcc = AxiLite4Rcc(withPllControl = !frameClock)
   // The current package supplies one reference clock and a combined POR/reset pin.
-  rcc.io.watchdogReset := False
+  // Cold reset only: the request survives the system reset it causes.
+  val watchdogRequest = RegInit(False)
+  rcc.io.watchdogReset := watchdogRequest
   rcc.io.externalReset := False
   rcc.io.pllLock := False
   rcc.io.cpuIdle := False
@@ -76,13 +79,15 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   val spi = domains(RccMap.Spi)(AxiLite4Spi(spiBase, withDmaAbort = !withTestMaster))
   val i2c = domains(RccMap.I2c)(AxiLite4I2c(i2cBase))
 
+  val wwdg = AxiLite4Wwdg()
+  watchdogRequest := wwdg.io.trip
   val cpu = Ecos32Core()
   cpu.io.clint_sip := False
   cpu.io.clint_tip := False
   val atimIrq = atim.io.irqBreak || atim.io.irqUpdate || atim.io.irqCC || atim.io.irqTriggerCom
   val dma = if (withTestMaster) None else Some(domains(RccMap.Dma)(DmaController()))
   val dmaIrq = dma.map(_.io.irq.orR).getOrElse(False)
-  val externalIrq = gpioCtrl.io.irq || uartCtrl.io.irq || gtim.io.irq || spi.io.irq || i2c.io.irq || atimIrq || dmaIrq
+  val externalIrq = gpioCtrl.io.irq || uartCtrl.io.irq || gtim.io.irq || spi.io.irq || i2c.io.irq || atimIrq || dmaIrq || wwdg.io.irq
   cpu.io.plic_eip := externalIrq
   rcc.io.wake := externalIrq
   rcc.io.dmaActive := dma.map(_.io.clockBusy).getOrElse(False)
@@ -138,7 +143,7 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
     rcc.io.access(i) := guard.access || (readPending && readPage === page) ||
       (shared.ar.valid && shared.ar.addr(15 downto 12) === page)
     base -> guard.bus
-  } :+ (RccMap.base -> rcc.io.axi)
+  } :+ (RccMap.base -> rcc.io.axi) :+ (WwdgMap.base -> wwdg.io.axi)
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
   // the Lite adapters at each leaf only translate channel fields, with no FIFOs.
   val mmioR = Axi4Unburster(Axi4IdRemover(fabric.port(mmio).toReadOnly()), 1, 1)

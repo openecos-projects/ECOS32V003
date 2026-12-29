@@ -2,6 +2,28 @@
 .global _start
 _start:
   li t0, 0x40009000
+  li a0, 0x4000a000
+  lw t2, 20(t0)
+  li t1, 5
+  beq t2, t1, recovered
+  li t1, 1
+  bne t2, t1, fail
+  # Gate all eight peripherals, arm for 64 * 16 clocks and stop feeding.
+  li t1, 255
+  sw t1, 8(t0)
+  lw t2, 36(t0)
+  bnez t2, fail
+  li t1, 0x00400040
+  sw t1, 4(a0)
+  li t1, 0x57570001
+  sw t1, 0(a0)
+3:j 3b
+recovered:
+  lw t2, 12(a0)
+  bnez t2, fail
+  lw t2, 0(t0)
+  li t1, 255
+  bne t2, t1, fail
   li t1, 1
   sw t1, 28(t0)       # MPC slot must not advertise local PLL control.
   lw t2, 28(t0)

@@ -71,6 +71,39 @@ module atim_soc_tb;
   endtask
   integer mode;
   integer warmResets=0, frozenCycles=0;
+`ifndef SECOND_MASTER
+  bit stalledReset, earlyReset;
+  integer armedAt, watchdogResets=0;
+  always @(posedge dut.watchdogRequest) begin
+    watchdogResets++;
+    #1;
+    if(dut.rcc_systemResetn!==0 || oe!==0) $fatal(1,"watchdog reset isolation");
+    @(negedge clk);
+    if(dut.watchdogRequest!==1) $fatal(1,"short watchdog request");
+    @(posedge clk); #1;
+    if(dut.watchdogRequest!==0) $fatal(1,"watchdog request did not clear");
+    repeat(3) begin
+      @(posedge clk); #1;
+      if(dut.rcc_systemResetn!==0) $fatal(1,"short watchdog system reset");
+    end
+    @(posedge clk); #1;
+    if(dut.rcc_systemResetn!==1) $fatal(1,"watchdog system reset stuck");
+  end
+  initial begin
+    wait(stage===50);
+    if({oe[0],pads[0]}!==2'b11) $fatal(1,"GPIO not driven before watchdog reset");
+    force dut.gpioCtrl_axi_r_valid=0;
+    wait(dut.gpioCtrl_axi_ar_valid && dut.gpioCtrl_axi_ar_ready);
+    @(negedge dut.rcc_systemResetn);
+    if(!dut.watchdogRequest) $fatal(1,"stalled read reset source");
+    #1 release dut.gpioCtrl_axi_r_valid;
+    stalledReset=1;
+    wait(stage===51); wait(dut.wwdg.active); armedAt=cycles;
+    @(negedge dut.rcc_systemResetn);
+    if(!dut.watchdogRequest || cycles-armedAt>=4096) $fatal(1,"early refresh missed");
+    earlyReset=1;
+  end
+`endif
   reg [31:0] frozenValue;
   always @(negedge dut.rcc_systemResetn) if(resetn && cycles>10) warmResets++;
   always @(negedge clk) if(stage===41 && !dut.rcc_running[7]) begin
@@ -138,6 +171,7 @@ module atim_soc_tb;
     if((dut.cpu.axi_arvalid && dut.cpu.axi_arid!==0) || (dut.cpu.axi_awvalid && dut.cpu.axi_awid!==0))
       $fatal(1,"CPU no longer uses fixed AXI ID 0");
     if(!dut.cpu.reset) checkFetch();
+    else begin ifPending=0; ifStalled=0; discard=0; wordReady=0; end
     if(dut.atimIrq) begin
       if(dut.cpu.plic_eip!==1) $fatal(1,"lost CPU interrupt");
       seen<=seen|{dut.atim_irqBreak,dut.atim_irqTriggerCom,dut.atim_irqCC,dut.atim_irqUpdate};
@@ -166,7 +200,8 @@ module atim_soc_tb;
     wait(stage===1);
     if(frozenCycles<8) $fatal(1,"ATIM gate test not reached");
 `ifndef SECOND_MASTER
-    if(warmResets!=1) $fatal(1,"software reset count=%d",warmResets);
+    if(warmResets!=3 || watchdogResets!=2 || !stalledReset || !earlyReset) $fatal(1,"reset count=%d",warmResets);
+    $display("PASS WWDG DMA rejection, IRQ refresh, stalled read timeout, early reset and recovery");
 `endif
     $display("PASS RCC boot, clock gate, MMIO wake, isolated reset, warm resets=%0d",warmResets);
     if(oe!==0 || dut.uartCtrl_dio_rx_i!==1) $fatal(1,"reset GPIO and UART idle");

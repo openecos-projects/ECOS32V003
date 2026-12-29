@@ -23,7 +23,18 @@
 
 外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，SPI 从机 CS_n 空闲保持高。两者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41 和 23 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28–108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
 
-## 100 MHz 布局前结果（无 ICache）
+## 100 MHz 布局前结果（无 ICache，含 WWDG）
+
+[窗口看门狗](../Peripheral/spinal/Peripheral/Wwdg/README.md) 使用未门控的槽时钟。[停钟实验](watchdog.md) 说明它不能替代独立 IWDG。MPC 启动固件先关停八路外设，启动 WWDG 后进入死循环，复位重新取指且 `RCC.CAUSE=5` 后才继续 DMA 和 BKIN 测试。见[功能记录](reports/wwdg-functional.rpt)。
+
+| ECC 输入 | 最差建立裕量 | 最差保持裕量 | 电气违例数 | 映射面积 µm² |
+|---|---:|---:|---:|---:|
+| [直接综合](reports/wwdg-base.rpt) | −0.072 ns | −0.419 ns | 3530 | 308418 |
+| [修复网表后重新跑 ECC](reports/wwdg-fixed.rpt) | +0.363 ns | +0.119 ns | 0 | 323309 |
+
+两次约束相同，SS 1.08 V 125 °C、10 ns。修复脚本在 WWDG 请求进入 RCC 共用复位门前插入一个 DEL2，两个同步寄存器的 [FF 移除裕量](reports/wwdg-removal.rpt) 均为 +0.0419 ns。[OpenSTA 复查](reports/wwdg-corners.rpt) FF 最差保持裕量 +0.0151 ns。BKIN 异步输入到输出未在 ECC 汇总中覆盖，套用下述 −2.2 ns 的同步 IO 预算时 SS、FF 仍分别报 −4.2061 ns 和 −2.8981 ns，宏内传播延迟分别为 2.0061 ns 和 0.6981 ns。`corners.sh` 仍返回 1。修复仅适用于映射网表，物理签核未完成。
+
+## 历史对比（无 ICache，加入 WWDG 前）
 
 | ECC 输入 | 最差建立裕量 | 最差保持裕量 | 电气违例数 | 映射面积 µm² |
 |---|---:|---:|---:|---:|

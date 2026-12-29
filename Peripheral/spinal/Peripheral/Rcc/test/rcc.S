@@ -12,9 +12,7 @@
   put s10,24,0x52535401
   j failed
 rcc_warm:
-  check s10,20,9
-  check s4,0,0
-  check s3,0,40
+  .include "wwdg.S"
 .else
   check s10,20,1
 .endif
