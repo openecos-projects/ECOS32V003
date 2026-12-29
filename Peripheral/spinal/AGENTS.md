@@ -59,7 +59,7 @@ cs version
 
 ## 3. 可选：解析 CPU、ROM 和 SRAM 黑盒
 
-`Soc.v` 实例化 `darch_cpu_flat`、`darch_irq_flat`、`ics55_ecos_rom_1024x32_m8_b1`、`ics55_ecos_sram_2048x32_m8`、`ics55_ecos_sram_3072x32_m8` 以及 ICS55 的 `CKGTX1_9TSVT`、`BUFX8_9TSVT`，**不包含它们的实现**。仅生成 `Soc.v` 不需要下面的工具或 SRAM 文件。
+`Soc.v` 实例化 `darch_cpu_flat`、`darch_irq_flat`、`ics55_ecos_rom_1024x32_m8_b1`、`ics55_ecos_sram_2048x32_m8`、`ics55_ecos_sram_3072x32_m8` 以及 ICS55 的 `CKGTX1_9TSVT`、`CLKMX2X1_9TSVT`、`BUFX8_9TSVT`，**不包含它们的实现**。仅生成 `Soc.v` 不需要下面的工具或 SRAM 文件。
 
 CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/rtl/darch_cpu_flat.sv)。装有 `sv2v` 时，按以下顺序转为 Verilog：
 

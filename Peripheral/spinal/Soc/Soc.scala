@@ -6,7 +6,7 @@ import CPU_TEST.peripheral.Atim.AxiLite4Atim
 import CPU_TEST.peripheral.Common.Dio
 import CPU_TEST.peripheral.Crc.{AxiLite4Crc, CrcMap}
 import CPU_TEST.peripheral.Dma.DmaController
-import CPU_TEST.peripheral.Flash.{AxiFlash, AxiFlashIo}
+import CPU_TEST.peripheral.Flash.{AxiFlash, AxiFlashIo, FlashProgram}
 import CPU_TEST.peripheral.Gpio.AxiLite4Gpio
 import CPU_TEST.peripheral.Event.{AxiLite4Event, EventMap}
 import CPU_TEST.peripheral.Gtim.AxiLite4Gtim
@@ -56,7 +56,8 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   }
   for (i <- domains.indices; j <- 0 until i) domains(i).setSynchronousWith(domains(j))
   import SystemMap.{flash, psram, mmio}
-  val flashCtrl = AxiFlash(flash.base, flash.size)
+  val flashCtrl = AxiFlash(flash.base, flash.size, withIsp = true)
+  flashCtrl.io.isp := bootRom
   val psramCtrl = AxiPsram(psram.base, psram.size)
   io.flash <> flashCtrl.io.dio
   io.psram <> psramCtrl.io.dio
@@ -163,7 +164,7 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
       (shared.ar.valid && shared.ar.addr(15 downto 12) === page)
     base -> guard.bus
   } :+ (RccMap.base -> rcc.io.axi) :+ (WwdgMap.base -> wwdg.io.axi) :+ (CrcMap.base -> crc.io.axi) :+
-    (EventMap.base -> matrix.io.axi)
+    (EventMap.base -> matrix.io.axi) :+ (FlashProgram.base -> flashCtrl.io.ctrl)
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
   // the Lite adapters at each leaf only translate channel fields, with no FIFOs.
   val mmioR = Axi4Unburster(Axi4IdRemover(fabric.port(mmio).toReadOnly()), 1, 1)

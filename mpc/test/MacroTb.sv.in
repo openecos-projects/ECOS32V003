@@ -34,7 +34,8 @@ module MacroTb;
     end else if(quads==8) count++;
   end
   wire [31:0] current_word=word_at({10'b0,address[23:2]}+((count-5)/8));
-  wire [3:0] sample=(quads==8 && count>4) ? current_word[28-4*((count-5)%8)+:4] : 4'hf;
+  // Each little-endian byte is shifted high nibble first, lowest address first.
+  wire [3:0] sample=(quads==8 && count>4) ? current_word[4*(((count-5)%8)^1)+:4] : 4'hf;
   wire data_phase=!reset && !cs && quads==8 && count>4;
   wire status_phase=!reset && !cs && quads==0 && !drive[1];
   assign test_io_oe={78'b0,3'b111,14'b0,{2{data_phase}},6'b0,data_phase|status_phase,data_phase,4'b0};

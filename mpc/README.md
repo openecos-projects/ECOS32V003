@@ -7,7 +7,7 @@
              └─ 共享 PLL 100 MHz ─┴─ Frame 槽时钟与复位 → MacroTop → SoC / RCC
 ```
 
-两个频率各自生成一份 RTL。Flash 初始化等待、状态写入间隔及 PSRAM 的时间参数依赖频率。一次装配选择一份宏，板上配置与所选版本匹配。50 MHz 用 `pll_en=0`，100 MHz 用 `pll_en=1, pll_cfg=001`。不支持在这两份 RTL 间运行时切换。硬接线测试使用 `slot_sel=1, mgmt_en=0`，复位保持 24 个板钟周期。RCC 仍控制外设门控和复位，`RCC+0x1c` 读零，写入不能启动本地 PLL。
+两个频率各自生成一份 RTL。Flash 初始化等待、片选间隔、编程分频及 PSRAM 的时间参数依赖频率。一次装配选择一份宏，板上配置与所选版本匹配。50 MHz 用 `pll_en=0`，100 MHz 用 `pll_en=1, pll_cfg=001`。不支持在这两份 RTL 间运行时切换。硬接线测试使用 `slot_sel=1, mgmt_en=0`，复位保持 24 个板钟周期。RCC 仍控制外设门控和复位，`RCC+0x1c` 读零，写入不能启动本地 PLL。
 
 ## 接线草案
 
@@ -24,7 +24,18 @@
 
 外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，SPI 从机 CS_n 空闲保持高。两者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41 和 23 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28–108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
 
-## 100 MHz 布局前结果（含 Boot ROM）
+## 100 MHz 布局前结果（自研 Flash 擦写控制口）
+
+[Flash 接口及镜像约定](../Peripheral/spinal/Peripheral/Flash/README.md) 使用 BOOT0 静态分配原 6 根引脚。XIP 模式读取标准小端 `.bin`，ISP 模式只允许显式命令。模拟 NOR 上用真实 CPU 通过 UART 下载 SRAM 测试程序，擦除、写入并回读 32 字节后复位，从新镜像执行。此项为 RTL 功能测试，详见[记录](reports/flash-functional.rpt)。
+
+| ECC 输入 | 最差建立裕量 | 最差保持裕量 | 电气违例数 | 映射面积 µm² |
+|---|---:|---:|---:|---:|
+| [直接综合](reports/flash-base.rpt) | −0.135 ns | −0.419 ns | 4526 | 364936 |
+| [网表修复后](reports/flash-fixed.rpt) | +0.168 ns | +0.123 ns | 0 | 383210 |
+
+相同 10 ns 约束、SS 1.08 V 125 °C。使用 ICS55 `CLKMX2X1_9TSVT` 选择 Flash 时钟，要求选择在复位且两路 SCK 低时完成。网表修复包含 SCK 输出缓冲和 ROM CEB 延迟。直接导出 RTL 不包含修复。较 Boot ROM 版整机映射面积增加约 9.5%，包含 256 字节页缓冲及重新映射差异。[OpenSTA 复查](reports/flash-corners.rpt) FF 最差保持裕量 +0.0157 ns。ECC 未覆盖输入到输出组合路径，BKIN 在通用同步预算下 SS 和 FF 分别报告 −3.9830 ns、−2.8185 ns，`corners.sh` 仍返回 1。未验证实际器件、板级 SCK/DQ 时序、复位过程时钟完整性及布局后多角。
+
+## 历史对比（含 Boot ROM，加入 Flash 擦写前）
 
 [启动与下载说明](../boot/README.md) 包含绑带、协议、命令和工厂镜像交付要求。4 KiB ROM 使用 `ics55_ecos_rom_1024x32_m8_b1`，Liberty 标称面积 8294.24 µm²。50、100 MHz RTL 均在无 Flash 模型时通过错误长度、坏 CRC、重试及 SRAM 程序执行。100 MHz 修复后网表通过 Flash 模式的独立宏及 FrameTop 启动测试，ROM 模式验证到 UART 发出就绪字符。见[测试记录](reports/boot-functional.rpt)。
 

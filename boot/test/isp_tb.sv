@@ -2,15 +2,23 @@
 module isp_tb;
   bit clock, reset, boot0=1, rx=1;
   wire [108:0] io_in,io_out,io_oe;
-  // No flash model. RX is GPIO1, TX is GPIO0. The clock strap is not a reset.
+  // RX is GPIO1, TX is GPIO0. BOOT0 is sampled at reset release.
+`ifdef FLASH_ROUNDTRIP
+  `include "nor_peer.svh"
+`else
   assign io_in={78'b0,boot0,1'b1,27'b0,rx,1'b0};
+`endif
   MacroTop dut(.*);
   localparam realtime BIT_NS=1000000000.0/115200;
   always #(500.0/`MHZ) clock=!clock;
   wire tx=io_oe[0] ? io_out[0] : 1'b1;
   localparam integer SIZE=`IMAGE_BYTES;
   reg [7:0] packet[0:SIZE+11];
-  always @(posedge clock) if (!reset && dut.soc.fabric_s_0_ar_valid) $fatal(1,"ISP attempted Flash access");
+  always @(posedge clock) if (!reset && dut.soc.bootRom_1 && dut.soc.fabric_s_0_ar_valid) $fatal(1,"ISP attempted XIP access");
+`ifndef FLASH_ROUNDTRIP
+  always @(posedge clock) if (!reset && (!io_out[3] || io_out[2] || |{io_oe[13:12],io_oe[5:4]}))
+    $fatal(1,"unsolicited ISP pin activity");
+`endif
   integer i;
   task automatic send(input [7:0] value);
     rx=0; #(BIT_NS);
@@ -51,8 +59,16 @@ module isp_tb;
       transfer(1); receive(8'h52);
     end
     transfer(0); receive(8'h4b);
+`ifdef FLASH_ROUNDTRIP
+    @(negedge clock); reset=1;
+    repeat(10) @(negedge clock); reset=0;
+    wait(io_oe[1:0]===3 && io_out[1:0]===2);
+    if (programs!=1 || erases!=1 || reads!=8) $fatal(1,"incorrect NOR command count");
+    $display("PASS %0d MHz: UART -> SRAM -> NOR erase/program/verify -> reset -> XIP GPIO",`MHZ);
+`else
     $display("PASS UART ISP %0d MHz, no flash, BOOT0 lock, CRC, SRAM execution",`MHZ);
+`endif
     $finish;
   end
-  initial begin #25000000; $fatal(1,"ISP timeout"); end
+  initial begin #100000000; $fatal(1,"ISP timeout"); end
 endmodule

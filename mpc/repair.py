@@ -81,6 +81,12 @@ def repair(m):
     ram = kind.startswith('ics55_ecos_sram_')
     if ram:
         changes['SRAM'] += 1
+    # The explicit boot-time clock mux can drive the pad alias directly after
+    # flattening. Isolate its load without changing the static clock selection.
+    if kind == 'CLKMX2X1_9TSVT' and '.Y(fsck)' in body:
+        body = body.replace('.Y(fsck)', '.Y(mpc_eco_sck)')
+        extra.append('  wire mpc_eco_sck;\n  BUFX16_9TLVT mpc_eco_sck_driver (.A(mpc_eco_sck), .Y(fsck));')
+        changes['sck_driver'] += 1
     if kind.startswith('CKGTX'):
         fanout = loads[dict(pin.findall(body))['Q']]
         if fanout >= 6:
@@ -109,6 +115,8 @@ def repair(m):
         if net in branches:
             used[net] += 1
             net = branches[net][(used[net] - 1) % len(branches[net])]
+        if kind == 'ics55_ecos_rom_1024x32_m8_b1' and port == 'CEB':
+            net = buffer(net, 'DEL2X1_9TSVT')
         if kind == 'ics55_ecos_rom_1024x32_m8_b1' and port == 'A':
             # Isolate the macro hold requirement from the shared CPU address nets.
             bits = net.strip('{} ').split(',')

@@ -7,7 +7,8 @@
 | SRAM0 | `0x10000000`～`0x10001fff` | 2048×32，11 位字地址 |
 | SRAM1 | `0x10002000`～`0x10004fff` | 3072×32，12 位字地址，最大有效索引 3071 |
 | Boot ROM | `0x1FFF0000`～`0x1FFF0FFF` | CPU 私有，4 KiB 同步只读宏 |
-| Flash XIP | `0x20000000`～`0x20ffffff` | BOOT0=1 时 CPU 的前 4 KiB 访问 ROM，DMA 仍访问 Flash |
+| Flash XIP | `0x20000000`～`0x20ffffff` | BOOT0=0 时只读，写返回 SLVERR。BOOT0=1 时 CPU 首页访问 ROM，其他 XIP 请求返回 SLVERR |
+| Flash 编程 | `0x4000E000`～`0x4000EFFF` | 仅 BOOT0=1 允许提交命令，使用 [24 位物理偏移](../../Peripheral/Flash/README.md) |
 | PSRAM | `0x30000000`～`0x307fffff` | 保持原控制器行为 |
 | CLINT | `0xE0001000`～`0xE0001010` | CPU 私有，MTIME、MTIMECMP、MSIP |
 | PLIC | `0xE1000000`～`0xE1200004` | CPU 私有，离散寄存器之间的空洞返回 DECERR |

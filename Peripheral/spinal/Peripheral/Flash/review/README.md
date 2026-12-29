@@ -1,6 +1,6 @@
 # ECOS32V003 SPI NOR 接口评审
 
-基线 `8b42847`，未修改生产 RTL。结论是保留六根 QSPI 信号和原只读 XIP 路径，先解决镜像字节序与上电初始化风险，再独立实现控制寄存器和擦写事务。当前 `withEraseWrite=true` 不应直接用于板上烧录。
+本报告记录历史基线 `8b42847`。以下脚本按旧接口编写，请在 `git worktree add --detach ../ecos-flash-review 18fe8cc` 创建的工作树中复现。当前自研实现与新回归见[控制器说明](../README.md)。本次评审未修改生产 RTL。结论是保留六根 QSPI 信号和原只读 XIP 路径，先解决镜像字节序与上电初始化风险，再独立实现控制寄存器和擦写事务。当前 `withEraseWrite=true` 不应直接用于板上烧录。
 
 ## 可复现实验
 

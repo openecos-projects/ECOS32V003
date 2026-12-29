@@ -23,7 +23,9 @@ module atim_soc_tb;
     forever #(halfPeriod) if(!stopClock) clk=!clk;
   end
   // Flash status register QE=1. Decode the six address nibbles, mode A0 and four
-  // dummy clocks on the actual quad bus. The XIP controller shifts each word MSB first.
+  // The pin model reads physical bytes independently of the RV32 word scoreboard.
+  reg [7:0] flashBytes[0:16383];
+  initial $readmemh("flash.hex",flashBytes);
   reg [31:0] rom[0:4095];
   reg [23:0] address;
   integer quads=0, dataN=0, fetches=0;
@@ -42,7 +44,7 @@ module atim_soc_tb;
     flashIn=4'hf;
     // Full-rate PHY samples on the falling edge. dataN includes the current rising edge.
     if(!cs && quads==8 && dataN>4)
-      flashIn=rom[(address>>2)+((dataN-5)/8)] >> (28-4*((dataN-5)%8));
+      flashIn=flashBytes[address+((dataN-5)/2)] >> (dataN[0] ? 4 : 0);
   end
   wire [31:0] stage=dut.fabric.sram0.ram.mem[0];
   integer cycles=0, highs=0, lows=0, lastRise=0;

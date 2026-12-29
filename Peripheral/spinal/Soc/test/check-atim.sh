@@ -33,6 +33,7 @@ for top in Soc SocWithMaster; do
   "${prefix}objcopy" -O binary --gap-fill 0 --pad-to 0x20004000 "$out/firmware.elf" "$out/firmware.bin"
   test "$(stat -c%s "$out/firmware.bin")" = 16384
   od -An -v -t x4 --endian=little "$out/firmware.bin" > "$out/firmware.hex"
+  od -An -v -t x1 "$out/firmware.bin" > "$out/flash.hex"
   flags=()
   if [[ $top == SocWithMaster ]]; then flags=(-DSECOND_MASTER); fi
   for mhz in 50 80 100; do
