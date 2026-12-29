@@ -51,6 +51,7 @@ _start:
   li s2, 0x40004000
   li s3, 0x10000000
   li s4, 0x40001000
+  .include "rcc.S"
   put s3,0,1
   put s3,4,0
   la t0,handler
@@ -101,6 +102,13 @@ _start:
   put s0,32,0x1555
   put s0,80,3
   put s0,68,0xb000
+  # MOE prevents gating an active power stage and resetting its pin routes.
+  put s10,8,128
+  check s10,36,255
+  put s10,12,8
+  check s10,16,8
+  put s10,16,8
+  put s10,4,128
   put s3,0,2
   put s0,24,0x4040
   put s0,28,0x4040
@@ -130,6 +138,11 @@ _start:
   check s0,68,0x3000
   put s0,68,0xb000
   put s3,0,6
+  put s10,12,128
+  check s0,68,0
+  check s0,32,0
+  check s1,420,8
+  put s3,0,43
   # Count externally supplied ETR edges, then capture CH1 on GPIO9.
   put s0,68,0
   put s0,32,0

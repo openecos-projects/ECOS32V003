@@ -70,6 +70,15 @@ module atim_soc_tb;
     end
   endtask
   integer mode;
+  integer warmResets=0, frozenCycles=0;
+  reg [31:0] frozenValue;
+  always @(negedge dut.rcc_systemResetn) if(resetn && cycles>10) warmResets++;
+  always @(negedge clk) if(stage===41 && !dut.rcc_running[7]) begin
+    if(frozenCycles==0) frozenValue=dut.atim.core_cnt;
+    if(frozenCycles!=0 && dut.atim.core_cnt!==frozenValue) $fatal(1,"ATIM advanced while gated");
+    frozenCycles++;
+  end
+  always @(posedge dut.rcc_clocks[7]) if(stage===41 && !dut.rcc_running[7]) $fatal(1,"gated ATIM edge");
   reg [3:0] seen=0;
 `ifdef SECOND_MASTER
   assign board=gpio;
@@ -125,12 +134,12 @@ module atim_soc_tb;
   endtask
   always @(posedge clk) if(resetn) begin
     cycles++;
-    if(cycles>120000) $fatal(1,"timeout stage=%h fetch=%0d PC request=%h irq=%b",stage,fetches,dut.cpu_axi_araddr,dut.cpu_plic_eip);
+    if(cycles>120000) $fatal(1,"timeout stage=%h fetch=%0d PC request=%h irq=%b",stage,fetches,dut.cpu_axi_araddr,dut.cpu.plic_eip);
     if((dut.cpu.axi_arvalid && dut.cpu.axi_arid!==0) || (dut.cpu.axi_awvalid && dut.cpu.axi_awid!==0))
       $fatal(1,"CPU no longer uses fixed AXI ID 0");
     if(!dut.cpu.reset) checkFetch();
     if(dut.atimIrq) begin
-      if(dut.cpu_plic_eip!==1) $fatal(1,"lost CPU interrupt");
+      if(dut.cpu.plic_eip!==1) $fatal(1,"lost CPU interrupt");
       seen<=seen|{dut.atim_irqBreak,dut.atim_irqTriggerCom,dut.atim_irqCC,dut.atim_irqUpdate};
     end
     if((pads[2:0]&pads[6:4]&oe[2:0]&oe[6:4])!==0) $fatal(1,"shoot-through at GPIO");
@@ -154,7 +163,13 @@ module atim_soc_tb;
     // Assert an explicit reset edge before the first clock so registered SRAM pins are known.
     resetn=1; #1 resetn=0;
     repeat(6) @(negedge clk); resetn=1;
-    wait(stage===1); if(oe!==0 || dut.uartCtrl_dio_rx_i!==1) $fatal(1,"reset GPIO and UART idle");
+    wait(stage===1);
+    if(frozenCycles<8) $fatal(1,"ATIM gate test not reached");
+`ifndef SECOND_MASTER
+    if(warmResets!=1) $fatal(1,"software reset count=%d",warmResets);
+`endif
+    $display("PASS RCC boot, clock gate, MMIO wake, isolated reset, warm resets=%0d",warmResets);
+    if(oe!==0 || dut.uartCtrl_dio_rx_i!==1) $fatal(1,"reset GPIO and UART idle");
     wait(stage===10);
     if({oe[10],pads[10]}!==2'b11 || dut.uartCtrl_dio_rx_i!==0) $fatal(1,"UART routes");
     gpio[11]=1; gpio[12]=1; #1;
@@ -168,11 +183,12 @@ module atim_soc_tb;
     #24 gpio[8]=0; #12; if(oe[6:0]!==0) $fatal(1,"BKIN not latched");
     stopClock=0;
     wait(stage===6); if(pads[6:0]!==15) $fatal(1,"manual recovery");
+    wait(stage===43); if({oe[6:0],pads[6:0]}!==0) $fatal(1,"ATIM reset did not release pads");
     wait(stage===7); repeat(5) begin repeat(4) @(negedge clk); gpio[7]=1; repeat(4) @(negedge clk); gpio[7]=0; end
     wait(stage===8); repeat(4) @(negedge clk); gpio[9]=1;
     for(mode=0;mode<5;mode++) checkCascade(20+mode);
     for(mode=0;mode<5;mode++) checkCascade(30+mode);
-    wait(stage===9); if(seen!==15 || dut.cpu_plic_eip!==0 || fetches==0) $fatal(1,"IRQ coverage=%h",seen);
+    wait(stage===9); if(seen!==15 || dut.cpu.plic_eip!==0 || fetches==0) $fatal(1,"IRQ coverage=%h",seen);
     if(!refetches || !drops) $fatal(1,"missing repeated fetch or in-flight flush");
     $display("PASS uncached XIP: AR=%0d repeated=%0d discarded=%0d AR-to-R=%0d..%0d cycles",
       ifReads,refetches,drops,minWait,maxWait);

@@ -35,7 +35,7 @@ case class AxiLite4Spi(ADDR_BASE: BigInt, withInterrupt: Boolean = true,
   val io = new Bundle {
     val axi = slave(AxiLite4(PeripheralConfig.Axi4LiteCfg))
     val spi = SpiPins()
-    val irq, dmaRx, dmaTx = out Bool()
+    val irq, dmaRx, dmaTx, clockBusy = out Bool()
     val dmaAbort = withDmaAbort generate (in Bool())
   }
   val registerBus = if (assumeSimultaneousAwW) io.axi
@@ -45,6 +45,7 @@ case class AxiLite4Spi(ADDR_BASE: BigInt, withInterrupt: Boolean = true,
   io.irq := bus.core.cr_irq()
   io.dmaRx := bus.core.cr_data_valid()
   io.dmaTx := bus.core.dmaTx
+  io.clockBusy := bus.core.clockBusy
 }
 
 case class Axi4Spi(ADDR_BASE: BigInt, axiConfig: Axi4Config, withInterrupt: Boolean = true) extends Component {

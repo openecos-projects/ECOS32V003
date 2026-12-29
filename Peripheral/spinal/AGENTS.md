@@ -59,7 +59,7 @@ cs version
 
 ## 3. 可选：解析 CPU 和 SRAM 黑盒
 
-`Soc.v` 实例化 `darch_cpu_flat`、`ics55_ecos_sram_2048x32_m8` 和 `ics55_ecos_sram_3072x32_m8`，**不包含它们的实现**。仅生成 `Soc.v` 不需要下面的工具或 SRAM 文件。
+`Soc.v` 实例化 `darch_cpu_flat`、`ics55_ecos_sram_2048x32_m8`、`ics55_ecos_sram_3072x32_m8` 以及 ICS55 的 `CKGTX1_9TSVT`、`BUFX8_9TSVT`，**不包含它们的实现**。仅生成 `Soc.v` 不需要下面的工具或 SRAM 文件。
 
 CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/rtl/darch_cpu_flat.sv)。装有 `sv2v` 时，按以下顺序转为 Verilog：
 
@@ -87,6 +87,6 @@ CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/
   SRAM0_STUB=${SRAM0_STUB:-Ecosip/$m0/verilog/${m0}_stub.v}
   SRAM1_STUB=${SRAM1_STUB:-Ecosip/$m1/verilog/${m1}_stub.v}
   test -f "$SRAM0_STUB" && test -f "$SRAM1_STUB"
-  yosys -p "read_verilog -lib \"$SRAM0_STUB\" \"$SRAM1_STUB\"; read_verilog -sv verilog/Soc.v verilog/darch_cpu_flat.v; hierarchy -check -top Soc; proc; check -assert; select -assert-count 1 t:$m0; select -assert-count 1 t:$m1"
+  yosys -p "read_verilog -lib \"$SRAM0_STUB\" \"$SRAM1_STUB\"; read_verilog -sv Peripheral/spinal/Peripheral/Rcc/test/icg.v verilog/Soc.v verilog/darch_cpu_flat.v; hierarchy -check -top Soc; proc; check -assert; select -assert-count 1 t:$m0; select -assert-count 1 t:$m1"
 )
 ```

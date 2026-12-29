@@ -1,0 +1,119 @@
+OpenSTA 2.0.17 GITDIR-NOT Copyright (c) 2019, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details.
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+Startpoint: core._zz_3_reg_p (rising edge-triggered flip-flop clocked by sys)
+Endpoint: core.retained_cause_1__reg_p
+          (removal check against rising-edge clock sys)
+Path Group: **async_default**
+Path Type: min
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.0000    0.0000 ^ core._zz_3_reg_p/CK (DFFRNQX0P5_9TSVT)
+   0.1459    0.1459 ^ core._zz_3_reg_p/Q (DFFRNQX0P5_9TSVT)
+   0.0000    0.1459 ^ core.retained_cause_1__reg_p/RN (DFFRNQX0P5_9TSVT)
+             0.1459   data arrival time
+
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.0500    0.0500   clock uncertainty
+   0.0000    0.0500   clock reconvergence pessimism
+             0.0500 ^ core.retained_cause_1__reg_p/CK (DFFRNQX0P5_9TSVT)
+   0.0743    0.1243   library removal time
+             0.1243   data required time
+-------------------------------------------------------------
+             0.1243   data required time
+            -0.1459   data arrival time
+-------------------------------------------------------------
+             0.0215   slack (MET)
+
+
+Startpoint: core._zz_axi_aw_ready_1_reg_p
+            (rising edge-triggered flip-flop clocked by sys)
+Endpoint: systemResetn (output port clocked by sys)
+Path Group: sys
+Path Type: min
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.0000    0.0000 ^ core._zz_axi_aw_ready_1_reg_p/CK (DFFRNQX0P5_9TSVT)
+   0.1175    0.1175 v core._zz_axi_aw_ready_1_reg_p/Q (DFFRNQX0P5_9TSVT)
+   0.0448    0.1623 v core.rccDriver/Y (BUFX8_9TSVT)
+   0.0000    0.1623 v systemResetn (out)
+             0.1623   data arrival time
+
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.0500    0.0500   clock uncertainty
+   0.0000    0.0500   clock reconvergence pessimism
+   0.1000    0.1500   output external delay
+             0.1500   data required time
+-------------------------------------------------------------
+             0.1500   data required time
+            -0.1623   data arrival time
+-------------------------------------------------------------
+             0.0123   slack (MET)
+
+
+Startpoint: core._zz_3_reg_p (rising edge-triggered flip-flop clocked by sys)
+Endpoint: core.retained_cause_1__reg_p
+          (removal check against rising-edge clock sys)
+Path Group: **async_default**
+Path Type: min
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.0000    0.0000 ^ core._zz_3_reg_p/CK (DFFRNQX0P5_9TSVT)
+   0.1459    0.1459 ^ core._zz_3_reg_p/Q (DFFRNQX0P5_9TSVT)
+   0.0000    0.1459 ^ core.retained_cause_1__reg_p/RN (DFFRNQX0P5_9TSVT)
+             0.1459   data arrival time
+
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.0500    0.0500   clock uncertainty
+   0.0000    0.0500   clock reconvergence pessimism
+             0.0500 ^ core.retained_cause_1__reg_p/CK (DFFRNQX0P5_9TSVT)
+   0.0743    0.1243   library removal time
+             0.1243   data required time
+-------------------------------------------------------------
+             0.1243   data required time
+            -0.1459   data arrival time
+-------------------------------------------------------------
+             0.0215   slack (MET)
+
+
+Startpoint: core._zz_2_reg_p (rising edge-triggered flip-flop clocked by sys)
+Endpoint: core._zz_3_reg_p (rising edge-triggered flip-flop clocked by sys)
+Path Group: sys
+Path Type: min
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.0000    0.0000 ^ core._zz_2_reg_p/CK (DFFRNQX0P5_9TSVT)
+   0.0753    0.0753 v core._zz_2_reg_p/Q (DFFRNQX0P5_9TSVT)
+   0.0000    0.0753 v core._zz_3_reg_p/D (DFFRNQX0P5_9TSVT)
+             0.0753   data arrival time
+
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.0500    0.0500   clock uncertainty
+   0.0000    0.0500   clock reconvergence pessimism
+             0.0500 ^ core._zz_3_reg_p/CK (DFFRNQX0P5_9TSVT)
+   0.0066    0.0566   library hold time
+             0.0566   data required time
+-------------------------------------------------------------
+             0.0566   data required time
+            -0.0753   data arrival time
+-------------------------------------------------------------
+             0.0187   slack (MET)

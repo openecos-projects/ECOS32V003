@@ -27,6 +27,7 @@ case class UartDriver(dio: AxiUartIo, idleBitTimes: Int = 0) extends Area with U
   private val prevRx = RegNext(rx) init True
   private val start = prevRx && !rx
   private val txLeft, rxLeft = Reg(UInt(4 bits)) init 0
+  def receiving: Bool = rxLeft =/= 0 || start
   private val txTimer, rxTimer = Reg(UInt(16 bits)) init 0
 
   // 同一拍允许从空闲开始新帧，首位和后续位使用同一分频。

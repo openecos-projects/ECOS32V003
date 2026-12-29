@@ -18,12 +18,13 @@ case class AxiLite4Atim(base: BigInt, withCascade: Boolean = false) extends Comp
     val itr = in Bits(4 bits)
     val cascade = withCascade generate TimerCascade()
     val trgo, irqBreak, irqUpdate, irqTriggerCom, irqCC = out Bool()
-    val dmaUpdate, dmaCom, dmaTrigger = out Bool()
+    val dmaUpdate, dmaCom, dmaTrigger, outputsEnabled = out Bool()
     val dmaCapture, dmaOver = out Bits(4 bits)
   }
   val bus = new AtimBus(io.axi, base)
   val core = new AtimCore(this)
   io.dmaOver := RegNext(core.over) init 0
+  io.outputsEnabled := core.bdtr(15)
 }
 
 /** One outstanding response in each direction. AW and W each have a holding slot. */

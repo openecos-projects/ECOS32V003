@@ -66,6 +66,7 @@ case class SpiCore(spi: SpiPins, withInterrupt: Boolean = true) extends Area wit
     when(abort && !slaveMode && !done) { discard := True }
     when(!slaveMode && (abort || (discard && done))) { unread := False }
   }
+  def clockBusy: Bool = busy
   def dmaTx: Bool = !slaveMode && !busy
   override def cr_data_valid(): Bool = Mux(slaveMode, rx.io.pop.valid, unread)
   override def cr_data_pop(): Unit = {

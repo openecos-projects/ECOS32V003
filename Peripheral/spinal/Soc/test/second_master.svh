@@ -61,7 +61,7 @@ endtask
 initial begin : background
   reg [31:0] a;
   dma_aw_valid=0; dma_w_valid=0; dma_ar_valid=0; dma_b_ready=0; dma_r_ready=0;
-  @(negedge resetn); @(posedge resetn); @(negedge clk);
+  @(negedge resetn); @(posedge resetn); wait(dut.rcc_systemResetn===1); @(negedge clk);
   while(!sweep) begin
     a=RAM+(concurrentPairs[0] ? 'h3000 : 'h1000);
     store(a,8,concurrentPairs,15,0);
@@ -96,6 +96,22 @@ task automatic verify_memory;
     load('h40007000,1,0,3); // SysTick is reserved
     load('h40008054,1,0,2);
     store('h40008024,1,'h12345678,15,0); load('h40008024,1,'h12345678,0);
+    // Keep the ATIM read response stalled while the independent write channel
+    // requests a gate and a reset. No disappearing response or spurious reset.
+    dma_ar_payload_addr='h40008024; dma_ar_payload_len=0; dma_ar_valid=1;
+    do @(posedge clk); while(!dma_ar_ready);
+    @(negedge clk); dma_ar_valid=0; wait(dma_r_valid===1); @(negedge clk);
+    store('h40009008,1,128,15,0);
+    store('h4000900c,1,128,15,0);
+    if(!dma_r_valid || dma_r_payload_data!=='h12345678 || !dut.rcc_running[7])
+      $fatal(1,"RCC violated pending ATIM read");
+    dma_r_ready=1; @(negedge clk); dma_r_ready=0;
+    repeat(4) @(negedge clk);
+    load('h40009010,1,128,0); load('h40009024,1,127,0);
+    load('h40008024,1,'h12345678,0);
+    store('h4000900c,1,128,15,0);
+    load('h40008024,1,0,0);
+    $display("PASS RCC protected outstanding AXI read, rejected reset and gated wake");
     $display("PASS dual host: %0d concurrent burst pairs, 5120 words, strobes, holes, SLVERR",concurrentPairs);
   end
 endtask

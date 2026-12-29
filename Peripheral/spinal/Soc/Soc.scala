@@ -13,6 +13,7 @@ import CPU_TEST.peripheral.Mux.AxiLite4Mux
 import CPU_TEST.peripheral.Mux.MuxConfig
 import CPU_TEST.peripheral.Psram.{AxiPsram, AxiPsramIo}
 import CPU_TEST.peripheral.Spi.AxiLite4Spi
+import CPU_TEST.peripheral.Rcc.{AxiLite4Rcc, RccMap, RccPort}
 import CPU_TEST.peripheral.Uart.AxiLite4Uart
 import spinal.core._
 import spinal.lib._
@@ -31,6 +32,18 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
     val dma = withTestMaster generate slave(Axi4(SystemMap.initiator))
   }
 
+  val rcc = AxiLite4Rcc()
+  // The current package supplies one reference clock and a combined POR/reset pin.
+  rcc.io.watchdogReset := False
+  rcc.io.externalReset := False
+  rcc.io.pllLock := False
+  rcc.io.cpuIdle := False
+  val sys = ClockDomain.current.copy(reset = rcc.io.systemResetn)
+  private val context = sys.push()
+  private val domains = Array.tabulate(RccMap.count) { i =>
+    sys.copy(clock = rcc.io.clocks(i), reset = rcc.io.resetnOut(i)).setSynchronousWith(sys)
+  }
+  for (i <- domains.indices; j <- 0 until i) domains(i).setSynchronousWith(domains(j))
   import SystemMap.{flash, psram, mmio}
   val flashCtrl = AxiFlash(flash.base, flash.size)
   val psramCtrl = AxiPsram(psram.base, psram.size)
@@ -45,32 +58,42 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
   val i2cBase  = 0x40006000L
   // Leave 0x40007000 free for SysTick.
   val atimBase = SystemMap.atimBase
-  val gpioCtrl = AxiLiteGpio(gpioBase, gpioLen, withInterrupt = true)
-  val uartCtrl = AxiLite4Uart(uartBase)
+  val gpioCtrl = domains(RccMap.Gpio)(AxiLiteGpio(gpioBase, gpioLen, withInterrupt = true))
+  val uartCtrl = domains(RccMap.Uart)(AxiLite4Uart(uartBase))
   // Append RX after I2C to keep the existing timer/SPI/I2C function numbers.
   private val uartRxSlot = gpioLen + 12
   // Unrouted UART RX and active-low SPI slave CSN must both idle high.
   private val spiCsnSlot = gpioLen + 7
   private val legacyDisconnect = 32.max(uartRxSlot + 1)
   private val atimSlot = legacyDisconnect + 1
-  val ioMux = AxiLite4Mux(muxBase, MuxConfig(pinCount = gpioLen,
+  val ioMux = domains(RccMap.Matrix)(AxiLite4Mux(muxBase, MuxConfig(pinCount = gpioLen,
     functionCount = atimSlot + 9, disconnectedHigh = Set(uartRxSlot, spiCsnSlot),
-    reservedOutput = Some(legacyDisconnect)))
-  val gtim = AxiLite4Gtim(gtimBase, assumeSimultaneousAwW = true, withCascade = true)
-  val atim = AxiLite4Atim(atimBase, withCascade = true)
-  val spi = AxiLite4Spi(spiBase, withDmaAbort = !withTestMaster)
-  val i2c = AxiLite4I2c(i2cBase)
+    reservedOutput = Some(legacyDisconnect))))
+  val gtim = domains(RccMap.Gtim)(AxiLite4Gtim(gtimBase, assumeSimultaneousAwW = true, withCascade = true))
+  val atim = domains(RccMap.Atim)(AxiLite4Atim(atimBase, withCascade = true))
+  val spi = domains(RccMap.Spi)(AxiLite4Spi(spiBase, withDmaAbort = !withTestMaster))
+  val i2c = domains(RccMap.I2c)(AxiLite4I2c(i2cBase))
 
   val cpu = Ecos32Core()
   cpu.io.clint_sip := False
   cpu.io.clint_tip := False
   val atimIrq = atim.io.irqBreak || atim.io.irqUpdate || atim.io.irqCC || atim.io.irqTriggerCom
-  val dma = if (withTestMaster) None else Some(DmaController())
+  val dma = if (withTestMaster) None else Some(domains(RccMap.Dma)(DmaController()))
   val dmaIrq = dma.map(_.io.irq.orR).getOrElse(False)
-  cpu.io.plic_eip := gpioCtrl.io.irq || uartCtrl.io.irq || gtim.io.irq || spi.io.irq || i2c.io.irq || atimIrq || dmaIrq
+  val externalIrq = gpioCtrl.io.irq || uartCtrl.io.irq || gtim.io.irq || spi.io.irq || i2c.io.irq || atimIrq || dmaIrq
+  cpu.io.plic_eip := externalIrq
+  rcc.io.wake := externalIrq
+  rcc.io.dmaActive := dma.map(_.io.clockBusy).getOrElse(False)
+  val serialBusy = uartCtrl.io.clockBusy || spi.io.clockBusy || i2c.io.clockBusy
+  rcc.io.keepRunning := atim.io.outputsEnabled ## i2c.io.clockBusy ##
+    spi.io.clockBusy ## False ## False ## rcc.io.dmaActive ## uartCtrl.io.clockBusy ## False
+  rcc.io.resetBlock := B(0,4 bits) ## (atim.io.outputsEnabled || serialBusy) ## B(0,3 bits)
   // Register both directions so even reciprocal trigger configurations have no combinational loop.
-  gtim.io.itr := B"000" ## (RegNext(atim.io.trgo) init False)
-  atim.io.itr := B"000" ## (RegNext(gtim.io.trgo) init False)
+  // A frozen pulse must not turn into an event on every reference-clock edge.
+  val fromAtim = atim.io.trgo && (!atim.io.cascade.trgoIsPulse || rcc.io.running(RccMap.Atim))
+  val fromGtim = gtim.io.trgo && (!gtim.io.cascade.trgoIsPulse || rcc.io.running(RccMap.Gtim))
+  gtim.io.itr := B"000" ## (RegNext(fromAtim) init False)
+  atim.io.itr := B"000" ## (RegNext(fromGtim) init False)
   gtim.io.cascade.itr0IsPulse := RegNext(atim.io.cascade.trgoIsPulse) init False
   atim.io.cascade.itr0IsPulse := RegNext(gtim.io.cascade.trgoIsPulse) init False
   val fabric = MemoryFabric()
@@ -80,18 +103,40 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
     d.io.mem >> fabric.io.m(1)
     spi.io.dmaAbort := d.io.spiAbort
     val spiTx = spi.io.dmaTx && !(d.io.spiRxEnabled && spi.io.dmaRx)
-    d.io.captureLost := atim.io.dmaOver ## gtim.io.dmaOver
-    d.io.requests := B(0,12 bits) ## atim.io.dmaTrigger ## atim.io.dmaCom ## atim.io.dmaCapture ##
-      atim.io.dmaUpdate ## gtim.io.dmaTrigger ## gtim.io.dmaCapture ## gtim.io.dmaUpdate ##
+    // DMA event outputs are registers. Only consume them when their producer
+    // actually advanced at the previous edge, including the first edge after wake.
+    def fresh(i: Int) = RegNext(rcc.io.running(i) && rcc.io.resetnOut(i)) init False
+    val aTick = fresh(RccMap.Atim)
+    val gTick = fresh(RccMap.Gtim)
+    val aEvents = atim.io.dmaTrigger ## atim.io.dmaCom ## atim.io.dmaCapture ## atim.io.dmaUpdate
+    val gEvents = gtim.io.dmaTrigger ## gtim.io.dmaCapture ## gtim.io.dmaUpdate
+    d.io.captureLost := atim.io.dmaOver.andMask(aTick) ## gtim.io.dmaOver.andMask(gTick)
+    d.io.requests := B(0,12 bits) ## aEvents.andMask(aTick) ## gEvents.andMask(gTick) ##
       i2c.io.dmaTx ## i2c.io.dmaRx ## spiTx ## spi.io.dmaRx ## uartCtrl.io.dmaTx ## uartCtrl.io.dmaRx ## False
   }
   fabric.port(flash) >> flashCtrl.io.axi
   fabric.port(psram) >> psramCtrl.io.axi
 
   // Decode the full address, including holes. The two decoders supply DECERR on misses.
-  val peripherals = Seq(gpioBase -> gpioCtrl.io.axi, uartBase -> uartCtrl.io.axi,
-    muxBase -> ioMux.io.axi, gtimBase -> gtim.io.axi, spiBase -> spi.io.axi, i2cBase -> i2c.io.axi,
-    atimBase -> atim.io.axi) ++ dma.map(d => SystemMap.dmaBase -> d.io.axi)
+  val leaves = Seq((RccMap.Gpio,gpioBase,gpioCtrl.io.axi), (RccMap.Uart,uartBase,uartCtrl.io.axi),
+    (RccMap.Matrix,muxBase,ioMux.io.axi), (RccMap.Gtim,gtimBase,gtim.io.axi),
+    (RccMap.Spi,spiBase,spi.io.axi), (RccMap.I2c,i2cBase,i2c.io.axi), (RccMap.Atim,atimBase,atim.io.axi)) ++
+    dma.map(d => (RccMap.Dma,SystemMap.dmaBase,d.io.axi))
+  // The unburster can consume a leaf response before the initiator accepts it.
+  // Retain the addressed window through the upstream RLAST handshake as well.
+  val shared = fabric.port(mmio)
+  val readPending = RegInit(False)
+  val readPage = RegNextWhen(shared.ar.addr(15 downto 12), shared.ar.fire) init 0
+  when(shared.r.fire && shared.r.last) { readPending := False }
+  when(shared.ar.fire) { readPending := True }
+  if (withTestMaster) rcc.io.access(RccMap.Dma) := False
+  val peripherals = leaves.map { case (i,base,leaf) =>
+    val guard = new RccPort(leaf, rcc.io.running(i), rcc.io.resetnOut(i))
+    val page = (base >> 12) & 15
+    rcc.io.access(i) := guard.access || (readPending && readPage === page) ||
+      (shared.ar.valid && shared.ar.addr(15 downto 12) === page)
+    base -> guard.bus
+  } :+ (RccMap.base -> rcc.io.axi)
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
   // the Lite adapters at each leaf only translate channel fields, with no FIFOs.
   val mmioR = Axi4Unburster(Axi4IdRemover(fabric.port(mmio).toReadOnly()), 1, 1)
@@ -139,10 +184,21 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
   atim.io.bkin := ioMux.io.function(atimSlot + 8).i(0)
 
   io.gpio <> ioMux.io.pad
+  context.restore()
 }
 
 object GenerateSoc extends App {
   Sys.spinalConfig.generateVerilog(Soc())
+}
+
+// Match timing-dependent peripheral parameters to each firmware test clock.
+object GenerateSocRegression extends App {
+  for (mhz <- Seq(50, 80, 100)) {
+    val cfg = Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(mhz MHz),
+      targetDirectory = s"target/atim-soc/$mhz")
+    cfg.generateVerilog(Soc())
+    cfg.generateVerilog(Soc(withTestMaster = true).setDefinitionName("SocWithMaster"))
+  }
 }
 
 object GenerateFabricTest extends App {

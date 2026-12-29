@@ -92,6 +92,7 @@ case class I2cCore(io: I2cDriverIo, cfg: I2cDriverConfig = I2cDriverConfig(), wi
   private val ackError = sticky(3, ev.ackError)
   private val timeout = sticky(4, ev.timeout)
   private val rxValid = sticky(8, ev.rxValid, pop)
+  def clockBusy: Bool = driver.dr_busy() || driver.dr_slave_busy() || driver.dr_stretching() || io.sclLow || io.sdaLow
   def dmaRx: Bool = ctrl(0) && rxValid
   // Master transactions still need a separate command. Only the slave owns a TX slot.
   def dmaTx: Bool = ctrl(0) && slave && !txValid
