@@ -1,6 +1,6 @@
 package CPU_TEST.peripheral.Gtim
 
-import CPU_TEST.peripheral.Common.Dio
+import CPU_TEST.peripheral.Common.{Dio, TimerCascade}
 import spinal.core._
 
 case class GtimConfig(withInputFilter: Boolean = true, withSlaveModes: Boolean = true,
@@ -47,10 +47,11 @@ case class GtimControl() extends Area {
   def select(i: Int): UInt = channel(i)(1 downto 0).asUInt
 }
 
-case class GtimCore(dio: Dio, etr: Bool, itr: Bits, cfg: GtimConfig = GtimConfig()) extends Area with GtimCoreApi {
+case class GtimCore(dio: Dio, etr: Bool, itr: Bits, cfg: GtimConfig = GtimConfig(),
+                    cascade: Option[TimerCascade] = None) extends Area with GtimCoreApi {
   private val control = GtimControl()
   import control._
-  private val driver = GtimDriver(dio, etr, itr, control, cfg)
+  private val driver = GtimDriver(dio, etr, itr, control, cfg, cascade)
   private val dier = Reg(Bits(15 bits)) init 0
   private val sr = Reg(Bits(13 bits)) init 0
   private val psc = Reg(UInt(16 bits)) init 0

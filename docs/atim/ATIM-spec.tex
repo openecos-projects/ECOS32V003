@@ -38,7 +38,7 @@
 \subsection{MPC 测试流片交付范围}
 本阶段暂不考虑 DFT。ATIM 不增加扫描测试端口或 BKIN 测试旁路，交付范围不含扫描链插入和 ATPG。功能仿真、故障关断验证与时序检查仍需执行。
 
-\reg{Peripheral/spinal/Peripheral/Atim/} 包含独立 RTL、生成入口和测试。ATIM 沿用公共总线与 Dio 接口，保持 GTIM 实现不变。SoC 已分配九个引脚功能、地址和双向 ITR0 路由，四组中断共享 CPU 外部中断入口。DMA 请求暂未接入控制器。
+\reg{Peripheral/spinal/Peripheral/Atim/} 包含独立 RTL、生成入口和测试。ATIM 沿用公共总线与 Dio 接口，GTIM 独立封装默认接口不变。SoC 已分配九个引脚功能、地址和双向 ITR0 路由，四组中断共享 CPU 外部中断入口。DMA 请求暂未接入控制器。
 
 {\small\color{muted}阅读顺序\quad 计数与捕获 → 死区与刹车 → 寄存器与事件 → 验收及待决项}
 \input{timer}

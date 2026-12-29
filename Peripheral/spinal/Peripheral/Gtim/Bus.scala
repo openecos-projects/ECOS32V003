@@ -1,6 +1,6 @@
 package CPU_TEST.peripheral.Gtim
 
-import CPU_TEST.peripheral.Common.Dio
+import CPU_TEST.peripheral.Common.{Dio, TimerCascade}
 import CPU_TEST.peripheral.PeripheralConfig
 import spinal.core._
 import spinal.lib._
@@ -26,10 +26,10 @@ trait GtimIo extends Bundle {
 
 /** AXI 在工厂接收每个读地址时取快照，与 ID/LAST 同步；APB 在访问阶段直接读。 */
 case class GtimBus(ADDR_BASE: BigInt, bus: BusSlaveFactory, io: GtimIo, cfg: GtimConfig,
-                   readAddr: UInt, readFire: Bool) extends Area {
+                   readAddr: UInt, readFire: Bool, cascade: Option[TimerCascade] = None) extends Area {
   private val size = BigInt(1) << readAddr.getWidth
   require(bus.busDataWidth == 32 && ADDR_BASE >= 0 && ADDR_BASE % 4 == 0 && ADDR_BASE + 0x50 <= size)
-  private val core = GtimCore(io.dio, io.etr, io.itr, cfg)
+  private val core = GtimCore(io.dio, io.etr, io.itr, cfg, cascade)
   io.irq := core.cr_irq()
   io.trgo := core.cr_trgo()
   io.dmaUpdate := core.cr_dma_update()
@@ -111,13 +111,15 @@ case class Axi4Gtim(ADDR_BASE: BigInt, axiCfg: Axi4Config, cfg: GtimConfig = Gti
 }
 
 case class AxiLite4Gtim(ADDR_BASE: BigInt, cfg: GtimConfig = GtimConfig(),
-                        assumeSimultaneousAwW: Boolean = false) extends Component {
+                        assumeSimultaneousAwW: Boolean = false, withCascade: Boolean = false) extends Component {
   noIoPrefix()
-  val io = new GtimAxiIo(AxiLite4(PeripheralConfig.Axi4LiteCfg)) with GtimIo
+  val io = new GtimAxiIo(AxiLite4(PeripheralConfig.Axi4LiteCfg)) with GtimIo {
+    val cascade = withCascade generate TimerCascade()
+  }
   private val port = if (assumeSimultaneousAwW) io.axi
                      else io.axi.pipelined(aw = StreamPipe.FULL, w = StreamPipe.FULL)
   private val factory = new AxiLite4SlaveFactory(port, useWriteStrobes = true)
-  val bus = GtimBus(ADDR_BASE, factory, io, cfg, port.ar.addr, port.ar.fire)
+  val bus = GtimBus(ADDR_BASE, factory, io, cfg, port.ar.addr, port.ar.fire, Option(io.cascade))
 }
 
 case class Apb3Gtim(ADDR_BASE: BigInt, apbCfg: Apb3Config, cfg: GtimConfig = GtimConfig()) extends Component {

@@ -1,13 +1,13 @@
 package CPU_TEST.peripheral.Atim
 
 import CPU_TEST.SysConfig.Sys
-import CPU_TEST.peripheral.Common.Dio
+import CPU_TEST.peripheral.Common.{Dio, TimerCascade}
 import CPU_TEST.peripheral.PeripheralConfig
 import spinal.core._
 import spinal.lib._
 import spinal.lib.bus.amba4.axilite.AxiLite4
 
-case class AxiLite4Atim(base: BigInt) extends Component {
+case class AxiLite4Atim(base: BigInt, withCascade: Boolean = false) extends Component {
   require(base >= 0 && base < (BigInt(1) << 32) && base % 4096 == 0)
   noIoPrefix()
   val io = new Bundle {
@@ -16,6 +16,7 @@ case class AxiLite4Atim(base: BigInt) extends Component {
     val chN, chNOe = out Bits(3 bits)
     val etr, bkin = in Bool()
     val itr = in Bits(4 bits)
+    val cascade = withCascade generate TimerCascade()
     val trgo, irqBreak, irqUpdate, irqTriggerCom, irqCC = out Bool()
     val dmaUpdate, dmaCom, dmaTrigger = out Bool()
     val dmaCapture = out Bits(4 bits)

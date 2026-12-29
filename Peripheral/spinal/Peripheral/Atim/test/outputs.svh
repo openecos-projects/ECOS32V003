@@ -1,3 +1,33 @@
+  // T06.6: an ignored trigger still reports the event, but cannot inject an OCxFE pulse.
+  task automatic opm_fast_tests;
+    integer dt,pwm2,collision,i;
+    reg [2:0] idle;
+    begin
+      for(dt=0;dt<=2;dt+=2) for(pwm2=0;pwm2<=1;pwm2++) for(collision=0;collision<=1;collision++) begin
+        rst; put(ARR,7); put(CCR1,3); put(CCR4,3);
+        put(CCM1,pwm2 ? 'h74 : 'h64); put(CCM2,pwm2 ? 'h7400 : 'h6400);
+        put(CCER,'h1005); put(DT,dt); put(SMCR,6); put(DIER,'h4040);
+        put(CR1,'h68); put(BDTR,'h8000); repeat(3) tick;
+        itr=1; tick; itr=0; eq(dut.core_r1_value[0],1,"OPM trigger starts");
+        put(SR,0); repeat(5) tick;
+        idle=pwm2 ? 3'b101 : 3'b010;
+        eq(dut.core_cnt,6,"before top"); eq({outp[0],negp[0],outp[3]},idle,"before OPM stop");
+        itr=collision;
+        for(i=0;i<4;i++) begin
+          tick; itr=0;
+          eq(dut.core_cnt,7,"OPM stays at top"); eq(dut.core_r1_value[0],0,"OPM stop wins");
+          eq(dut.core_sr[6],collision,"TIF"); eq(irq[2],collision,"trigger IRQ");
+          eq(dma[6],collision && i==0,"trigger DMA"); eq({oe,noe},{4'h9,3'h1},"OPM enables");
+          eq({outp[0],negp[0],outp[3]},idle,"no OCFE pulse at stop");
+        end
+      end
+      rst; put(ARR,15); put(CCR1,3); put(CCM1,'h64); put(CCER,1); put(BDTR,'h8000);
+      put(SMCR,6); put(CR1,9); repeat(7) tick; eq(outp,0,"pulse ended");
+      itr=1; tick; itr=0; eq(outp,0,"no OCFE retrigger while running");
+      eq(dut.core_r1_value[0],1,"still running"); eq(dut.core_sr[6],1,"running TIF");
+    end
+  endtask
+
   task automatic output_tests;
     integer i,j,k,pol,en,p,idle,run,oss,expectOE,expectO,expected,side,chosen,active;
     begin
@@ -50,6 +80,7 @@
       put(CCM1,'h30); put(EGR,2); eq(outp,1,"toggle"); put(EGR,2); eq(outp,0,"toggle back");
       put(CCM1,'hd0); etr=1; repeat(3) tick; eq(outp,0,"ETRF clear"); etr=0; repeat(3) tick; eq(outp,0,"clear held"); put(EGR,1); eq(outp,1,"clear released");
       rst; put(CCER,1); put(BDTR,'h8000); put(CCM1,'h64); put(SMCR,6); itr=1; tick; eq(outp,1,"OCFE");
+      opm_fast_tests;
       rst; put(CR2,5); put(CCER,5); put(CCM1,'h50); put(BDTR,'h8000); itr=1; tick; eq(outp,1,"CCUS trigger commit");
       rst; put(CR2,8); put(DIER,'h1e00); put(EGR,2); eq(dma,0,"CCDS masks compare"); put(EGR,1); eq(dma,30,"CCDS update");
       $display("PASS DT-03 BRK OUT COM LCK PWM T06.7");

@@ -1,6 +1,6 @@
 # ECOS ATIM 独立 IP 验证记录
 
-适用范围为功能规格 v0.16、微架构 v0.15 与 [独立实现](../../Peripheral/spinal/Peripheral/Atim/)。AXI4-Lite 顶层为 `AxiLite4Atim`，生成实例基址为 0，集成时可改为任意 4 KiB 对齐基址。本页记录独立 IP 的验证结果。实际 SoC 使用 0x40007000，见[整机测试](soc-test.md)。
+适用范围为功能规格 v0.16、微架构 v0.15 与 [独立实现](../../Peripheral/spinal/Peripheral/Atim/)。AXI4-Lite 顶层为 `AxiLite4Atim`，生成实例基址为 0，集成时可改为任意 4 KiB 对齐基址。本页记录独立 IP 的验证结果。实际 SoC 使用 `0x40008000`，见[整机测试](soc-test.md)。
 
 ## 复现
 
@@ -28,9 +28,9 @@ Peripheral/spinal/Peripheral/Atim/test/check.sh
 | SpinalHDL 1.15.0 | 编译、展开、生成独立顶层，无 GTIM 依赖 | 通过 |
 | 死区参考模型 | 0、1、2、40、255、256、32767、32768、65535 拍，双向切换、短脉冲、取消、运行中改写及随机激励 | 1,852,821 拍通过 |
 | 死区安全属性 | 复位起始，允许任意方向、使能和 16 位延迟。归纳检查主互补互斥、导通方向及非零延迟首拍禁止 | Yosys SAT 归纳通过，精确等待时间由仿真核对 |
-| 外设 RTL | 50 MHz 和 80 MHz，分别运行相同测试 | 每档 68,978 个周期、17,088 项断言通过 |
+| 外设 RTL | 50 MHz 和 80 MHz，分别运行相同测试 | 每档 69,238 个周期、17,564 项检查通过 |
 | Yosys | 层级、逻辑一致性、锁存器检查 | 0 个结构问题 |
-| 映射后功能 | AXI、32 位 CNT、死区、停钟 BKIN、BIF 中断定向用例，随后随机输入逐拍比对端口 | 2,048 拍一致，无未知输出 |
+| 映射后功能（原 PR 基线） | AXI、32 位 CNT、死区、停钟 BKIN、BIF 中断定向用例，随后随机输入逐拍比对端口 | 2,048 拍一致，无未知输出；修复后未复测 |
 
 ## 回归覆盖
 
@@ -38,12 +38,14 @@ Peripheral/spinal/Peripheral/Atim/test/check.sh
 |---|---|
 | [atim_tb.sv](../../Peripheral/spinal/Peripheral/Atim/test/atim_tb.sv) | AW/W 先后与同拍、R/B 背压、SLVERR、DMAR 读写排序与越界、1/18 项回绕、保留字节、四组 IRQ 和七路 DMA、CNT 极值、中心对齐、RCR、PSC、OPM、预装载 |
 | [inputs.svh](../../Peripheral/spinal/Peripheral/Atim/test/inputs.svh) | 16 档滤波乘三种 CKD、128 个共享采样相位、档位 2 的 16 个亚周期相位和三种脉宽、PWM 输入 1000/250 拍、四档捕获分频、TI1S、TRC、ETR、ITR、编码器双跳与反向 |
-| [outputs.svh](../../Peripheral/spinal/Peripheral/Atim/test/outputs.svh) | 三对交错死区、CH4、两种 BKIN 极性、停钟保持、释放中再故障、AOE、手动恢复、512 组通道 1 输出控制组合、锁级、PWM、COM、快速输出、ETRF 清除 |
+| [outputs.svh](../../Peripheral/spinal/Peripheral/Atim/test/outputs.svh) | 三对交错死区、CH4、两种 BKIN 极性、停钟保持、释放中再故障、AOE、手动恢复、512 组通道 1 输出控制组合、锁级、PWM、COM、快速输出、ETRF 清除；运行中重复触发及 OPM 停止同拍触发（PWM1/2，死区 0/2 拍，检查主、互补、CH4、TIF、IRQ、DMA） |
 | [collisions.svh](../../Peripheral/spinal/Peripheral/Atim/test/collisions.svh) | 捕获与写 CNT 或复位同拍、预装载与更新同拍、SR 清除与新事件、故障期间 COM/UEV、256 次随机字节合并 |
 | [deadtime_safety.v](../../Peripheral/spinal/Peripheral/Atim/test/deadtime_safety.v) | 独立死区模块的安全属性。证明在离散时钟模型中执行，未证明模拟异步路径或整块 ATIM 等价性 |
 | [gate_tb.sv](../../Peripheral/spinal/Peripheral/Atim/test/gate_tb.sv) | 对 RTL 与综合网表重放相同序列，比较有效应答、握手、七路输出与使能、TRGO、IRQ 和 DMA |
 
-## 工艺估算与时序预算
+## 工艺估算与时序预算（原 PR 基线）
+
+以下为合并提交 `dcce792` 所附报告，未对本次修复后的网表重新进行 ICS55 映射或时序分析。
 
 Yosys 和 ABC 在 SS 1.08 V、125 °C 映射，统计总标准单元面积 **22,327.20 µm²**，包含输入同步器及映射时增加的输出缓冲。面积不含布线、时钟树、PAD、填充和利用率余量。使用同一网表在 FF 1.32 V、−40 °C 检查保持时间。
 

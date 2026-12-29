@@ -38,7 +38,7 @@ T06.7 & 故障与 UEV、COM、死区到期同拍，检查配置提交但输出�
 \end{tabularx}}
 \topic{评审决策与软件联调}
 \subsection{实现参考与版本}
-以 \reg{db9ae23} 为仓库基线。ATIM 独立生成和仿真，测试期望值由本规格推导。检查生成层级不实例化 GTIM，并确认 PR 未改变既有 GTIM 源码。
+以 \reg{db9ae23} 为仓库基线。ATIM 独立生成和仿真，测试期望值由本规格推导。检查独立 ATIM 生成层级不实例化 GTIM。SoC 另行验证双向级联的连续更新、持续电平及门控计数，GTIM 独立封装默认不启用级联标记。
 \subsection{冻结前必须解决的问题}
 \begin{tabularx}{\linewidth}{l X}
 \toprule\thead 编号 & 评审问题与关闭条件 \\

@@ -1,5 +1,6 @@
 package CPU_TEST.peripheral.Atim
 
+import CPU_TEST.peripheral.Common.TimerCascade
 import spinal.core._
 import spinal.lib._
 
@@ -52,7 +53,6 @@ class AtimCore(t: AxiLite4Atim) extends Area {
   val inputs = new Inputs(t,this)
   import inputs.{sms,encoder,encStep,encDown,trig,gate,etEdge,etLevel}
   val resetTrigger = sms === 4 && trig
-  val start = sms === 6 && trig
   val reinit = resetTrigger || egr(0)
   val com = egr(5) || (cr2(2) && trig)
   val update = Bool()
@@ -86,7 +86,9 @@ class AtimCore(t: AxiLite4Atim) extends Area {
   cnt := finalCnt
   val finalDir = Mux(encoder,Mux(step,encDown,cr1(4)),Mux(center,!reinit && (cr1(4) ^ boundary),nextCr1(4)))
   cr1(4) := finalDir
-  when(cr1(3) && update) { cr1(0) := False } elsewhen(start) { cr1(0) := True }
+  val stop = cr1(3) && update
+  val start = sms === 6 && trig && !cr1(0) && !stop
+  when(stop) { cr1(0) := False } elsewhen(start) { cr1(0) := True }
 
   val nextBdtr = protect(bdtr,merge(17,bdtr),bitsIf(locked,0x300) | bitsIf(lock >= 1,0x7000) | bitsIf(lock >= 2,0xc00)) & B(0xff00,16 bits)
   // Decode before registering. Simultaneous BKE/BKP changes must not glitch the async set.
@@ -139,7 +141,8 @@ class AtimCore(t: AxiLite4Atim) extends Area {
     val mode = control(4 downto 2).asUInt
     val ref = RegInit(False)
     val pwm = Mux(finalDir,finalCnt <= compare.next,finalCnt < compare.next)
-    val fast = nextCm(i)(2) && trig && sms === 6
+    // OCxFE only overrides PWM on a trigger that actually starts the counter.
+    val fast = nextCm(i)(2) && start
     val change = matched || sw
     val cleared = RegInit(False)
     val clear = nextCm(i)(7) && (etLevel || (cleared && !update))
@@ -177,5 +180,7 @@ class AtimCore(t: AxiLite4Atim) extends Area {
   dmaTrigger := RegNext(dier(14) && events(6)) init False
   dmaCapture := RegNext(dier(12 downto 9) & Mux(cr2(3),B(4 bits, default -> update),events(4 downto 1))) init 0
   val master = Vec(Seq(egr(0),cr1(0),update,events(1)) ++ refs.asBools)(cr2(6 downto 4).asUInt)
-  trgo := Mux(smcr(7),RegNext(master) init False,master)
+  def masterTiming(signal: Bool): Bool = Mux(smcr(7),RegNext(signal) init False,signal)
+  trgo := masterTiming(master)
+  if (t.withCascade) cascade.trgoIsPulse := masterTiming(TimerCascade.isPulse(cr2))
 }

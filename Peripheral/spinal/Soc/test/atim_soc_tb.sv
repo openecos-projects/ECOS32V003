@@ -39,6 +39,29 @@ module atim_soc_tb;
   wire [31:0] stage=dut.sramCtrl.ram.mem[0];
   integer cycles=0, highs=0, lows=0, lastRise=0;
   bit previous, checkedPWM;
+  // Count the master's wire before the link register, not a DUT-internal event flag.
+  task automatic checkCascade(input integer id);
+    integer asserted, rises, expected;
+    reg high, prev;
+    begin
+      wait(stage===id); asserted=0; rises=0; prev=0;
+      while(stage===id) begin
+        @(posedge clk);
+        high = id<30 ? dut.atim_trgo : dut.gtim_trgo;
+        if(high===1'bx) $fatal(1,"unknown TRGO stage %d",id);
+        if(high) begin asserted++; if(!prev) rises++; end
+        prev=high;
+      end
+      // ARR=1 updates, enable and forced OC1REF are uninterrupted; ARR=2 has low gaps.
+      if(asserted<8 || rises!==(id%10==1 ? asserted : 1))
+        $fatal(1,"TRGO pattern stage=%0d high=%0d rises=%0d",id,asserted,rises);
+      expected = (id%10==2 || id%10==4) ? rises : asserted;
+      if(dut.sramCtrl.ram.mem[4]!==expected)
+        $fatal(1,"cascade stage=%0d CNT=%0d expected=%0d",id,dut.sramCtrl.ram.mem[4],expected);
+      $display("PASS cascade stage=%0d TRGO high=%0d rises=%0d CNT=%0d",id,asserted,rises,expected);
+    end
+  endtask
+  integer mode;
   reg [3:0] seen=0;
   always @(posedge clk) if(resetn) begin
     cycles++;
@@ -74,6 +97,7 @@ module atim_soc_tb;
     gpio[11]=1; gpio[12]=1; #1;
     if(dut.uartCtrl_dio_rx_i!==1 || dut.gtim_dio_i[0]!==1) $fatal(1,"legacy RX/GTIM routes");
     wait(stage===2); if({oe[6:0],pads[6:0]}!=={7'h7f,7'h0f}) $fatal(1,"main routes");
+    if({oe[11:10],pads[11:10]}!==0) $fatal(1,"legacy/0xff disconnect selected an active output");
     wait(stage===3); if({oe[6:0],pads[6:0]}!=={7'h7f,7'h70}) $fatal(1,"complement routes");
     wait(stage===5); if(!checkedPWM) $fatal(1,"PWM missing");
     @(negedge clk); stopClock=1; #2 gpio[8]=1; #2;
@@ -83,6 +107,8 @@ module atim_soc_tb;
     wait(stage===6); if(pads[6:0]!==15) $fatal(1,"manual recovery");
     wait(stage===7); repeat(5) begin repeat(4) @(negedge clk); gpio[7]=1; repeat(4) @(negedge clk); gpio[7]=0; end
     wait(stage===8); repeat(4) @(negedge clk); gpio[9]=1;
+    for(mode=0;mode<5;mode++) checkCascade(20+mode);
+    for(mode=0;mode<5;mode++) checkCascade(30+mode);
     wait(stage===9); if(seen!==15 || dut.cpu_plic_eip!==0 || fetches==0) $fatal(1,"IRQ coverage=%h",seen);
     $display("PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=%0.2f cycles=%0d",halfPeriod,cycles); $finish;
   end

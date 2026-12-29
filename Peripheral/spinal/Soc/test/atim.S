@@ -11,8 +11,42 @@
   li t2, \value
   bne t1, t2, failed
 .endm
+# Stage 2x: ATIM -> GTIM; 3x: GTIM -> ATIM. The bench counts TRGO independently.
+.macro cascade master, slave, stage, arr, mms, sms, msm=0
+  put \master,8,\msm
+  put \master,24,0x40
+  put \master,44,\arr
+  put \master,36,0
+  put \master,4,(\mms << 4)
+  put \slave,44,10000
+  put \slave,36,0
+  put \slave,8,(\sms | \msm)
+  put \slave,0,1
+  put s3,0,\stage
+  .if \mms == 4
+    put \master,24,0x50
+  .else
+    put \master,0,0x61
+  .endif
+  .rept 16
+    nop
+  .endr
+  put \master,0,0
+  put \master,24,0x40
+  put \slave,0,0
+  lw t1,36(\slave)
+  sw t1,16(s3)
+  put s3,0,0
+.endm
+.macro cascade_suite master, slave, stage
+  cascade \master,\slave,\stage,1,2,7
+  cascade \master,\slave,(\stage+1),2,2,7,0x80
+  cascade \master,\slave,(\stage+2),1,1,7
+  cascade \master,\slave,(\stage+3),1,1,5
+  cascade \master,\slave,(\stage+4),1,4,7
+.endm
 _start:
-  li s0, 0x40007000
+  li s0, 0x40008000
   li s1, 0x40003000
   li s2, 0x40004000
   li s3, 0x10000000
@@ -42,12 +76,16 @@ _start:
   check s1,368,16
   # Map CH1..4, CH1N..3N to pads 0..6, ETR/BKIN from pads 7/8.
   .irp i,0,1,2,3,4,5,6
-    put s1,(4*\i),(29+\i)
-    check s1,(4*\i),(29+\i)
+    put s1,(4*\i),(33+\i)
+    check s1,(4*\i),(33+\i)
   .endr
-  put s1,400,7
-  put s1,404,8
-  check s1,404,8
+  put s1,416,7
+  put s1,420,8
+  check s1,420,8
+  # Both disconnect encodings must leave pads 10 and 11 idle even while CH4 drives high.
+  put s1,44,32
+  check s1,44,32
+  check s1,40,32
   put s0,24,0x5050
   put s0,28,0x5050
   put s0,32,0x1555
@@ -94,7 +132,7 @@ _start:
   bnez t0,3b
   put s0,0,0
   check s0,36,5
-  put s1,372,9
+  put s1,388,9
   put s0,8,0
   put s0,24,1
   put s0,36,0x80000001
@@ -125,6 +163,10 @@ _start:
   put s0,20,1
   check s2,36,2
   put s2,0,0
+  cascade_suite s0,s2,20
+  cascade_suite s2,s0,30
+  put s0,8,0
+  put s2,4,0
   # Independently assert the three remaining interrupt groups.
   li s5,1
   .irp event,1,2,32,64

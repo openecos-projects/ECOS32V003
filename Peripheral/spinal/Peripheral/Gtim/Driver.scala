@@ -1,11 +1,12 @@
 package CPU_TEST.peripheral.Gtim
 
-import CPU_TEST.peripheral.Common.Dio
+import CPU_TEST.peripheral.Common.{Dio, TimerCascade}
 import spinal.core._
 import spinal.lib._
 
 /** 单时钟域。外部输入只生成时钟使能，不直接驱动时钟树。 */
-case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg: GtimConfig) extends Area {
+case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg: GtimConfig,
+                      cascade: Option[TimerCascade] = None) extends Area {
   import control._
 
   private val cen = cr1(0)
@@ -89,6 +90,9 @@ case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg:
   rawEdge := trigger.rise(False)
   if (cfg.withSlaveModes) {
     switch(smcr(6 downto 4).asUInt) {
+      cascade.foreach { link =>
+        is(0) { when(link.itr0IsPulse) { rawEdge := itr(0) } }
+      }
       is(4) { rawEdge := edge(0) }
       is(5) { when(ccer(1) && ccer(3)) { rawEdge := edge(0) } }
       is(6) { when(ccer(5) && ccer(7)) { rawEdge := edge(1) } }
@@ -202,6 +206,7 @@ case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg:
     dio.o(i) := dio.oen(i) && (ocRef(i) ^ polarity)
   }
 
+  cascade.foreach(_.trgoIsPulse := TimerCascade.isPulse(cr2))
   private val trgo = Bool()
   trgo := False
   switch(cr2(6 downto 4).asUInt) {
