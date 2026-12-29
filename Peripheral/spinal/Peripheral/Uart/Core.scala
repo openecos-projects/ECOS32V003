@@ -88,6 +88,7 @@ case class UartCore(dio: AxiUartIo, cfg: UartDriverConfig = UartDriverConfig(),
   override def cr_data_pop(): Unit = pop := True
   override def cr_status(data: Bits, write: Bool): Bits = status
 
+  def clockBusy: Bool = driver.receiving || !status(0)
   private val irqEn = if (irqEnabled) Reg(Bits(6 bits)) init 0 else B(0, 6 bits)
   override def cr_irq_en(data: Bits, write: Bool): Bits = {
     if (irqEnabled) when(write) { irqEn := data.resized }

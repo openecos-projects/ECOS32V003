@@ -1,0 +1,14 @@
+[design]
+name = "ecos_rcc"
+top = "AxiLite4Rcc"
+rtl = ["rtl/AxiLite4Rcc.v"]
+sdc = "timing_constraints_template.tcl"
+[pdk]
+name = "ics55"
+root = ""
+[flow]
+preset = "syn_sta"
+[params.synthesis]
+strategy = "DELAY 4"
+[params.sta]
+max_parallel_corners = 1

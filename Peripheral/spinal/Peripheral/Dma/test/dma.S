@@ -41,6 +41,13 @@
   put s1,368,10
   put s4,0,15
   setup 1,0x40001004,0x10002020,16,1,0x81
+  # A pending DMA channel protects both the engine and its peripheral from reset.
+  put s10,12,6
+  check s10,16,6
+  put s10,16,6
+  put s10,8,6
+  check s10,36,255
+  put s10,4,6
   setup 2,0x40001004,0x10000040,16,2,0x91
   wait_dma 1
   wait_dma 2
