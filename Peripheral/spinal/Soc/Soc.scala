@@ -4,6 +4,7 @@ import CPU_TEST.BlackBox.{DarchInterrupts, Ecos32Core}
 import CPU_TEST.SysConfig.Sys
 import CPU_TEST.peripheral.Atim.AxiLite4Atim
 import CPU_TEST.peripheral.Common.Dio
+import CPU_TEST.peripheral.Crc.{AxiLite4Crc, CrcMap}
 import CPU_TEST.peripheral.Dma.DmaController
 import CPU_TEST.peripheral.Flash.{AxiFlash, AxiFlashIo}
 import CPU_TEST.peripheral.Gpio.AxiLiteGpio
@@ -80,6 +81,7 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   val i2c = domains(RccMap.I2c)(AxiLite4I2c(i2cBase))
 
   val wwdg = AxiLite4Wwdg()
+  val crc = AxiLite4Crc()
   watchdogRequest := wwdg.io.trip
   val cpu = Ecos32Core()
   val irq = DarchInterrupts()
@@ -147,7 +149,7 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
     rcc.io.access(i) := guard.access || (readPending && readPage === page) ||
       (shared.ar.valid && shared.ar.addr(15 downto 12) === page)
     base -> guard.bus
-  } :+ (RccMap.base -> rcc.io.axi) :+ (WwdgMap.base -> wwdg.io.axi)
+  } :+ (RccMap.base -> rcc.io.axi) :+ (WwdgMap.base -> wwdg.io.axi) :+ (CrcMap.base -> crc.io.axi)
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
   // the Lite adapters at each leaf only translate channel fields, with no FIFOs.
   val mmioR = Axi4Unburster(Axi4IdRemover(fabric.port(mmio).toReadOnly()), 1, 1)

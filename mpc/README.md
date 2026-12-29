@@ -23,7 +23,18 @@
 
 外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，SPI 从机 CS_n 空闲保持高。两者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41 和 23 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28–108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
 
-## 100 MHz 布局前结果（含 PLIC 和 CLINT）
+## 100 MHz 布局前结果（含 CRC）
+
+[CRC 模块](../Peripheral/spinal/Peripheral/Crc/README.md) 在 `0x4000C000`。启动程序在 WWDG 超时前留下非空结果，重新启动后先检查 CRC 清零，再用两次字写和一次字节写校验 `123456789`。仅在读回 `0xCBF43926` 后继续。独立测试、整机 RTL 和官方模板结果见[功能记录](reports/crc-functional.rpt)。
+
+| ECC 输入 | 最差建立裕量 | 最差保持裕量 | 电气违例数 | 映射面积 µm² |
+|---|---:|---:|---:|---:|
+| [直接综合](reports/crc-base.rpt) | −0.045 ns | −0.419 ns | 3587 | 321574 |
+| [修复网表后重新跑 ECC](reports/crc-fixed.rpt) | +0.345 ns | +0.115 ns | 0 | 337018 |
+
+两次均为 10 ns、SS 1.08 V 125 °C。只有修复后的网表达到 ECC 布局前目标。独立 CRC 的 SVT 映射面积为 2365.2 µm²，整机净增还受其他逻辑重新映射影响。[OpenSTA 复查](reports/crc-corners.rpt) 的 FF 最差保持裕量为 +0.0156 ns。ECC 未约束输入至输出组合路径，BKIN 至 `io_out[21]` 在通用同步 IO 预算下 SS、FF 分别报告 −3.9507 ns 和 −2.8130 ns，宏内延迟分别为 1.7507 ns 和 0.6130 ns。`corners.sh` 仍返回 1。实际异步关断要求、布线与多角签核待完成。
+
+## 历史对比（含 PLIC 和 CLINT，加入 CRC 前）
 
 [中断接口与固件迁移](../Peripheral/spinal/Soc/test/interrupts.md) 说明 CPU 私有地址、中断源分配及握手限制。[功能记录](reports/irq-functional.rpt) 覆盖三档整机 RTL、两档 User Kit 导出和 Frame 导入。MPC 启动程序在看门狗超时前轮询并领取 ID 18，复位后检查 SRAM 标记、PLIC 使能复位和 CLINT 计时及 MSIP 读写。机器模式中断进入和返回另由整机 RTL 固件验证。
 
