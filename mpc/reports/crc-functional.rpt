@@ -1,0 +1,32 @@
+PASS CRC half=10.00 checks=30514 vectors=2048
+PASS CRC half=6.25 checks=30514 vectors=2048
+PASS CRC half=5.00 checks=30514 vectors=2048
+Found and reported 0 problems.
+   Chip area for module '\AxiLite4Crc': 2365.200000
+PASS CRC half=5.00 checks=30514 vectors=2048
+Running Soc at 50 MHz (half period 10 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=67968
+Running Soc at 80 MHz (half period 6.25 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=71919
+Running Soc at 100 MHz (half period 5 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=74592
+Running SocWithMaster at 50 MHz (half period 10 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=23964
+PASS dual host: 888 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 80 MHz (half period 6.25 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=25186
+PASS dual host: 933 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 100 MHz (half period 5 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=26051
+PASS dual host: 965 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+PASS FrameTop slot 1, 50 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import 4e026d8789ee48589390a45c785efa6a-afccd124168d77a6.tar
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import aae7ce12d3204d42811c8ba1087d6598-4b9fe44cae1868f9.tar
+
+100 MHz ECC functional netlist (zero delay)
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+       VCO=800.000MHz, CKOUT=100.000MHz, CKTST=12.500MHz
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation

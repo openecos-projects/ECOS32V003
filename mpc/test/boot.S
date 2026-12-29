@@ -8,6 +8,11 @@ _start:
   beq t2, t1, recovered
   li t1, 1
   bne t2, t1, fail
+  # Leave a nonempty checksum for the watchdog reset to clear.
+  li a5, 0x4000c000
+  sw t1, 0(a5)
+  lw t2, 0(a5)
+  beqz t2, fail
   # Gate all eight peripherals, arm for 64 * 16 clocks and stop feeding.
   li t1, 255
   sw t1, 8(t0)
@@ -39,6 +44,19 @@ _start:
   sw t2, 0(a3)
 3:j 3b
 recovered:
+  li a5, 0x4000c000
+  lw t2, 0(a5)
+  bnez t2, fail
+  # CRC-32/ISO-HDLC check string 123456789, last byte without padding.
+  li t1, 0x34333231
+  sw t1, 0(a5)
+  li t1, 0x38373635
+  sw t1, 0(a5)
+  li t1, 0x39
+  sb t1, 0(a5)
+  lw t2, 0(a5)
+  li t1, 0xcbf43926
+  bne t2, t1, fail
   li a4, 0x10000000
   lw t2, 0(a4)
   li t1, 18

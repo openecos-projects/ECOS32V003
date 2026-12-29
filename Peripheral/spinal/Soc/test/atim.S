@@ -52,6 +52,7 @@ _start:
   li s3, 0x10000000
   li s4, 0x40001000
   .include "rcc.S"
+  .include "crc.S"
   put s3,0,1
   put s3,4,0
   # Local interrupts must reach the CPU independently of PLIC.
