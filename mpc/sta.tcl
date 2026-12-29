@@ -1,0 +1,29 @@
+# Supplemental zero-wireload check. ECC post-synthesis QoR remains the reference.
+set fast [expr {$::env(CORNER) eq "ff"}]
+set std [expr {$fast ? "ff_v1p32_-40c" : "ss_v1p08_125c"}]
+set ram [expr {$fast ? "ff1p32vm40ccmin" : "ss1p08v125ccmax"}]
+foreach vt {SVT LVT HVT} {
+  read_liberty $::env(ECC_PDK_ROOT)/IP/STD_cell/ICsprout55_SC9T_BASIC_${vt}/liberty/ICsprout55_9T${vt}_${std}_basic_nldm.lib
+}
+foreach size {2048 3072} {
+  set name ics55_ecos_sram_${size}x32_m8
+  read_liberty Ecosip/$name/lib/${name}_${ram}.lib
+}
+read_verilog $::env(NETLIST)
+link_design MacroTop
+create_clock -name sys -period 10 [get_ports clock]
+set_clock_uncertainty -setup 0.2 [get_clocks sys]
+set_clock_uncertainty -hold 0.1 [get_clocks sys]
+set_input_delay -min 3 -clock sys [get_ports {io_in* reset}]
+set_input_delay -max 6 -clock sys [get_ports {io_in* reset}]
+set_output_delay -min 3 -clock sys [all_outputs]
+set_output_delay -max 6 -clock sys [all_outputs]
+set_load -max 0.2 [all_outputs]
+set_load -min 0.1 [all_outputs]
+set_timing_derate -early 0.95
+report_checks -path_delay min -digits 4
+report_checks -path_delay max -digits 4
+report_checks -from [all_registers] -to [all_outputs] -path_delay max -digits 4
+report_checks -from [all_registers] -to [all_registers] -path_delay max -digits 4
+report_check_types -max_transition -all_violators -no_line_splits
+report_checks -path_delay min -slack_max 0.015 -group_count 20000 -format end -no_line_splits -digits 4

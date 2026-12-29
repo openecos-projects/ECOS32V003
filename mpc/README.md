@@ -1,0 +1,77 @@
+# ECOS32V003 用户槽验证
+
+本目录以 `mpc109-v1` 为目标。`mpc/prepare.sh` 固定了官方 Frame 和 User Kit 的提交。本轮使用主线 `9850e84` 的无 ICache CPU，包含本地 RCC 和 MPC 集成改动。
+
+```text
+50 MHz 板钟 ──┬─ 直通 ──────────┐
+             └─ 共享 PLL 100 MHz ─┴─ Frame 槽时钟与复位 → MacroTop → SoC / RCC
+```
+
+两个频率各自生成一份 RTL。Flash 初始化等待、状态写入间隔及 PSRAM 的时间参数依赖频率。一次装配选择一份宏，板上配置与所选版本匹配。50 MHz 用 `pll_en=0`，100 MHz 用 `pll_en=1, pll_cfg=001`。不支持在这两份 RTL 间运行时切换。硬接线测试使用 `slot_sel=1, mgmt_en=0`，复位保持 24 个板钟周期。RCC 仍控制外设门控和复位，`RCC+0x1c` 读零，写入不能启动本地 PLL。
+
+## 接线草案
+
+| 功能 | 宏逻辑位 | 板上 user_io |
+|---|---:|---:|
+| GPIO0、GPIO1 | 0、1 | 7、8 |
+| Flash SCK、CS_n、DQ0、DQ1 | 2–5 | 9–12 |
+| PSRAM SCK、CS_n、DQ0–3 | 6–11 | 13–18 |
+| Flash DQ2、DQ3 | 12、13 | 19、20 |
+| GPIO2–15 | 14–27 | 21–34 |
+| ATIM BKIN 输入 | 28 | 35 |
+| SPI 从机 CS_n 输入 | 29 | 36 |
+
+外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，SPI 从机 CS_n 空闲保持高。两者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41 和 23 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28–108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
+
+## 100 MHz 布局前结果（无 ICache）
+
+| ECC 输入 | 最差建立裕量 | 最差保持裕量 | 电气违例数 | 映射面积 µm² |
+|---|---:|---:|---:|---:|
+| [直接综合](reports/uncached-base.rpt) | +0.120 ns | −0.419 ns | 3462 | 303997 |
+| [修复网表后重新运行 ECC](reports/uncached-fixed.rpt) | +0.257 ns | +0.120 ns | 0 | 318783 |
+
+两次使用相同的 10 ns 约束，SS 1.08 V 125 °C。修复前有 155 个保持违例。修复后 ECC 汇总的建立、保持及电气违例均为零。该结果只适用于修复后的用户宏网表。User Kit 导出的 RTL 包需要再执行网表修复步骤。
+
+[整机 RTL 回归](reports/uncached-rtl.rpt) 覆盖 50、80、100 MHz 每档独立生成的 `Soc` 和 `SocWithMaster`。MPC Frame 和 User Kit 覆盖 50、100 MHz。[100 MHz 门级测试](reports/uncached-gate.rpt) 覆盖独立宏和共享 PLL 驱动的 FrameTop。两种均为零延迟功能仿真。
+
+[OpenSTA 复查](reports/uncached-corners.rpt) 的 FF 最差保持裕量为 +0.0150 ns。ECC 的输入到输出报告仍显示 `No constrained paths`。BKIN 到输出的通用同步预算为 −2.2 ns，SS 和 FF 分别报告 −4.0316 ns 和 −2.8378 ns，宏内组合延迟分别为 1.8316 ns 和 0.6378 ns。该项未通过，`corners.sh` 返回 1。仍需实际异步关断指标、布局布线和多角验证。
+
+## 历史对比（带 ICache，100 MHz）
+
+| ECC 输入 | 最差建立裕量 | 最差保持裕量 | 电气违例数 | 映射面积 µm² |
+|---|---:|---:|---:|---:|
+| [原始版本](reports/final-100.rpt) | −1.284 ns | −0.419 ns | 3510 | 332076 |
+| [调整 QSPI 时钟输出](reports/sck100.rpt) | +0.047 ns | −0.419 ns | 3495 | 331858 |
+| [加网表修复并重新跑 ECC](reports/opt100.rpt) | +0.291 ns | +0.115 ns | 0 | 348702 |
+
+三次均使用同一份 10 ns 约束，无新增时序例外。最后一行仅适用于修复后网表，面积比原始版本增加 5.0%。独立导出 User Kit 的 RTL 包只包含 QSPI 改动，直接重新综合不会自动得到最后一行。
+
+- 两个 SCK 的使能寄存器已异步复位。宏顶层去掉时钟数据线上的重复复位门，全部 OE 保留异步隔离。修改后 50 和 100 MHz 的 FrameTop、User Kit 边界测试、导出及槽位导入通过。仅对 100 MHz 进行网表修复。
+- `repair.py` 在 ECC/Yosys 映射结果中对高扇出网络分级缓冲，调整门控和 IO 驱动，给 GTIM 和 IO 复用逻辑选择低阈值单元。两块 SRAM 的 155 个命令、地址、写数据和掩码输入各串入三个 DEL4。`hold.py` 按 OpenSTA 快角报告给短路径终点补 DEL2。ECC 再次读取该网表，重新生成统计及 STA 报告。该流程依赖当前 Yosys 网表命名和格式。
+- 最终网表通过零延迟 CPU 固件测试和官方 FrameTop 100 MHz 共享 PLL 仿真，包括 Flash XIP、跨 Bank DMA、BKIN 与复位隔离。没有进行形式等价验证或带 SDF 的时序仿真。
+
+### 仍需确认的异步接口
+
+ECC 的 `timing_max_in2out.rpt` 显示 `No constrained paths`。独立 OpenSTA 检查最终网表，FF 1.32 V −40 °C 的最差保持裕量为 +0.0156 ns。对 `io_in[28]` BKIN 到 `io_out[17]` 的组合路径，通用同步 IO 假设在一个 10 ns 周期里分配了输入 6 ns、输出 6 ns 和不确定度 0.2 ns，留给逻辑的时间为 −2.2 ns。SS、FF 分别报告 −4.0822 ns 和 −2.8766 ns，宏内组合延迟分别为 1.8822 ns 和 0.6766 ns。见 [OpenSTA 摘要](reports/corners.rpt)。这组预算即使零逻辑延迟也无法满足。未屏蔽这条路径，`corners.sh` 保留非零退出状态。实际 BKIN 到 PWM 数据和 OE 的关断上限需要结合板级安全要求、Frame、PAD 和布线验证。时钟树、寄生、复位释放和多角签核也仍待完成。
+
+## 复现
+
+使用仓库的 SpinalHDL 环境、sv2v、RISC-V binutils、Icarus、Python 3.11+、pyslang 12.2.0、Verilator 5.050 和 C++ 工具链。从仓库根目录运行下列命令。生成物保存在 `Peripheral/spinal/target/mpc/`，不要并行执行生成和导出。
+
+```bash
+mpc/prepare.sh
+mpc/check.sh
+# 加载 ECC、ICS55 PDK 和 OpenSTA 2.0.17 环境后，使用新工作目录
+work=$(mktemp -d "$PWD/Peripheral/spinal/target/mpc/run-XXXXXX")
+# 第一次运行有预期的保持和电气违例。确认 ECC 完成综合和 STA 后再进入下一步。
+mpc/ecc.sh 100 "$work/base"
+mpc/ecc.sh 100 "$work/fixed" "$work/base"
+mpc/gate.sh 100 "$work/fixed"
+mpc/frame.sh "$work/fixed"
+mpc/corners.sh "$work/fixed"
+```
+
+- `prepare.sh` 下载并校验 SRAM，编译启动程序，将程序字嵌入测试。仅在生成目录处理 sv2v 的扩位和作用域告警、RCC 复位状态同步采样告警、DMA 右移后的位宽和 SRAM 隐式线网。保留逐引脚反馈检查。复位跨域仍需独立审查。
+- `check.sh` 运行官方工具自检、FrameTop 四态仿真、User Kit 边界测试、导出及 Frame 槽位导入检查。`50/dist/` 和 `100/dist/` 下的 tar 为 RTL 包。Frame 默认仅提供标准单元库，导入方还需配置同哈希的两个 SRAM 功能库。包内不含厂商模型。
+- `frame.sh` 使用本地槽 1 实例表、官方 Frame RTL、管理核和 ROM 功能模型、原厂 PLL 行为模型及 SRAM 模型，用户 RCC 用本地 ICG 功能模型。User Kit 使用 Frame 的三种阈值标准单元功能模型和 SRAM `_core.v`。两种测试都检查 CPU 通过模拟 Flash 取指、跨 Bank DMA、BKIN 关断和 GPIO 签名。边界测试另检查停钟时 BKIN 锁存、复位隔离和重启。Flash 模型预设 QE，未覆盖实物 Flash 的状态写入或 PSRAM 读写。
+- `ecc.sh` 只评估用户宏，采用 DELAY 4、SS 1.08 V 125 °C 和两块 SRAM 的慢角库。脚本只给主时钟周期，ECC 自动添加 IO 预算等默认约束，未按最终板级接口校准。发现时序或电气违例会返回非零。`gate.sh` 仅验证功能，不加载 SDF。共享 Frame、焊盘、布局布线、寄生和多角签核均不在此结果内。
