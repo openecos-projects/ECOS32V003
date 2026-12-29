@@ -59,7 +59,7 @@ cs version
 
 ## 3. 可选：解析 CPU 和 SRAM 黑盒
 
-`Soc.v` 实例化 `darch_cpu_flat` 和 `ics55_ecos_sram_512x32_m4`，**不包含它们的实现**。仅生成 `Soc.v` 不需要下面的工具或 SRAM 文件。
+`Soc.v` 实例化 `darch_cpu_flat`、`ics55_ecos_sram_2048x32_m8` 和 `ics55_ecos_sram_3072x32_m8`，**不包含它们的实现**。仅生成 `Soc.v` 不需要下面的工具或 SRAM 文件。
 
 CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/rtl/darch_cpu_flat.sv)。装有 `sv2v` 时，按以下顺序转为 Verilog：
 
@@ -68,23 +68,25 @@ CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/
   set -eu
   mkdir -p verilog
   sv2v --top=darch_cpu_flat \
-    core/{darch_decode_pkg,axi_if,darch_alu,darch_arbiter,darch_csr,darch_exu}.sv \
+    core/{darch_decode_pkg,axi_if,darch_adder,darch_div,darch_lzc,darch_mul,darch_qtab,darch_alu,darch_arbiter,darch_csr,darch_exu}.sv \
     core/{darch_gpr,darch_icache,darch_idu,darch_ifu,darch_lsu,darch_cpu}.sv \
     Peripheral/spinal/BlackBox/rtl/darch_cpu_flat.sv > verilog/darch_cpu_flat.v
   grep -q '^module darch_cpu_flat' verilog/darch_cpu_flat.v
 )
 ```
 
-SRAM 为 512×32（2 KiB），视图目录为仓库根下的 `Ecosip/ics55_ecos_sram_512x32_m4/`。层级检查只用 `_stub.v`；功能仿真改用厂商行为模型 `.v`；物理实现另需对应的工艺视图。同名模型不要一起编译，也不要把空桩用于功能验证。缺少模型时明确报告阻塞在哪一步。
+首次联编前在仓库根目录运行 `Ecosip/fetch-sram.sh` 下载并校验两个文件包。SRAM 使用 2048×32 与 3072×32 两个 Bank（共 20 KiB），视图位于仓库根下的 `Ecosip/`。层级检查只用 `_stub.v`；功能仿真改用厂商行为模型 `.v`；物理实现另需对应的工艺视图。同名模型不要一起编译，也不要把空桩用于功能验证。缺少模型时明确报告阻塞在哪一步。
 
-以下 Yosys 检查默认使用 `Ecosip/` 下的桩文件，也可用 `SRAM_STUB` 指定其他授权路径。此步骤只验证连接与层级，不替代仿真和时序检查。
+以下 Yosys 检查默认使用 `Ecosip/` 下的桩文件，也可用 `SRAM0_STUB` 和 `SRAM1_STUB` 指定其他授权路径。此步骤只验证连接与层级，不替代仿真和时序检查。
 
 ```bash
 (
   set -eu
-  macro=ics55_ecos_sram_512x32_m4
-  SRAM_STUB=${SRAM_STUB:-Ecosip/$macro/verilog/${macro}_stub.v}
-  test -f "$SRAM_STUB"
-  yosys -p "read_verilog -lib \"$SRAM_STUB\"; read_verilog -sv verilog/Soc.v verilog/darch_cpu_flat.v; hierarchy -check -top Soc; proc; check -assert; select -assert-count 1 t:ics55_ecos_sram_512x32_m4"
+  m0=ics55_ecos_sram_2048x32_m8
+  m1=ics55_ecos_sram_3072x32_m8
+  SRAM0_STUB=${SRAM0_STUB:-Ecosip/$m0/verilog/${m0}_stub.v}
+  SRAM1_STUB=${SRAM1_STUB:-Ecosip/$m1/verilog/${m1}_stub.v}
+  test -f "$SRAM0_STUB" && test -f "$SRAM1_STUB"
+  yosys -p "read_verilog -lib \"$SRAM0_STUB\" \"$SRAM1_STUB\"; read_verilog -sv verilog/Soc.v verilog/darch_cpu_flat.v; hierarchy -check -top Soc; proc; check -assert; select -assert-count 1 t:$m0; select -assert-count 1 t:$m1"
 )
 ```

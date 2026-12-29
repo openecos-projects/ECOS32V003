@@ -52,25 +52,24 @@ case class Ecos32Core() extends BlackBox {
 
   mapClockDomain(clock = io.clock, reset = io.reset, resetActiveLevel = HIGH)
 
-  // darch_lsu drives both 4-bit request IDs to zero. Keep the fabric's ID bit
-  // and zero-extend response IDs back to the native AXI interface.
+  // Darch issues only ID 0. The crossbar uses the target-side ID for the initiator.
   def connect(bus: Axi4): Unit = {
     bus.ar.valid := io.axi_arvalid
-    bus.ar.id := io.axi_arid.resized
+    if (bus.config.idWidth > 0) bus.ar.id := io.axi_arid.resized
     bus.ar.addr := io.axi_araddr
     bus.ar.size := io.axi_arsize
     bus.ar.len := io.axi_arlen
     bus.ar.burst := io.axi_arburst.asBits
     io.axi_arready := bus.ar.ready
     io.axi_rvalid := bus.r.valid
-    io.axi_rid := bus.r.id.resized
+    io.axi_rid := (if (bus.config.idWidth == 0) U(0, 4 bits) else bus.r.id.resize(4))
     io.axi_rdata := bus.r.data
     io.axi_rresp := bus.r.resp
     io.axi_rlast := bus.r.last
     bus.r.ready := io.axi_rready
 
     bus.aw.valid := io.axi_awvalid
-    bus.aw.id := io.axi_awid.resized
+    if (bus.config.idWidth > 0) bus.aw.id := io.axi_awid.resized
     bus.aw.addr := io.axi_awaddr
     bus.aw.size := io.axi_awsize
     bus.aw.len := io.axi_awlen
@@ -82,7 +81,7 @@ case class Ecos32Core() extends BlackBox {
     bus.w.last := io.axi_wlast
     io.axi_wready := bus.w.ready
     io.axi_bvalid := bus.b.valid
-    io.axi_bid := bus.b.id.resized
+    io.axi_bid := (if (bus.config.idWidth == 0) U(0, 4 bits) else bus.b.id.resize(4))
     io.axi_bresp := bus.b.resp
     bus.b.ready := io.axi_bready
   }

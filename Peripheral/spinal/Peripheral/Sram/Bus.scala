@@ -8,7 +8,8 @@ import spinal.lib.bus.misc.SizeMapping
 
 /** AXI4 单端口 SRAM：读写按拍轮流授权，引脚寄存由 Driver 负责。 */
 case class AxiSram(mapping: SizeMapping) extends Component {
-  require(mapping.size == 512 * 4 && mapping.base % mapping.size == 0)
+  require(mapping.base % 4 == 0 && mapping.size % 4 == 0 && mapping.size.isValidInt)
+  private val words = mapping.size.toInt / 4
   noIoPrefix()
   val io = new Bundle {
     val axi = slave(Axi4(PeripheralConfig.Axi4Cfg))
@@ -17,7 +18,7 @@ case class AxiSram(mapping: SizeMapping) extends Component {
   val port = Axi4(io.axi.config)
   port << io.axi.toWriteOnly()
   val busCtrl = Axi4SlaveFactory(port)
-  val driver = SramDriver()
+  val driver = SramDriver(words)
 
   // 命令寄存、同步访问、Q 寄存共三拍。发读时预留响应空间，写不受 R 背压影响。
   val depth = 3
@@ -41,7 +42,9 @@ case class AxiSram(mapping: SizeMapping) extends Component {
   val writeAddr = busCtrl.writeAddress()
   val writeHit = mapping.hit(writeAddr)
   val write = busCtrl.writeOccur && writeHit
-  val word = Mux(write, writeAddr(10 downto 2), ar.addr(10 downto 2))
+  // Bank 1 starts at +8 KiB but has a 12 KiB extent. Raw low address bits would alias.
+  val offset = mapping.removeOffset(Mux(write, writeAddr, ar.addr))
+  val word = offset(offset.high downto 2)
   driver.dr_access(ar.fire && readHit, write, word, port.w.data, busCtrl.writeByteEnable())
 
   // 工厂的响应级对应命令寄存器。其后两拍元数据跟随宏和 Q，无条件推进。
