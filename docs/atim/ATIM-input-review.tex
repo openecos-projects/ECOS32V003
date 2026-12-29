@@ -1,0 +1,136 @@
+% !TeX program = xelatex
+\IfFileExists{ctex-fontset-yinshui.def}{\PassOptionsToClass{fontset=yinshui}{ctexart}}{\PassOptionsToClass{fontset=fandol}{ctexart}}
+\documentclass[UTF8,a4paper,11pt,scheme=plain]{ctexart}
+\input{layout}
+\newcommand{\device}{ECOS ATIM}
+\newcommand{\revision}{0.2}
+\hypersetup{pdftitle={ECOS ATIM 输入处理阶段方案评估 I01 至 I08},urlcolor=accent,bookmarksnumbered=true}
+\newcommand{\callout}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\strut #1\strut}}\par}
+\newcommand{\reviewpage}[2]{\clearpage\section{#2}\label{#1}}
+\newcommand{\pick}[1]{\hyperref[#1]{\textbf{#1}}}
+\newcommand{\boxmark}{\fbox{\rule{0pt}{1.4ex}\hspace{1.4ex}}}
+\begin{document}
+\thispagestyle{opening}
+\begin{minipage}[c]{24mm}\ecoslogo{20mm}\end{minipage}%
+\begin{minipage}[c]{\dimexpr\linewidth-24mm\relax}
+{\LARGE\sffamily\bfseries\color{ink}ATIM 输入处理阶段评估\par}
+{\large\sffamily\color{accent}I01—I08\quad /\quad 方案评审稿 \revision\par}
+\end{minipage}
+\section{决策总览}
+\textbf{推荐方案。} TI1～TI4 和 ETR 先各自同步，再按用途路由。每路独立判断输入是否稳定，共享采样节拍。捕获预分频只控制写入 CCR 的频度。BKIN 保留独立的异步关断路径。
+
+\callout{八项推荐方案已采用。正式规则见功能规格 v0.16 与微架构 v0.15。本文保留备选方案与取舍，物理裕量仍需验证。}
+\subsection{推荐组合与代价}
+\begin{tabularx}{\linewidth}{@{}l l X l@{}}
+\toprule\thead 选项 & 推荐 & 主要取舍 & 详见 \\
+\midrule
+\pick{I01} & A 固定两级同步 & 五路共 10 个触发器。可靠性仍需工艺数据。& 第~\pageref{I01}~页\\
+\pick{I02} & B 配对交叉后滤波 & 同一引脚可分给两路测量，配置不一致会引入偏差。& 第~\pageref{I02}~页\\
+\pick{I03} & A 连续一致采样 & 过滤窄脉冲，延迟取决于采样相位。& 第~\pageref{I03}~页\\
+\pick{I04} & A 四位查表 & 沿用现有字段宽度，周期和样本数按表组合。& 第~\pageref{I04}~页\\
+\pick{I05} & B 共享采样使能 & 节省相位计数器，各路保留独立滤波状态。& 第~\pageref{I05}~页\\
+\pick{I06} & B 先建立基线 & 使能时已有高电平不会误触发，启动需等待。& 第~\pageref{I06}~页\\
+\pick{I07} & A 每通道独立分频 & 每 1、2、4、8 个合格边沿捕获一次，其他用途不分频。& 第~\pageref{I07}~页\\
+\pick{I08} & B 按模式给出约束 & 明确最短高低电平及编码器相位间隔，须做相位扫描。& 第~\pageref{I08}~页\\
+\bottomrule
+\end{tabularx}
+\subsection{先看应用约束}
+\textbf{测 PWM。} 两个通道取同一输入，一路捕获周期，一路捕获高电平宽度。同步链、滤波强度和采样相位应匹配。第~\pageref{checks}~页给出可直接转成测试的数值。
+
+\textbf{接编码器。} 两相信号即使各自满足脉宽要求，也可能在同一拍翻转。还需核对相邻相位边沿间隔，不能仅按单引脚频率选滤波档位。
+
+\textbf{阅读方式。} 点击表中编号跳转到方案说明。末页列出验收清单和评审结论。若输入源的最短脉宽未给出，先用第~\pageref{I08}~页反推允许的滤波配置。
+
+\reviewpage{I01}{I01 同步级数与 I02 输入路由}
+\subsection{I01：五条独立的同步链}
+每个异步引脚只进入一条同步链，第一阶输出只接第二阶。所有选择、异或、滤波和边沿判断使用末级输出。下表按异步边沿相位估算，未含亚稳态额外延迟、滤波和下游寄存器延迟。
+
+\begin{tabularx}{\linewidth}{l l X}
+\toprule\thead 方案 & 80 MHz 典型采样等待 & 代价与适用条件 \\
+\midrule
+A 两级 & 约 12.5～25 ns & 10 个触发器。推荐首版，若可靠性评估不足再加深。\\
+B 三级 & 约 25～37.5 ns & 15 个触发器，增加一拍亚稳态解析时间。\\
+C 生成时选择 & 依所选级数 & 多产品复用时适合。两种构建都要验证延迟及布局约束。\\
+\bottomrule
+\end{tabularx}
+
+ICS55 v2 SVT 库中，普通 DFFQX1 面积为 7.2 平方微米，两级与三级分别约 72 和 108 平方微米。若采用 DFFRNQX1，按每位 9 平方微米估算为 90 和 135。仅计同步寄存器。级数不能替代最短脉宽约束。需保留同步器结构，检查放置、级间裕量与 MTBF。
+\subsection{I02：先路由，再按目标通道滤波}\label{I02}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small,box/.style={draw=ink,rounded corners=1mm,minimum height=9mm,minimum width=29mm},a/.style={->,thick,draw=ink}]
+\foreach \y/\n in {0/1,-22/2}{
+\node[box] (s\n) at (0,\y) {TI\n 同步};
+\node[box,fill=pale] (m\n) at (42,\y) {CH\n 选择};
+\node[box] (f\n) at (83,\y) {滤波 \n};
+\node[box] (c\n) at (123,\y) {边沿 / 捕获};
+\draw[a] (s\n)--(m\n);\draw[a] (m\n)--(f\n);\draw[a] (f\n)--(c\n);}
+\draw[->,accent,thick] (s1.east)--(m2.west);\draw[->,accent,thick] (s2.east)--(m1.west);
+\end{tikzpicture}
+\end{center}
+\textbf{A 先滤波再选择。} 每个物理输入只保留一种滤波配置。两路观察同一引脚时容易保持一致，但无法独立设置 ICxF。\textbf{B 配对交叉（推荐）。} CH1/2 互选 TI1/2，CH3/4 互选 TI3/4，每路可独立配置。\textbf{C 全交叉。} 布线灵活，需要额外选择字段，与现有 MUX 的功能重叠。
+
+CCxS=00 选择输出，01 直连，10 选择同组另一输入，11 使用内部 TRC 事件。TRC 已同步，直接进入捕获事件选择，不能回送触发源形成组合环。TI1S 选择前三路同步值异或，所需滤波位于异或之后。
+
+\callout{触发与编码器依赖 TI1/2 时，建议明确要求对应通道使用直接输入。若还需同一通道同时输出 PWM 和独立触发滤波，须单独定义滤波配置来源，不能将输出模式位当作 ICxF。}
+
+\reviewpage{I03}{I03 数字滤波算法与 I04 编码}
+\subsection{I03：连续 N 次一致才翻转}
+\textbf{A 连续一致（推荐）。} 每次采样若输入与稳定值相同，清除候选计数。否则累计一次，连续第 N 次相反样本到来时更新稳定值并清计数。二值输入只需 1 位稳定值和 3 位进度。N=8 时用拍前进度 7 判断本次完成。
+
+\textbf{B 多数表决。} 能容忍稳定过程中的少量反向样本，但可能把分散的窄脉冲合并为有效边沿。\textbf{C 饱和加减计数。} 适合慢变或抖动输入，延迟受历史状态影响。对于 PWM 输入，连续一致法更容易定义测量误差。
+
+\begin{tabularx}{\linewidth}{l *{8}{>{\centering\arraybackslash}X}}
+\toprule\thead N=4，初态低 & 1&2&3&4&5&6&7&8\\
+\midrule
+采样值 &1&1&0&1&1&1&1&1\\
+拍后进度 &1&2&0&1&2&3&0&0\\
+稳定输出 &0&0&0&0&0&0&1&1\\
+\bottomrule
+\end{tabularx}
+\subsection{I04：ICxF 与 ETF 共用编码表}\label{I04}
+推荐 A 沿用 4 位字段。备选 B 分别编码采样周期和样本数，可自由组合，需要扩展寄存器和验证矩阵。令 $d$ 为 CKD 倍数 1、2、4，$S$ 为采样间隔的 IP 时钟拍数。各行内编码和 N 从左到右一一对应。
+
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule\thead 十六进制 & 间隔 $S$ & 连续数 $N$ & 用途 \\
+\midrule
+0 & 1 & 1 & 仅同步，旁路数字滤波，不受 CKD 影响 \\
+1、2、3 & 1 & 2、4、8 & 快速采样，抑制短毛刺 \\
+4、5 & $2d$ & 6、8 & 以下档位按 CKD 缩放 \\
+6、7 & $4d$ & 6、8 & 同上 \\
+8、9 & $8d$ & 6、8 & 同上 \\
+A、B、C & $16d$ & 5、6、8 & 较长稳定窗口 \\
+D、E、F & $32d$ & 5、6、8 & 最长窗口为 1024 拍 \\
+\bottomrule
+\end{tabularx}
+
+\callout{与现有 GTIM 的差异：基线 Driver.scala 在编码 0 且 CKD 大于 1 时仍按 CKD 采样。本稿建议编码 0 始终旁路。该差异应写入驱动说明并专门回归。}
+
+\reviewpage{I05}{I05 采样使能与 I06 边沿检测}
+\subsection{I05：五路共用一个自由运行的相位计数器}
+所有候选采样周期均为 2 的幂，范围 1～128 拍。令 phase 为 7 位自由运行计数器。当拍前 phase 的低 $k$ 位全为 1 时，产生间隔 $S=2^k$ 的采样使能。$k=0$ 每拍有效。各路独立选择使能，所有寄存器仍用 IP 时钟。
+
+\begin{tabularx}{\linewidth}{l l X}
+\toprule\thead 方案 & 相位寄存器 & 取舍 \\
+\midrule
+A 每路独立 & $5\times7=35$ 位 & 可独立重新定相，同档位通道启用时间不同时可能错相。\\
+B 共享（推荐） & 7 位 & 同档位天然同相，节省 28 位，增加使能选择和扇出。\\
+\bottomrule
+\end{tabularx}
+
+按普通 DFFQX1 折算，少 28 位约节省 201.6 平方微米的寄存器面积。净收益须计入选择器、布线和扇出。候选进度及稳定电平始终各路独立。CEN、UG、PSC 和单路重配均不复位共享 phase，避免扰动其他通道。
+\subsection{I06：建立基线后才允许产生边沿}\label{I06}
+\textbf{A 复位值直接参与检测。} 逻辑少，但引脚在启动前已为高时，可能把同步器填充过程识别成一次上升沿。\textbf{B 基线有效后检测（推荐）。} 等同步链填满，连续 N 次一致后建立初值，首次建立即使为高也不发事件。代价是初始窗口内不保证捕获。
+
+\begin{tabularx}{\linewidth}{l X}
+\toprule\thead 操作 & 建议行为 \\
+\midrule
+复位或切换输入源 & 清本路有效位与候选进度。初次建立基线需要保存候选电平，不能把复位默认值当成真实样本。\\
+更改滤波档位 & 仅受影响通道重建基线。改变 CKD 时只重建实际采样间隔变化的通道。\\
+切换极性或使能 & 同步和滤波继续跟踪。配置动作本身不制造边沿，捕获分频相位重新开始。\\
+正常检测 & 对有效稳定电平与历史值比较，分别发出上升、下降事件。双边沿取二者之或。每种事件只消费一次。\\
+\bottomrule
+\end{tabularx}
+
+\callout{实现注意：初始化所需的候选位和有效位不包含在 I03 的稳态位数中。编码器两路均建立基线后才允许步进。上电首次边沿不可丢失的应用应先完成初始化再开放输入源。}
+\input{input-timing}
+\end{document}

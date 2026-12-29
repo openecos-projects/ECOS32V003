@@ -1,0 +1,49 @@
+% !TeX program = xelatex
+\IfFileExists{ctex-fontset-yinshui.def}{\PassOptionsToClass{fontset=yinshui}{ctexart}}{\PassOptionsToClass{fontset=fandol}{ctexart}}
+\documentclass[UTF8,a4paper,11pt,scheme=plain]{ctexart}
+\input{layout}
+\newcommand{\device}{ECOS ATIM}
+\newcommand{\revision}{0.16}
+\hypersetup{pdftitle={ECOS ATIM 高级控制定时器数字 IP 规格书},urlcolor=accent}
+\newcommand{\note}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\strut #1\strut}}\par}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\src}[2]{\href{https://github.com/openwch/ch32v103/blob/ff367d8fec5c9f40029355b2806cd059d9508e4e/EVT/EXAM/SRC/Peripheral/#1}{#2}}
+\begin{document}
+\thispagestyle{opening}
+\begin{minipage}[c]{24mm}\ecoslogo{20mm}\end{minipage}%
+\begin{minipage}[c]{\dimexpr\linewidth-24mm\relax}
+{\LARGE\sffamily\bfseries\color{ink}ATIM 高级控制定时器\par}
+{\large\sffamily\color{accent}数字 IP 规格书\quad /\quad 设计评审稿 \revision\par}
+\end{minipage}
+\section{设计范围与接口}
+\textbf{已确定的设计范围。} 以 CH32V103 TIM1 为功能参照。四路捕获比较共用一个固定 32 位主计数器。CH1～3 各有一对互补输出，每对用一个 16 位倒计数器处理双向死区，三对共享 16 位线性延迟配置。CH4 只有主输出。BKIN 对七路输出执行异步关断、同步恢复。
+
+\note{兼容边界\quad 仅要求功能兼容。寄存器布局、编码和逐拍行为以 ECOS 规格为准，不要求原厂驱动直接运行。本文给出设计与验收目标，Q 编号标识待评审事项。}
+\subsection{集成边界}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule\thead 端口 & 方向 & 契约 \\
+\midrule
+\reg{clk / resetn} & 输入 & 单时钟上升沿，低有效复位。集成层保证同步释放。50 和 80 MHz 为验证点。\\
+\reg{axi} & 从端 & 32 位 AXI4-Lite，基址参数化。建议 4 KiB 地址窗，按字节选通写入。\\
+\reg{ch[3:0]} & 双向 & 四组 Dio，位 0 对应 CH1。输入捕获时释放输出。\\
+\reg{chN[2:0]} & 输出 & CH1N 至 CH3N，每路含输出值与输出使能。\\
+\reg{etr / bkin} & 输入 & 外部触发与刹车。BKIN 异步关断见 BRK-01，物理约束见 Q1。\\
+\reg{itr[3:0] / trgo} & 入 / 出 & 四路同步内部触发输入与一路主触发输出。\\
+\reg{irqBreak / irqUpdate} & 输出 & 刹车、更新，高有效电平。\\
+\reg{irqTriggerCom / irqCC} & 输出 & 触发与换相合并，四路捕获比较合并。\\
+\reg{dmaUpdate / dmaCapture} & 输出 & 更新请求及四位捕获比较请求。\\
+\reg{dmaCom / dmaTrigger} & 输出 & 换相及触发请求，握手约定见 Q4。\\
+\bottomrule
+\end{tabularx}
+\subsection{MPC 测试流片交付范围}
+本阶段暂不考虑 DFT。ATIM 不增加扫描测试端口或 BKIN 测试旁路，交付范围不含扫描链插入和 ATPG。功能仿真、故障关断验证与时序检查仍需执行。
+
+\reg{Peripheral/spinal/Peripheral/Atim/} 包含独立 RTL、生成入口和测试。ATIM 沿用公共总线与 Dio 接口，保持 GTIM 实现不变。SoC 已分配九个引脚功能、地址和双向 ITR0 路由，四组中断共享 CPU 外部中断入口。DMA 请求暂未接入控制器。
+
+{\small\color{muted}阅读顺序\quad 计数与捕获 → 死区与刹车 → 寄存器与事件 → 验收及待决项}
+\input{timer}
+\input{input-contract}
+\input{output}
+\input{registers}
+\input{verification}
+\end{document}

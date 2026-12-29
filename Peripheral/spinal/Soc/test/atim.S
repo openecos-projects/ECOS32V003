@@ -1,0 +1,159 @@
+# RV32I XIP integration program. SRAM[0] reports progress, SRAM[1] counts IRQs.
+.option norvc
+.section .text
+.global _start
+.macro put base, offset, value
+  li t0, \value
+  sw t0, \offset(\base)
+.endm
+.macro check base, offset, value
+  lw t1, \offset(\base)
+  li t2, \value
+  bne t1, t2, failed
+.endm
+_start:
+  li s0, 0x40007000
+  li s1, 0x40003000
+  li s2, 0x40004000
+  li s3, 0x10000000
+  li s4, 0x40001000
+  put s3,0,1
+  put s3,4,0
+  la t0,handler
+  csrw mtvec,t0
+  check s0,44,-1
+  put s0,36,0x12345678
+  check s0,36,0x12345678
+  put s2,36,73
+  check s0,36,0x12345678
+  check s2,36,73
+  put s4,0,433
+  check s4,0,433
+  check s1,0,0
+  check s1,368,16
+  # Legacy slots 16, 28, 17 still select UART TX, RX and GTIM CH1.
+  put s1,40,16
+  put s1,368,11
+  put s1,324,12
+  put s3,0,10
+  put s1,368,255
+  put s1,324,255
+  put s1,40,255
+  check s1,368,16
+  # Map CH1..4, CH1N..3N to pads 0..6, ETR/BKIN from pads 7/8.
+  .irp i,0,1,2,3,4,5,6
+    put s1,(4*\i),(29+\i)
+    check s1,(4*\i),(29+\i)
+  .endr
+  put s1,400,7
+  put s1,404,8
+  check s1,404,8
+  put s0,24,0x5050
+  put s0,28,0x5050
+  put s0,32,0x1555
+  put s0,80,3
+  put s0,68,0xb000
+  put s3,0,2
+  put s0,24,0x4040
+  put s0,28,0x4040
+  put s3,0,3
+  # Hardware PWM on CH1: ARR=31, CCR1=12, dead time=3.
+  put s0,44,31
+  put s0,52,12
+  put s0,24,0x4060
+  put s0,20,1
+  put s0,0,1
+  put s3,0,4
+  li t0,128
+1: addi t0,t0,-1
+  bnez t0,1b
+  put s0,0,0
+  put s0,24,0x5050
+  put s0,28,0x5050
+  put s0,16,0
+  put s0,12,128
+  li t0,0x800
+  csrw mie,t0
+  csrsi mstatus,8
+  put s3,0,5
+2: lw t0,4(s3)
+  beqz t0,2b
+  check s3,4,1
+  check s0,68,0x3000
+  put s0,68,0xb000
+  put s3,0,6
+  # Count externally supplied ETR edges, then capture CH1 on GPIO9.
+  put s0,68,0
+  put s0,32,0
+  put s0,36,0
+  put s0,8,0x4000
+  put s0,0,1
+  put s3,0,7
+  li t0,64
+3: addi t0,t0,-1
+  bnez t0,3b
+  put s0,0,0
+  check s0,36,5
+  put s1,372,9
+  put s0,8,0
+  put s0,24,1
+  put s0,36,0x80000001
+  put s0,32,1
+  put s0,16,0
+  put s3,0,8
+  li t0,32
+4: addi t0,t0,-1
+  bnez t0,4b
+  check s0,16,2
+  check s0,52,0x80000001
+  check s0,16,0
+  # GTIM UG -> ATIM ITR0 and reverse, one event per write.
+  put s0,32,0
+  put s0,36,0
+  put s0,8,7
+  put s0,0,1
+  put s2,20,1
+  put s2,20,1
+  check s0,36,2
+  put s0,0,0
+  put s0,8,0
+  put s2,44,100
+  put s2,36,0
+  put s2,8,7
+  put s2,0,1
+  put s0,20,1
+  put s0,20,1
+  check s2,36,2
+  put s2,0,0
+  # Independently assert the three remaining interrupt groups.
+  li s5,1
+  .irp event,1,2,32,64
+    put s0,16,0
+    put s0,12,\event
+    put s0,20,\event
+5:  lw t0,4(s3)
+    beq t0,s5,5b
+    mv s5,t0
+  .endr
+  check s3,4,5
+  put s3,0,9
+  j .
+failed:
+  sw t1,8(s3)
+  sw t2,12(s3)
+  put s3,0,-1
+  j .
+.balign 4
+handler:
+  csrr t3,mcause
+  li t4,0x8000000b
+  bne t3,t4,failed
+  lw t3,16(s0)
+  lw t4,12(s0)
+  and t3,t3,t4
+  beqz t3,failed
+  sw zero,16(s0)
+  lw t3,4(s3)
+  addi t3,t3,1
+  sw t3,4(s3)
+  mret

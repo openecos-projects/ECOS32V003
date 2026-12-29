@@ -1,0 +1,401 @@
+% !TeX program = xelatex
+\IfFileExists{ctex-fontset-yinshui.def}{\PassOptionsToClass{fontset=yinshui}{ctexart}}{\PassOptionsToClass{fontset=fandol}{ctexart}}
+\documentclass[UTF8,a4paper,11pt,scheme=plain]{ctexart}
+\input{layout}
+\newcommand{\device}{ECOS ATIM}
+\newcommand{\revision}{0.15}
+\hypersetup{pdftitle={ECOS ATIM 微架构设计}}
+\begin{document}
+\thispagestyle{opening}
+\begin{minipage}[c]{24mm}\ecoslogo{20mm}\end{minipage}%
+\begin{minipage}[c]{\dimexpr\linewidth-24mm\relax}
+{\LARGE\sffamily\bfseries\color{ink}ATIM 微架构设计\par}
+{\large\sffamily\color{accent}架构基线 \revision\quad /\quad 对应功能规格 v0.16\par}
+\end{minipage}
+\section{已确认的五项决策}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule\thead 编号 & 选择 & 实现约束 \\
+\midrule
+M01 & 分层模块化 & 总线接口、寄存器与控制、定时功能、输出与保护分层。ATIM 独立开发，保持 GTIM 不变。\\
+M02 & 混合式寄存器 & 集中管理软件配置。运行状态由功能模块持有，事件标志在 EventControl 汇总。每个状态位只有一个写入仲裁点。\\
+M03 & 单时钟与使能 & 同步逻辑使用同一时钟。分频、滤波和外部事件只生成使能。BKIN 异步关断，同步恢复。\\
+M04 & 无额外流水级 & 首版并行计算计数、比较及边界条件。保留协议缓冲、同步器和功能状态寄存器。\\
+M05 & 混合使用 & SpinalHDL 的 Component 划分独立验证边界，Area 组织局部逻辑，Bundle 传递接口信号。\\
+\bottomrule
+\end{tabularx}
+\subsection{功能数据流}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small,box/.style={draw=ink,rounded corners=1mm,minimum height=10mm,minimum width=39mm},hi/.style={box,fill=pale,draw=accent},a/.style={->,thick,draw=ink}]
+\node[box] (bus) at (-55,0) {AXI4-Lite / Bus};
+\node[box] (cfg) at (0,0) {配置与写仲裁};
+\node[box] (evt) at (55,0) {事件 / IRQ / DMA};
+\node[box] (in) at (-55,-22) {滤波 / 触发 / 编码器};
+\node[hi] (cnt) at (0,-22) {32 位时间基准};
+\node[hi] (ch) at (55,-22) {捕获比较 $\times$ 4};
+\node[hi] (dt) at (55,-45) {死区 $\times$ 3};
+\node[hi] (out) at (0,-67) {输出控制};
+\node[hi] (br) at (-55,-67) {BKIN / 刹车};
+\draw[a] (bus)--(cfg);\draw[a] (cfg)--(cnt);\draw[a] (in)--(cnt);\draw[a] (cnt)--(ch);\draw[a] (ch)--(evt);\draw[a] (ch)--node[right]{CH1～3}(dt);
+\draw[a] (dt)|-(out);\draw[a] (ch.south west)--++(-7,-9)-|node[pos=.25,above]{CH4}(out.north);
+\draw[->,very thick,accent] (br)--(out);\draw[a] (out)--++(0,-13) node[below]{七路引脚输出与使能};
+\end{tikzpicture}
+\end{center}
+{\small\color{muted}图 1\quad 主通路与异步禁止路径。图中省略输入捕获数据、配置分发、状态回读和事件反馈。主计数器共享，三对互补输出的死区等待相互独立。}
+\clearpage
+\section{模块边界与寄存器归属}
+以下分工是五项决策的实现建议。信号名可随 RTL 评审调整。与软件可见行为有关的冲突按功能规格中的 BUS-01、EVT-01 和 BRK-01/02 处理。
+\subsection{SpinalHDL 组织建议}
+\begin{tabularx}{\linewidth}{l l X}
+\toprule\thead 模块 & 形式 & 职责与接口 \\
+\midrule
+AxiLite4Atim & Component & IP 顶层。AtimBus 作为 Area 处理读写配对、字节选通、读快照和响应背压。\\
+AtimCore & Component & 接收已提交的访问，分发配置，组合读数据。内部接口与 AXI 握手解耦。\\
+时间基准及触发 & Area & Prescaler、Counter、Trigger、Encoder、InputFilter 产生计数使能、计数值、方向和事件。\\
+Channel $\times$ 4 & Component & 产生 OCxREF 和捕获比较事件，接收计数值、方向、触发及已同步输入。\\
+DeadTime $\times$ 3 & Component & 每对一个状态机和一个 16 位倒计数器，输入共享的 deadTicks，输出两路互斥导通请求。\\
+BreakControl & Component & 异步锁存禁止、两级同步释放、MOE 仲裁和故障事件上报。\\
+其他局部逻辑 & Area & Commutation 提交换相配置，OutputControl 处理极性和关断状态，EventControl 汇总标志和请求。\\
+\bottomrule
+\end{tabularx}
+\subsection{每个字段只保存一份运行状态}
+\textbf{配置与预装载。} Core 持有软件配置和写保护，输出模式的 CCRx、ARR 和 PSC 区分软件写入值与硬件生效值。UEV 提交数据预装载，COM 提交通道控制预装载。两个事件同拍时各自提交，不能让通道控制提前生效。
+
+\textbf{计数与捕获。} 时间基准持有 CNT、分频相位、重复计数和运行方向，集中处理 CEN 的软件写入、触发启动与单脉冲停止。输入模式的 CCRx 由通道提供捕获值。总线读回按模式选择，避免重复保存硬件状态。
+
+\textbf{保护与事件。} BDTR 的 MOE 由 BreakControl 唯一持有，软件通过写请求修改。BIF 由 EventControl 保存。清 BIF 不解除输出禁止。异步禁止必须直接到达输出控制，停钟期间仍可关断。复钟时丢弃旧等待，取得恢复许可后重新执行死区。
+
+\textbf{总线。} 建议通过 Bundle 传递字索引、写值、字节掩码、写提交以及读快照脉冲。DMAR 先转换为目标索引，再经过与直接访问相同的字段仲裁。响应背压期间不得重复触发副作用。
+\clearpage
+\section{T01 已确认：16 位递减预分频器}
+\subsection{寄存器与计数使能}
+预分频器决定每隔多少个有效源节拍允许主计数器更新一次。主计数器 CNT 固定为 32 位，运行方向仍由计数模式决定。
+
+\begin{tabularx}{\linewidth}{l l X}
+\toprule\thead 寄存器 & 复位值 & 职责（均为 16 位无符号数） \\
+\midrule
+\reg{PSC} & 0 & 软件预装载值。写入不打断正在进行的分频周期。\\
+\reg{pscActive} & 0 & 当前生效的分频值。有效 UEV 提交此前写入的 PSC。\\
+\reg{pscCnt} & 0 & 递减余值。允许计数且拍前为零时产生主计数使能。\\
+\bottomrule
+\end{tabularx}
+
+令 advance 表示本拍存在源节拍，且 CEN、门控和 ARR 非零条件均满足。正常运行时，\reg{cntTick = advance && (pscCnt == 0)}。该信号是同一时钟域的使能，可连续多拍有效。没有有效节拍时保持余值，即使余值为零也不发出使能。
+
+\textbf{递减与装载。} 有效节拍到达时，非零余值减一；零余值产生 cntTick 并重装 pscActive。自然更新与重装同拍时，直接装入本次 UEV 提交的值，避免下一周期沿用旧分频比。软件同拍写入的 PSC 留待下次提交。
+
+\textbf{重初始化。} UG 或从模式复位重新开始完整分频周期。若产生有效 UEV，装入本次提交值；若 UDIS 阻止提交，重装原 pscActive。UG 与自然更新同拍时按 T06.2 合并来源。
+\subsection{逐拍示例与验收}
+PSC=3，先用 UG 提交使 pscActive 和 pscCnt 都为 3。第 4 拍暂停，随后恢复。表内拍号指 IP 时钟沿，cntTick 使用拍前余值计算。
+
+\begin{tabularx}{\linewidth}{l *{6}{>{\centering\arraybackslash}X}}
+\toprule\thead 拍号 & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+advance & 1 & 1 & 1 & 0 & 1 & 1 \\
+拍前 pscCnt & 3 & 2 & 1 & 0 & 0 & 3 \\
+cntTick & 0 & 0 & 0 & 0 & 1 & 0 \\
+拍后 pscCnt & 2 & 1 & 0 & 0 & 3 & 2 \\
+\bottomrule
+\end{tabularx}
+
+边界用例：PSC=0 时每个有效节拍均产生 cntTick；PSC=65535 时第 65536 个有效节拍首次产生 cntTick。运行中将 PSC 从 3 改为 1，若在自然 UEV 前写入，首次更新后的下一个 cntTick 应间隔两个有效节拍。
+\clearpage
+\section{T02 已确认：共享 32 位加减法器}
+\subsection{方向选择与自然步进}
+主计数器每个有效节拍只执行一次步进。边沿模式使用配置方向，中心模式使用当前运行方向，编码器模式使用本次有效步进的方向。方向在运算前选择，三个模式共用一条 32 位加法路径，不增加流水寄存器。
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small,box/.style={draw=ink,rounded corners=1mm,minimum height=10mm,minimum width=32mm},a/.style={->,thick,draw=ink}]
+\node[box] (dir) at (0,0) {方向 down};
+\node[box] (delta) at (43,0) {选择步长};
+\node[box] (cnt) at (43,-18) {当前 CNT};
+\node[box,fill=pale,draw=accent] (add) at (86,0) {32 位加法器};
+\node[box] (step) at (129,0) {步进候选值};
+\draw[a] (dir)--(delta);\draw[a] (delta)--(add);\draw[a] (cnt)-|(add);\draw[a] (add)--(step);
+\end{tikzpicture}
+\end{center}
+上数步长为 \reg{0x00000001}，下数步长为 \reg{0xFFFFFFFF}（补码 $-1$）。两种步长的最低位均为 1，高 31 位均等于 down。候选值为 $(CNT+\mathrm{step})\bmod 2^{32}$。计数暂停时保持 CNT，边界回绕、重初始化和软件写入可覆盖候选值。
+
+\textbf{实现检查。} RTL 只描述一次加法。综合后检查是否复制了算术路径，并检查编码器方向选择到 CNT 的时序。任意 ARR 的周期边界不能仅凭加法器进位判定。
+\subsection{逐拍验证向量}
+边沿对齐，ARR 为 \reg{0xFFFFFFFF}，无重初始化或软件写入。表中数值为十六进制。
+
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule\thead 拍前 CNT & 方向 & 拍后 CNT & 检查点 \\
+\midrule
+0000FFFF & 上 & 00010000 & 低半字进位不触发周期回绕 \\
+FFFFFFFF & 上 & 00000000 & 满量程上溢 \\
+00000000 & 下 & FFFFFFFF & 满量程下溢 \\
+80000000 & 下 & 7FFFFFFF & 跨最高位借位 \\
+\bottomrule
+\end{tabularx}
+
+另测编码器连续两个有效节拍先上后下，从 5 到 6 再回 5。方向反转时若无 cntTick，CNT 保持原值。用 ARR=9 检查下数从 0 回到 9，不能误写入算术候选值 \reg{0xFFFFFFFF}。
+\clearpage
+\section{T03 已确认：用拍前 CNT 并行预判边界}
+\subsection{判定与写回}
+边界检测与 T02 的共享加减法器并行工作。令 $C$ 为拍前 CNT，$A$ 为拍前生效的 ARR。自然计数仅在 cntTick 有效且 $A>0$ 时推进。无有效节拍时保持 CNT 和方向，边界事件为 0。以下各行均假定无软件写入或重初始化冲突。
+
+\begin{tabularx}{\linewidth}{l l l l X}
+\toprule\thead 模式与方向 & 拍前条件 & 拍后 CNT & 拍后方向 & 本拍边界事件 \\
+\midrule
+边沿向上 & $C\geq A$ & 0 & 上 & 上溢 \\
+边沿向下 & $C=0$ & $A$ & 下 & 下溢 \\
+中心向上 & $C\geq A-1$ & $A$ & 下 & 到达顶点 \\
+中心向下 & $C\leq 1$ & 0 & 上 & 到达底点 \\
+\bottomrule
+\end{tabularx}
+
+未命中边界时写回步进候选值并保持方向。中心模式在到达端点的同一拍翻转 DIR，下一次有效节拍离开端点。每次命中只向 T04 提交一个边界事件。比较标志采用哪一拍的方向、同拍覆盖时是否保留事件，留至 T06。
+\subsection{逐拍样例与边界验证}
+中心模式，ARR=3，从 CNT=0 向上开始。表中每列为有效计数沿后的值。
+
+\begin{tabularx}{\linewidth}{l *{6}{>{\centering\arraybackslash}X}}
+\toprule\thead 有效节拍 & 1 & 2 & 3 & 4 & 5 & 6 \\
+\midrule
+CNT & 1 & 2 & 3 & 2 & 1 & 0 \\
+下一方向 & 上 & 上 & 下 & 下 & 下 & 上 \\
+边界 & — & — & 顶 & — & — & 底 \\
+\bottomrule
+\end{tabularx}
+
+\textbf{极值。} ARR=0 时屏蔽自然步进和端点事件，避免把无符号减一的回绕值当作有效阈值。ARR=1 时中心模式在 0 与 1 之间交替，每拍到达一个端点。ARR 为全 1 时，边沿上数从全 1 回到 0，中心上数则从 \reg{0xFFFFFFFE} 到全 1 时翻转。
+
+\textbf{运行中缩小 ARR。} 新值生效后，若 CNT=800、ARR=500，下一有效节拍边沿上数回 0，中心上数钳位到 500 并转向。向下计数继续递减至下边界。是否预存 $A-1$ 由综合结果决定，若预存应与生效 ARR 同步切换。
+\clearpage
+\section{T04 已确认：8 位递减重复计数器}
+\subsection{边界事件与重载}
+软件寄存器 RCR 和运行余值 \reg{repCnt} 各为 8 位无符号数，复位均为 0。写 RCR 后软件可读回新值，当前组的余值保持原进度。每次重载直接采样 RCR，无需另存一份生效配置。
+
+\begin{tabularx}{\linewidth}{X l l}
+\toprule\thead 条件（不含同拍冲突） & 拍后 repCnt & 自然更新候选 \\
+\midrule
+无边界、无重初始化 & 保持 & 0 \\
+边界到达，拍前余值大于 0 & 拍前余值减 1 & 0 \\
+边界到达，拍前余值为 0 & 重载 RCR & 1 \\
+UG 或从模式复位 & 重载 RCR & 0（单独请求更新）\\
+\bottomrule
+\end{tabularx}
+
+边沿对齐每次回绕推进一次，中心对齐到顶、到底各推进一次。余值从 1 减到 0 时仍需再等一个边界。自然更新候选受 UDIS 控制，重复计数器在终点照常重载。UG 和从模式复位可提前结束当前组。重载仅取拍前 RCR，见 T06.4。
+\subsection{运行中改写 RCR}
+先写 RCR=7，再用 UG 初始化。第 4 次边界之后、第 5 次之前写 RCR=1。表中只列自然边界，未计入 UG 自身的更新。
+
+{\small\begin{tabularx}{\linewidth}{l *{10}{>{\centering\arraybackslash}X}}
+\toprule\thead 边界序号 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\midrule
+RCR & 7 & 7 & 7 & 7 & 1 & 1 & 1 & 1 & 1 & 1 \\
+拍前余值 & 7 & 6 & 5 & 4 & 3 & 2 & 1 & 0 & 1 & 0 \\
+拍后余值 & 6 & 5 & 4 & 3 & 2 & 1 & 0 & 1 & 0 & 1 \\
+自然更新候选 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 1 \\
+\bottomrule
+\end{tabularx}}
+
+第 8 次边界结束原组并装入 1，第 10 次边界结束新组。若一组内多次写入，以重载前最后一次已提交的写值为准。
+\subsection{验收边界}
+RCR=0 时每个边界都产生候选；RCR=255 时第 256 个边界首次产生候选。中心对齐从底点向上启动、RCR=1 时，第一个顶点只递减，回到底点才产生候选。暂停计数时保持余值，恢复后接续原组。
+\clearpage
+\section{T05 已确认：统一双寄存器预装载}
+\subsection{方案 C：ATIM 内部的 PreloadRegister Area}
+每个实例包含软件配置值 preload 和硬件生效值 active。总线从 preload 读回配置，计数器和比较器始终使用 active。预装载使能只控制寄存器的写入路径。关闭预装载时，在控制位写提交的上升沿立即把 preload 复制到 active，无需等待 UEV。
+
+\begin{tabularx}{\linewidth}{l l l X}
+\toprule\thead 实例 & 位宽与数量 & 使能 & 生效值的用途 \\
+\midrule
+PSC & 16 位 $\times$ 1 & 恒为 1 & 预分频重载，提交与重载同拍见 T01 \\
+ARR & 32 位 $\times$ 1 & ARPE & 周期边界判定与回绕值 \\
+CCRx & 32 位 $\times$ 4 & 各自 OCxPE & 仅输出模式用于比较；输入模式读捕获值 \\
+\bottomrule
+\end{tabularx}
+
+共六个实例，额外的 active 存储共 176 位。PSC 和输出 CCRx 两份值均复位为 0，ARR 两份值均复位为全 1。RCR 按 T04 重载，死区等待值在换向时装入，换相控制位由 COM 提交，三者不接入此 Area。
+\subsection{逐拍更新规则}
+令 P、A 为拍前的 preload、active，W 为通过写保护并按有效字节与 P 合并的写值。使能变化按实际提交的控制位判断。无写入时 preload 保持 P。
+
+\begin{tabularx}{\linewidth}{X l l}
+\toprule\thead 本拍操作 & 拍后 preload & 拍后 active \\
+\midrule
+使能为 0，提交数据写入 & W & W \\
+使能为 1，写入且无有效 UEV & W & A \\
+使能为 1，写入与有效 UEV 同拍 & W & P \\
+使能为 1，仅有有效 UEV & P & P \\
+使能从 0 变 1，保留当前运行值 & P & A \\
+使能从 1 变 0，立即同步 & P & P \\
+\bottomrule
+\end{tabularx}
+
+UDIS 只屏蔽由 UEV 发起的提交。即使 UDIS=1，关闭预装载仍会立即同步。T03 在本拍用拍前 ARR 判定边界，从下一拍开始用新值。使能从 0 变 1 前两份值已一致，切换时不会回退到历史配置。
+\subsection{验收示例}
+ARPE=1，ARR 生效值为 1000。写 ARR=500 后读回 500，边界仍按 1000 判断。置 UDIS 后清 ARPE，提交沿后生效值即为 500。再开 ARPE 不改变生效值。对四路输出 CCRx 分别重复此操作，检查未选通道保持原值。
+\clearpage
+\section{T06.1 已确认：写 CNT 取消同拍自然步进}
+\subsection{写提交与事件来源}
+有效写入以总线完成地址、数据配对且至少一个有效字节被选中的提交沿为准。直接写 CNT 和经 DMAR 写 CNT 共用同一判定。仅地址到达、零选通、非法访问和响应背压均不能额外取消步进。
+
+\textbf{步进使能。} 对于本项冲突，\reg{naturalStep = cntTick && !cntWrite}。用 naturalStep 限定 T03 的边界事件和输出比较事件。不要屏蔽预分频器自身的分频节拍，也不要统一清除所有来源的事件标志。
+
+\begin{tabularx}{\linewidth}{l X}
+\toprule\thead 对象 & 有效写 CNT 与自然步进同拍的结果 \\
+\midrule
+CNT & 选中字节由写数据替换，其余字节取拍前 CNT。即使写回相同值，也取消本拍自然步进。\\
+PSC 与方向 & 分频器按原规则递减或重载；写 CNT 本身不清分频相位。取消的端点不引起中心模式方向翻转。\\
+边界与更新 & 本拍自然上溢、下溢、端点事件均无效，repCnt 不因本次步进改变。没有由此派生的 UEV、预装载提交、IRQ 或 DMA 请求。\\
+通道与输出 & 写值等于 CCRx 也不产生比较事件。PWM 参考电平按写入后的 CNT 重新计算，输出仍遵循死区和刹车规则。\\
+独立事件 & 输入捕获、软件事件、外部触发和故障按各自规则处理。已经置位的标志保持原有清除语义。\\
+\bottomrule
+\end{tabularx}
+\subsection{对照向量}
+设向上计数，拍前 CNT=ARR=999，RCR=0，repCnt=0，cntTick 有效，允许更新，无其他事件。比较以下三次独立试验。
+
+\begin{tabularx}{\linewidth}{X r c c}
+\toprule\thead 写操作 & 拍后 CNT & 上溢 & 自然 UEV \\
+\midrule
+无写入 & 0 & 1 & 1 \\
+全字写 500 & 500 & 0 & 0 \\
+写 500，WSTRB 全零 & 0 & 1 & 1 \\
+\bottomrule
+\end{tabularx}
+
+另测拍前 CNT=499、CCR1=500，写入 500。虽然最终 CNT 与正常步进结果相同，CC1IF 仍不应因这次写入或已取消的比较置位。
+\clearpage
+\section{T06.2 已确认：UG 合并更新并保留自然来源}
+\subsection{事件来源与状态写回分开判定}
+UG 优先执行重初始化。用拍前 CNT、方向、生效 ARR 和 repCnt 独立判断本拍是否已有自然更新候选。UG 不屏蔽这个来源。只有 T03 的有效边界到达且拍前 repCnt 为零，才满足自然更新条件。单独到达边界或单独看到 repCnt 为零均不充分。
+
+以下逻辑仅列出 UG 与自然更新两个来源。boundaryEvent 已包含有效步进条件及 T06.1 的写入屏蔽。request 表示本拍的更新请求，独立于历史 UIF 和中断使能。
+\begin{verbatim}
+natural = boundaryEvent && (repCnt == 0)
+uev     = !udis && (natural || ug)
+request = uev && (natural || !urs)
+\end{verbatim}
+
+当两个来源同时有效时，PSC 分频相位只重置一次，重复计数器只重载一次。若允许 UEV，按 T05 提交一次预装载。UDIS 阻止 UEV 和派生请求，仍执行 UG 重初始化。URS 只筛选请求来源，不抑制 UEV。
+\subsection{对照向量}
+假定上数，CNT=ARR=999，cntTick 有效，无 CNT 写入和其他触发。下表的余值取重载前的 repCnt。每行均发生一次上溢边界。
+
+\begin{tabularx}{\linewidth}{c c c c c c X}
+\toprule\thead UG & 余值 & UDIS & URS & UEV & 请求 & 判据 \\
+\midrule
+0 & 0 & 0 & 1 & 1 & 1 & 自然更新基准 \\
+1 & 0 & 0 & 1 & 1 & 1 & 合并且保留自然来源 \\
+1 & 1 & 0 & 1 & 1 & 0 & 只有 UG 请求更新 \\
+1 & 1 & 0 & 0 & 1 & 1 & URS 允许软件来源 \\
+1 & 0 & 1 & 1 & 0 & 0 & 只执行重初始化 \\
+\bottomrule
+\end{tabularx}
+
+\textbf{验收。} 先清 UIF，再使能 UIE、UDE。请求有效时置 UIF，更新 DMA 只响应一次。更新 IRQ 为电平，按 UIF 与 UIE 的组合检查。请求无效时不新置 UIF，也不清除原有标志。另测取消 cntTick 且余值为零，确认 URS=1 时仅 UG 不会产生更新请求。
+\clearpage
+\section{T06.3 已确认：先捕获自然计数结果，再复位}
+\subsection{捕获值与最终写回值}
+同一个输入沿既触发硬件捕获又触发从模式复位时，CCRx 记录本次自然步进完成后的数值，CNT 写回重初始化值。两者在同一个 IP 时钟沿采样，无需额外流水级。以下三个信号表示组合逻辑中的不同取值点。
+
+\begin{tabularx}{\linewidth}{l X}
+\toprule\thead 信号 & 含义 \\
+\midrule
+\reg{cntCurrent} & 拍前 CNT 寄存器值。输入模式下单独写 CCxG 时捕获此值。\\
+\reg{cntNaturalNext} & 有自然步进时取 T03 处理边界后的值，否则保持 cntCurrent。硬件输入捕获从这里取值。\\
+\reg{cntNext} & 先按重初始化条件选择复位值或自然结果，再由有效 CNT 写入覆盖。仅此值写回 CNT。\\
+\bottomrule
+\end{tabularx}
+
+\textbf{与 T06.1 的关系。} 从模式复位不能屏蔽捕获通路上的自然步进。有效 CNT 写提交则取消该步进，独立硬件捕获仍有效，取拍前 CNT。写入数据只进入最终写回通路。
+\subsection{逐拍对照向量}
+下表均为独立试验，ARR=1999，输入捕获与从模式复位同拍有效。默认边沿向上计数，最后一行改为边沿向下。cntTick 是软件写入仲裁前的使能。
+
+\begin{tabularx}{\linewidth}{l c l r r X}
+\toprule\thead 拍前 CNT & cntTick & 写 CNT & 捕获值 & 拍后 CNT & 检查点 \\
+\midrule
+999 & 1 & 无 & 1000 & 0 & 包含最后一拍 \\
+999 & 0 & 无 & 999 & 0 & 无步进时保持 \\
+1999 & 1 & 无 & 0 & 0 & 自然上溢回绕 \\
+999 & 1 & 500 & 999 & 500 & 软件写入优先 \\
+999 & 1 & 无 & 998 & 1999 & 向下计数复位 \\
+\bottomrule
+\end{tabularx}
+
+\textbf{周期测量。} 当计数频率为 1 MHz，两个同步后的上升沿相隔 1000 个有效计数节拍且未回绕时，第二个上升沿应捕获 1000。若恰好在自然上溢时捕获，结果为 0，不能直接用它作除数。测量时应保证计数范围覆盖待测间隔。
+\clearpage
+\section{T06.4 已确认：重载采样拍前 RCR}
+\textbf{采样规则。} 自然终点、UG 或从模式复位引起重载时，repCnt 只采样拍前 RCR，不从总线写数据旁路。同拍有效写入在该沿后可读回，新值留待下次重载。若期间再次改写，以重载前最后一次已提交的值为准。
+
+\textbf{与 T04 的对照。} 初始 RCR=7，在第 8 次边界的重载沿写 3。假设连续运行，UDIS=0，无其他写入或重初始化。
+
+\begin{tabularx}{\linewidth}{l c c c X}
+\toprule\thead 边界 & 拍前 RCR & 拍后 RCR & 拍后 repCnt & 自然 UEV \\
+\midrule
+8 & 7 & 3 & 7 & 是，旧值重载 \\
+12 & 3 & 3 & 3 & 否，仍在原长度的组内 \\
+16 & 3 & 3 & 3 & 是，新值首次重载 \\
+20 & 3 & 3 & 3 & 是，新组含 4 个边界 \\
+\bottomrule
+\end{tabularx}
+\clearpage
+\section{T06.5 已确认：置位优先与过捕获判定}
+\subsection{SR 按位仲裁（方案 A）}
+复位优先。正常运行时，EventControl 对 SR 的 12 个有效位分别合并事件和清除请求。SR 写 0 仅清除 WSTRB 选中字节内的对应位，输入模式的 CCRx 成功读快照额外请求清除本通道 CCxIF。两种清除均不能覆盖同拍新事件。保留位 8 恒为 0。
+\begin{verbatim}
+validMask = 0x1EFF
+writeClear = srWriteFire ? (byteMask & ~writeData) : 0
+clearMask = writeClear | ccrReadClear
+srNext = ((sr & ~clearMask) | eventSet) & validMask
+\end{verbatim}
+\subsection{输入捕获读快照（方案 A2）}
+每路独立生成 ccrReadFire，仅当输入模式下对本通道 CCRx 的有效访问在 AR 握手沿锁存了旧值时成立。直接读与 DMAR 间接读共享判定。仅读地址有效、访问其他通道、非法访问或先前响应的 R 握手均不算本次快照。
+\begin{verbatim}
+overCapture = capture && ccIfBefore && !ccrReadFire
+\end{verbatim}
+同拍发生捕获时，读响应持有旧值直到 R 握手，CCRx 保存新值，CCxIF 保持置位。成功快照仅阻止本拍新增 CCxOF，既有 CCxOF 仍须写 SR 清除。单独写 SR 不表示数据已被读取。若软件提前清除了 CCxIF，本逻辑不再跟踪那份数据的未读状态。
+\subsection{对照用例}
+各行独立，拍前 CCR1=1000、CC1IF=1，本拍捕获 1200。拍后 CCR1 均为 1200，CC1IF 均为 1。最后两列给出 CC1OF 的拍前与拍后值。
+
+\begin{tabularx}{\linewidth}{X l c c}
+\toprule\thead 同拍操作 & 旧值快照 & 拍前 & 拍后 \\
+\midrule
+读 CCR1 成功，R 通道暂时背压 & 1000 & 0 & 0 \\
+读 CCR1 成功，已有过捕获标志 & 1000 & 1 & 1 \\
+ARVALID 有效但 ARREADY 为低 & 无 & 0 & 1 \\
+读 CCR2 成功 & 无 CCR1 快照 & 0 & 1 \\
+仅写 SR 清 CC1IF 和 CC1OF & 无 & 1 & 1 \\
+\bottomrule
+\end{tabularx}
+\clearpage
+\section{T06.6 已确认：单脉冲停止优先}
+在从模式触发启动与单脉冲停止同拍时，清 CEN，丢弃本次启动动作，不缓存请求。以有效 UEV 判定停止，不能直接用边界事件或 UIF 代替。以下仅描述这两个硬件来源，不含复位和软件写 CEN。
+\begin{verbatim}
+stop = opm && uev
+cenNext = !stop && (cen || triggerStart)
+\end{verbatim}
+触发事件仍置 TIF，按使能产生触发 IRQ 和 DMA 请求。更新事件仍按 T06.2 处理。停止本身不清 MOE 或状态标志，也不强制引脚进入关断状态。
+
+\textbf{验收。} 在触发模式下令 OPM、CEN 均为 1。有效 UEV 与 TRGI 上升沿同拍后，CEN 为 0。保持 TRGI 为高，下一拍仍停止；拉低后再次上升才允许重新启动。若 UDIS 阻止 UEV 或重复计数未到终点，仅有自然边界不触发停止。
+\section{T06.7 已确认：刹车禁止输出，内部逻辑继续运行}
+\textbf{关断范围。} BKIN 异步禁止七路输出，BG 在写提交沿同步关断。禁止状态优先于 MOE 置位、AOE 恢复和死区到期。撤销三对导通及等待请求。停钟时引脚仍受异步禁止保护，复钟后先清理旧状态再允许恢复。
+
+\textbf{内部状态。} Break 不驱动计数链复位或门控。PSC、CNT、repCnt、捕获比较、TRGO、IRQ 与 DMA 按各自配置运行。UEV 和 COM 照常提交各自的预装载值，OPM 仍能按 T06.6 清 CEN。故障期间的 UEV 不积累自动恢复请求。
+
+\textbf{恢复。} 两级同步释放后，按 BRK-02 重新使能。取最新生效的通道配置、当前 OCxREF 和死区值，CH1～3 从头等待完整死区，CH4 无死区。不得续接故障前的剩余等待时间。
+\clearpage
+\section{时间基准单元的联合验证}
+\subsection{可观察行为}
+内部时钟、外部触发或编码器事件产生 sourceTick。通过运行与门控条件后，PSC 每累计 $PSC+1$ 个有效源节拍产生一次 cntTick。CNT、ARR、四路 CCR 和对应数据路径均为 32 位。ARR 为零时保持计数。死区以 IP 输入时钟为单位，独立于 CNT 的暂停和分频。
+
+\begin{tabularx}{\linewidth}{l X}
+\toprule\thead 规格已有约定 & 设计检查点 \\
+\midrule
+计数边界 & 向上回绕到 0，向下回绕到 ARR。中心模式顶点和底点各经过一次。满量程周期计算需表示 $2^{32}$。\\
+更新与复位 & 软件写 CNT 优先于重初始化，重初始化优先于自然计数。UG 和从模式复位重置分频相位并重载 RCR。\\
+事件采样 & 硬件捕获使用本拍计数后、从模式复位前的值。软件 CCxG 捕获当前 CNT。预装载写与 UEV 同拍时，新值留至下一次提交。\\
+时序边界 & 不为比较器或 PWM 参考信号额外插入流水寄存器。外部输入同步延迟、死区等待和总线背压分别验证。\\
+\bottomrule
+\end{tabularx}
+\subsection{刹车与换相对照试验}
+连续计数时，在死区到期前使 BKIN 有效并保持，令到期沿同时出现有效 UEV 和 COM。检查周期、比较值与换相配置均提交，MOE 置位被拒绝，七路引脚按 OUT-01 关断。保持故障跨越两个周期，比较无故障对照组的计数与 TRGO 序列。解除故障并取得恢复许可后，分别验证手动开启和下次 UEV 自动开启；新方向持续有效时仅在完整死区结束后导通。
+
+\textbf{输入速率。} 为 ETR 和编码器给出允许的最小高低电平宽度、同步与滤波延迟、连续边沿最小间隔。BKIN 的异步关断时限单独评审。
+\subsection{首组验证向量}
+建议先用 PSC=1、ARR=3、RCR=1、CNT=0，向上计数。先用 UG 提交配置，使 pscCnt 初值为 1，重复计数从新一组的起点开始。使能连续有效，未禁止更新。每 2 个源节拍计数一次，第 8 个源节拍首次回绕，第 16 个源节拍再次回绕并产生首次自然 UEV。随后分别叠加软件写入、捕获和外部复位触发，形成逐拍对照表。
+
+{\small\color{muted}独立 RTL 已在 50 MHz 和 80 MHz 运行回归。预布局时序分析的假设及限制见验证记录。}
+\input{input-architecture}
+\input{implementation}
+\end{document}
