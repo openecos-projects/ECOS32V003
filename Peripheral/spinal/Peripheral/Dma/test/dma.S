@@ -1,0 +1,179 @@
+# Included by Soc/test/atim.S after the timer IRQ regression. s3=SRAM, s0=ATIM.
+.macro setup n,src,dst,count,mux,ctrl
+  put s6,(0x48+32*\n),\src
+  put s6,(0x4c+32*\n),\dst
+  put s6,(0x44+32*\n),\count
+  put s6,(0x50+32*\n),\mux
+  put s6,(0x40+32*\n),\ctrl
+.endm
+.macro wait_dma n
+6:lw t1,(0x54+32*\n)(s6)
+  andi t1,t1,3
+  bnez t1,6b
+  check s6,(0x58+32*\n),0
+  check s6,(0x44+32*\n),0
+.endm
+  put s0,12,0
+  li s6,0x40002000
+  li s7,0x10002000
+  li s8,0x40005000
+  check s6,28,0x444d0100
+  put s3,0,11
+  put s3,64,0x12345678
+  put s3,68,0xaa55ff00
+  put s3,72,0xdeadbeef
+  put s3,76,0x43210fed
+  la t0,dma_isr
+  csrw mtvec,t0
+  # Copy four words, interrupt on TC. Both source and destination increment.
+  setup 0,0x10000040,0x10002000,4,0,0xac3
+7:lw t0,4(s3)
+  beq t0,s5,7b
+  check s3,4,6
+  wait_dma 0
+  check s7,0,0x12345678
+  check s7,4,0xaa55ff00
+  check s7,8,0xdeadbeef
+  check s7,12,0x43210fed
+  # GPIO10 routes UART TX back to RX via the simulation board.
+  put s3,0,12
+  put s1,40,16
+  put s1,368,10
+  put s4,0,15
+  setup 1,0x40001004,0x10002020,16,1,0x81
+  setup 2,0x40001004,0x10000040,16,2,0x91
+  wait_dma 1
+  wait_dma 2
+  check s7,32,0x12345678
+  check s7,36,0xaa55ff00
+  check s7,40,0xdeadbeef
+  check s7,44,0x43210fed
+  # Master SPI internal loopback. RX must consume the previous frame before TX reloads.
+  put s3,0,13
+  put s8,0,3
+  setup 3,0x40005008,0x10002040,16,3,0x81
+  setup 4,0x40005008,0x10000040,16,4,0x4091
+  wait_dma 3
+  wait_dma 4
+  check s7,64,0x12345678
+  check s7,68,0xaa55ff00
+  check s7,72,0xdeadbeef
+  check s7,76,0x43210fed
+  # A single ATIM update writes CCR1..3 via DMAR. Reset DCR's shared index first.
+  put s3,0,14
+  put s0,24,0
+  put s0,28,0
+  put s0,72,0x20d
+  put s0,12,256
+  setup 5,0x4000804c,0x10000040,3,0x20d,0xa91
+  put s0,20,1
+  wait_dma 5
+  check s0,52,0x12345678
+  check s0,56,0xaa55ff00
+  check s0,60,0xdeadbeef
+  put s0,12,0
+  # GTIM update samples a fixed register into RAM.
+  put s2,52,0xa5f01234
+  put s2,12,256
+  setup 6,0x40004034,0x10002060,1,7,0xa01
+  put s2,20,1
+  wait_dma 6
+  check s7,96,0xa5f01234
+  # Flash XIP and CPU instruction fetch share the same target.
+  setup 7,0x20000000,0x10002064,1,0,0xa01
+  wait_dma 7
+  li t0,0x20000000
+  lw t1,0(t0)
+  lw t2,100(s7)
+  bne t1,t2,failed
+  # I2C slave at address 0x32. External master drives GPIO14=SCL and GPIO15=SDA.
+  li s9,0x40006000
+  put s1,56,26
+  put s1,60,27
+  put s1,360,14
+  put s1,364,15
+  put s9,36,0x65
+  put s9,0,5
+  put s7,112,0
+  setup 0,0x40006014,0x10002070,2,5,0x81
+  setup 1,0x40006008,0x10000040,2,6,0x91
+  put s3,0,15
+  wait_dma 0
+  check s7,112,0x3ca5
+  wait_dma 1
+  # Run a 64-word cross-bank copy alongside the CPU. Timer-free polling checks completion.
+  li t0,0x10000100
+  li t1,64
+8:sw t1,0(t0)
+  addi t0,t0,4
+  addi t1,t1,-1
+  bnez t1,8b
+  put s3,0,16
+  setup 7,0x10000100,0x10002100,64,0,0xac1
+  wait_dma 7
+  li t0,0x10002100
+  li t2,64
+9:lw t1,0(t0)
+  bne t1,t2,failed
+  addi t0,t0,4
+  addi t2,t2,-1
+  bnez t2,9b
+  put s6,4,-1
+  check s6,0,0
+  # Previously RX failed at item 2, then TX sent 14 extra frames and reported TC.
+  put s3,0,17
+  setup 3,0x40005008,0x10004fff,16,3,0x81
+  setup 4,0x40005008,0x10000040,16,4,0x4091
+10:lw t1,12(s6)
+  bnez t1,10b
+  check s6,0xb8,3
+  check s6,0xd8,6
+  check s6,0xa4,15
+  check s6,0xc4,14
+  check s6,0,0x44000
+  lw t1,8(s8)
+  put s6,4,-1
+  # Recover and run a fresh pair to completion.
+  setup 3,0x40005008,0x10002040,4,3,0x81
+  setup 4,0x40005008,0x10000040,4,4,0x4091
+  wait_dma 3
+  wait_dma 4
+  check s7,64,0x12345678
+  put s6,4,-1
+  # Overdrive ATIM CH1. The batch must fail even if an AXI read is outstanding.
+  put s0,0,0
+  put s0,4,0
+  put s0,44,65535
+  put s0,24,1
+  put s0,32,1
+  put s0,20,1
+  put s0,16,0
+  put s0,12,512
+  setup 0,0x40008034,0x10002000,4,14,0xa81
+  put s0,0,1
+  put s3,0,18
+11:lw t1,12(s6)
+  bnez t1,11b
+  check s6,0x58,7
+  check s6,0,4
+  lw t1,16(s0)
+  andi t1,t1,512
+  beqz t1,failed
+  put s0,0,0
+  put s0,12,0
+  put s6,4,-1
+  put s3,0,19
+  j dma_finished
+dma_isr:
+  csrr t3,mcause
+  li t4,0x8000000b
+  bne t3,t4,failed
+  lw t3,0(s6)
+  li t4,3
+  bne t3,t4,failed
+  sw t4,4(s6)
+  lw t3,4(s3)
+  addi t3,t3,1
+  sw t3,4(s3)
+  mret
+dma_finished:

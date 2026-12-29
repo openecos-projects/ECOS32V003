@@ -20,7 +20,7 @@ trait GtimIo extends Bundle {
   val trgo = out Bool()
   val irq = out Bool()
   val dmaUpdate = out Bool()
-  val dmaCapture = out Bits(4 bits)
+  val dmaCapture, dmaOver = out Bits(4 bits)
   val dmaTrigger = out Bool()
 }
 
@@ -34,6 +34,7 @@ case class GtimBus(ADDR_BASE: BigInt, bus: BusSlaveFactory, io: GtimIo, cfg: Gti
   io.trgo := core.cr_trgo()
   io.dmaUpdate := core.cr_dma_update()
   io.dmaCapture := core.cr_dma_capture()
+  io.dmaOver := RegNext(core.over) init 0
   io.dmaTrigger := core.cr_dma_trigger()
 
   private val space = SizeMapping(0, size)

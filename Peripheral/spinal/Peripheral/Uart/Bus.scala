@@ -43,12 +43,14 @@ case class AxiLite4Uart(ADDR_BASE: BigInt, driverCfg: UartDriverConfig = UartDri
   val io = new Bundle {
     val axi = slave(AxiLite4(PeripheralConfig.Axi4LiteCfg))
     val dio = AxiUartIo()
-    val irq = out Bool()
+    val irq, dmaRx, dmaTx = out Bool()
   }
   val registerBus = if (assumeSimultaneousAwW) io.axi
                     else io.axi.pipelined(aw = StreamPipe.FULL, w = StreamPipe.FULL)
   val bus = UartBus(ADDR_BASE, io.dio, driverCfg, withInterrupt)(new AxiLite4SlaveFactory(registerBus, useWriteStrobes = true))
   io.irq := bus.core.cr_irq()
+  io.dmaRx := bus.core.cr_data_valid()
+  io.dmaTx := bus.core.cr_data_ready()
 }
 
 case class Axi4Uart(ADDR_BASE: BigInt, axiConfig: Axi4Config, driverCfg: UartDriverConfig = UartDriverConfig(),

@@ -35,12 +35,14 @@ case class AxiLite4Spi(ADDR_BASE: BigInt, withInterrupt: Boolean = true,
   val io = new Bundle {
     val axi = slave(AxiLite4(PeripheralConfig.Axi4LiteCfg))
     val spi = SpiPins()
-    val irq = out Bool()
+    val irq, dmaRx, dmaTx = out Bool()
   }
   val registerBus = if (assumeSimultaneousAwW) io.axi
                     else io.axi.pipelined(aw = StreamPipe.FULL, w = StreamPipe.FULL)
   val bus = SpiBus(ADDR_BASE, io.spi, withInterrupt)(new AxiLite4SlaveFactory(registerBus, useWriteStrobes = true))
   io.irq := bus.core.cr_irq()
+  io.dmaRx := bus.core.cr_data_valid()
+  io.dmaTx := bus.core.dmaTx
 }
 
 case class Axi4Spi(ADDR_BASE: BigInt, axiConfig: Axi4Config, withInterrupt: Boolean = true) extends Component {

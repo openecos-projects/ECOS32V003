@@ -12,7 +12,7 @@
 
 SRAM1 的地址先检查范围再减去基址，避免把容量向上取整为 16 KiB。两组 SRAM 都保留单端口读写调度、寄存命令与寄存返回值。发起端须遵守 AXI 4 KiB 边界规则。当前边界均按 4 KiB 对齐，互联不拆分违例突发。旧 2 KiB 宏仅用于历史对照实验。
 
-`Soc` 将第二个主机端口置为空闲。`SocWithMaster` 引出该端口供互联压力测试使用。两者均保留 `0x40002000` 空洞。
+`Soc` 在 `0x40002000` 接入[八通道 DMA](../../Peripheral/Dma/README.md)，执行引擎在发起读取前检查源和目标。`SocWithMaster` 省略 DMA，保留该地址空洞并引出第二主机端口用于独立压力测试。
 
 ## 回归
 
@@ -25,7 +25,7 @@ Peripheral/spinal/Soc/test/check-atim.sh
 
 - 生成 `Soc`、`SocWithMaster`、`SystemFabric` 和 `MemoryFabric`。用宏桩和真实 CPU 检查两个 SoC 层级，仿真使用 `Ecosip` 的两份厂商行为模型。
 - `bench/xbar/sim.py --production` 对生成的互联检查读写轮询、640 笔随机等待事务、突发、DECERR、SLVERR、阻塞 Flash 与独立访问。对含 SRAM 的系统测试交换主机读回、Bank 竞争与并行、原 2 KiB 分界及新 Bank 边界。
-- 固件从 QSPI Flash 模型启动，CPU 检查 Bank0 末字、Bank1 首尾字并执行 ATIM 回归。在 `SocWithMaster` 中，另一端在 CPU 运行期间交替读写两组 SRAM，随后检查 CPU 写入的数据。CPU 停在结束循环后，测试覆盖完整 5,120 个字、两个宏物理首尾、字节写掩码、非法区间、MMIO 空洞和设备错误。**全地址写入会覆盖固件邮箱，仅用于仿真。**
+- 固件从 QSPI Flash 模型启动，CPU 检查 Bank0 末字、Bank1 首尾字并执行 ATIM 回归。默认顶层额外运行 DMA 固件，包含 SPI 越界后停止与恢复、ATIM 过捕获终止测试。两套固件不同，周期不可直接对比。在 `SocWithMaster` 中，另一端在 CPU 运行期间交替读写两组 SRAM，随后检查 CPU 写入的数据。CPU 停在结束循环后，测试覆盖完整 5,120 个字、两个宏物理首尾、字节写掩码、非法区间、MMIO 空洞和设备错误。**全地址写入会覆盖固件邮箱，仅用于仿真。**
 - 通过标准为四组 SoC 运行均完成且无错误，两个双主机用例均报告 `PASS dual host`。测试的 50/80 MHz 为仿真激励频率。原生 PSRAM 芯片协议未在此回归覆盖。
 
 ## ICS55 预布局验证
