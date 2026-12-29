@@ -116,7 +116,7 @@ module darch_plic #
         axi_s.rid = '0;
         axi_s.rresp = '0;
 
-        axi_s.awready = 1'b1;
+        axi_s.awready = !m_wready && !m_bvalid;
         axi_s.wready = m_wready;
         axi_s.bid = 0;
         axi_s.bresp = 0;
@@ -195,10 +195,13 @@ module darch_plic #
             m_awaddr <= '0;
             m_enable <= '0;
             m_threshold <= '0;
+            for (int unsigned i = 0; i < SRC_NUM; i++) begin
+                m_priority[i] <= '0;
+            end
             m_bvalid <= 1'b0;
             m_complete <= '0;
         end
-        else if (axi_s.awvalid && axi_s.awready && !m_wready && !m_bvalid) begin
+        else if (axi_s.awvalid && axi_s.awready) begin
             m_wready <= 1'b1;
             m_awaddr <= axi_s.awaddr;
         end
