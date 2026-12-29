@@ -26,7 +26,7 @@ MUX 基址为 `0x40003000`。写 `4 × pad` 选择输出功能，写 `0x100 + 4 
 从仓库根目录运行 `Peripheral/spinal/Soc/test/check-atim.sh`。依赖项目标准 JDK、sbt、sv2v 0.0.13、RISC-V GNU binutils、Icarus Verilog 12 和 Yosys 0.52。可通过 `RISCV_PREFIX` 选择交叉工具前缀，默认为 `riscv64-unknown-elf-`。将上述工具加入 PATH。层级检查使用 `Ecosip/` 下的 SRAM 桩，仿真仅编译同目录的厂商行为模型。
 
 - 重新生成 `verilog/Soc.v`，使用仓库 Darch CPU 及 AXI 展平封装。Yosys 层级及 `check -assert` 为 0 个问题，确认 ATIM、GTIM、CPU、SystemFabric 及两种 SRAM 各一个实例。首次运行前用 `Ecosip/fetch-sram.sh` 获取两种 SRAM 宏。
-- [固件](../../Peripheral/spinal/Soc/test/atim.S) 从 `0x20000000` 启动，经过 QSPI、指令缓存和真实总线完成访问。50 MHz 和 80 MHz 均通过，含 DMA 固件的默认顶层每档 25,532 拍，第二测试主机并发时每档 11,695 拍，完成 433 组并发读写及 5,120 字全地址验证。80 MHz 是改变测试时钟周期，生成时工程默认频率仍为 50 MHz。
+- [固件](../../Peripheral/spinal/Soc/test/atim.S) 从 `0x20000000` 启动，经过 QSPI、指令缓存和真实总线完成访问。50 MHz 和 80 MHz 均通过，含 DMA 固件的默认顶层每档 37,450 拍（含 GTIM 读捕获边界、重复 CCR 读者拒绝及 SPI 在途帧中止重启），第二测试主机并发时每档 11,695 拍，完成 433 组并发读写及 5,120 字全地址验证。80 MHz 是改变测试时钟周期，生成时工程默认频率仍为 50 MHz。
 - 验证 UART 分频寄存器及 TX/RX 路由、GTIM CH1 输入、GTIM 与 ATIM 地址隔离、七路输出及互补互斥。CH4 驱动时，另两路写 32 和 `0xff` 均读回 32，输出和使能均为 0。ARR=31、CCR1=12、死区 3 拍时，实测周期 32 拍，主侧导通 9 拍，互补侧 17 拍。
 - 在时钟停振期间从 GPIO8 注入故障，确认七路关断并保持。复钟后 CPU 响应中断并手动重新使能。另验证 ETR 的 5 次计数、CH1 捕获 `0x80000001`、读清标志。刹车、更新、捕获比较、换相、触发累计进入处理程序 5 次。
 - 双向各验证两次 UG。另逐拍统计主端 TRGO 并与 CPU 读回的从端 CNT 比较：中心对齐 ARR=1 和 ARR=2 加 MSM 两种模式下，每个有效拍均计数一次。使能与强制 OC1REF 持续高时均只计一次；门控模式按高电平持续拍数计数。

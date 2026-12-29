@@ -58,6 +58,14 @@ case class SpiCore(spi: SpiPins, withInterrupt: Boolean = true) extends Area wit
   private val taken = False
   when(modeChange || taken) { unread := False }
   when(done && !slaveMode && !modeChange) { unread := True }
+  // An aborted DMA write may reach DATA after EN clears. Invalidate only DMA readiness:
+  // the master still clocks the frame to completion and updates DATA and the W1C events.
+  def abortDma(abort: Bool): Unit = {
+    val discard = RegInit(False)
+    when(!busy || done) { discard := False }
+    when(abort && !slaveMode && !done) { discard := True }
+    when(!slaveMode && (abort || (discard && done))) { unread := False }
+  }
   def dmaTx: Bool = !slaveMode && !busy
   override def cr_data_valid(): Bool = Mux(slaveMode, rx.io.pop.valid, unread)
   override def cr_data_pop(): Unit = {

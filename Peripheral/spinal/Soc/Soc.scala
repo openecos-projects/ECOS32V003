@@ -58,7 +58,7 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
     reservedOutput = Some(legacyDisconnect)))
   val gtim = AxiLite4Gtim(gtimBase, assumeSimultaneousAwW = true, withCascade = true)
   val atim = AxiLite4Atim(atimBase, withCascade = true)
-  val spi = AxiLite4Spi(spiBase)
+  val spi = AxiLite4Spi(spiBase, withDmaAbort = !withTestMaster)
   val i2c = AxiLite4I2c(i2cBase)
 
   val cpu = Ecos32Core()
@@ -78,6 +78,7 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
   if (withTestMaster) io.dma >> fabric.io.m(1)
   dma.foreach { d =>
     d.io.mem >> fabric.io.m(1)
+    spi.io.dmaAbort := d.io.spiAbort
     val spiTx = spi.io.dmaTx && !(d.io.spiRxEnabled && spi.io.dmaRx)
     d.io.captureLost := atim.io.dmaOver ## gtim.io.dmaOver
     d.io.requests := B(0,12 bits) ## atim.io.dmaTrigger ## atim.io.dmaCom ## atim.io.dmaCapture ##

@@ -9,6 +9,7 @@ module dma_tb;
   wire [1:0] bresp,rresp;
   wire [31:0] rd;
   wire [7:0] irq;
+  wire spiAbort;
   wire av,dv,rvd,rrd,ww,bb,last;
   wire [31:0] a,d,r;
   wire [3:0] lanes;
@@ -21,7 +22,7 @@ module dma_tb;
   wire acceptD=!gotD && !validB && cycles%4==0;
   wire acceptR=!validR && cycles%5!=0;
   always #5 clk=!clk;
-  DmaController dut(.clk(clk),.resetn(resetn),.requests(requests),.captureLost(lost),.irq(irq),
+  DmaController dut(.clk(clk),.resetn(resetn),.requests(requests),.captureLost(lost),.irq(irq),.spiAbort(spiAbort),
     .axi_aw_valid(aw),.axi_aw_ready(awr),.axi_aw_payload_addr(wa),.axi_aw_payload_prot(3'b0),
     .axi_w_valid(w),.axi_w_ready(wr),.axi_w_payload_data(wd),.axi_w_payload_strb(strb),
     .axi_b_ready(br),.axi_b_valid(bv),.axi_b_payload_resp(bresp),
@@ -160,6 +161,30 @@ module dma_tb;
       settle; get(12,0); get(CH+24,i==0?4:i==1?6:0); get(CH+32+24,i==1?5:6);
       get(0,i==2?'h40:'h44); eq(writes-beforeW,i==1?1:0,"pair fault/stop");
     end
+    // Stop RX while its paired TX is stalled before DATA. Keep abort through the write response.
+    reset; freezeR=1; freezeB=1;
+    setup(0,2,'h40005008,RAM+128,3,'h81); setup(1,2,'h40005008,RAM,4,'h4091);
+    requests[4]=1; wait(validR); @(negedge clk); requests=0; put(CH,0);
+    get(CH+32+24,6); eq(spiAbort,1,"abort pending TX read");
+    freezeR=0; wait(validB); @(negedge clk); eq(spiAbort,1,"abort pending TX write");
+    freezeB=0; settle; get(12,0); eq(spiAbort,0,"abort released");
+    // Every CCR is a single-consumer resource, even across trigger sources.
+    for(i=0;i<8;i++) begin
+      reset; n=i<4 ? 8+i : 14+i-4;
+      j=(i<4?'h40004034:'h40008034)+4*(i%4);
+      setup(0,2,j,RAM+128,n,'ha81); setup(1,2,j,RAM+136,n,'ha89);
+      get(CH+32+24,1); get(12,1); get(0,'h40); eq(irq,2,"CCR conflict");
+      put(4,-1); put(CH+32+16,31); put(CH+32,'ha81); get(CH+32+24,1);
+      put(4,-1); put(CH+32,'ha91); // a write to the same CCR, not a second read
+      setup(2,2,j^'hc000,RAM+144,n,'ha81); // same offset, other timer
+      setup(3,2,(j&'hfffff000)+'h34+4*((i+1)%4),RAM+152,n,'ha81);
+      settle; get(12,15); get(0,0);
+    end
+    reset; freezeB=1; setup(0,2,'h40004034,RAM+128,8,'ha81);
+    requests[8]=1; @(negedge clk); requests=0; wait(validB); @(negedge clk);
+    put(CH,0); setup(1,2,'h40004034,RAM+136,31,'ha81); get(CH+32+24,1); get(12,256);
+    freezeB=0; settle; put(4,-1); put(CH+32,'ha81); settle; get(12,2); get(CH+32+24,0);
+    $display("PASS SPI abort through drain, CCR exclusion, independent targets and reuse");
     // Check all 8 capture lanes. Loss in the last item's B stall must suppress TC.
     for(i=0;i<8;i++) begin
       reset; freezeB=1; n=i<4 ? 8+i : 14+i-4;

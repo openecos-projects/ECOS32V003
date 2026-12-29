@@ -46,8 +46,31 @@ initial begin
   repeat(4) begin gpio[9]=1; repeat(2) @(negedge clk); gpio[9]=0; repeat(2) @(negedge clk); end
   wait(stage===19);
   if(captures!=4) $fatal(1,"capture injection count %d",captures);
-  faultsChecked=1;
   $display("PASS SPI pair abort + restart and ATIM overcapture abort");
+end
+// Drive real capture edges across the AXI read snapshot. Only the early edge loses a sample.
+integer gap, eventsSeen, simultaneous, overrun;
+always @(posedge clk) if(stage>=44 && stage<=46) begin
+  if(dut.gtim.bus_core_driver_captures[0]) begin
+    eventsSeen++;
+    if(dut.gtim.bus_core_taken[0]) simultaneous++;
+    if(dut.gtim.bus_core_over[0]) overrun++;
+  end
+end
+initial begin
+  wait(stage===19); gpio[12]=0;
+  for(gap=4;gap<=6;gap++) begin
+    eventsSeen=0; simultaneous=0; overrun=0;
+    wait(stage===40+gap); repeat(8) @(negedge clk);
+    gpio[12]=1; repeat(2) @(negedge clk); gpio[12]=0;
+    repeat(gap-2) @(negedge clk); gpio[12]=1; repeat(2) @(negedge clk); gpio[12]=0;
+    wait(stage!==40+gap);
+    if(eventsSeen!=2 || simultaneous!=(gap==5) || overrun!=(gap==4))
+      $fatal(1,"GTIM gap=%d captures=%d simultaneous=%d overrun=%d",gap,eventsSeen,simultaneous,overrun);
+  end
+  wait(stage===48);
+  faultsChecked=1;
+  $display("PASS GTIM duplicate CCR rejection, early/same/late capture and SPI in-flight restart");
 end
 integer firstRead=0, completions=0;
 always @(posedge clk) if(stage===16) begin

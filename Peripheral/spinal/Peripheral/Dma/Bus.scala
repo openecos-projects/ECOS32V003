@@ -17,12 +17,13 @@ case class DmaController(base: BigInt = SystemMap.dmaBase) extends Component {
     val requests = in Bits(32 bits)
     val captureLost = in Bits(8 bits)
     val irq = out Bits(8 bits)
-    val spiRxEnabled = out Bool()
+    val spiRxEnabled, spiAbort = out Bool()
   }
   val bus = new DmaBus(io.axi, base)
   val core = new DmaCore(bus, io.mem, io.requests, io.captureLost)
   io.irq := core.irq
   io.spiRxEnabled := core.spiRxEnabled
+  io.spiAbort := core.spiAbort
 }
 
 /** Capture AW and W independently, commit once, and snapshot reads before writes. */

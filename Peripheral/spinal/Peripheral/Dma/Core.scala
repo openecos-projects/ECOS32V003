@@ -14,7 +14,7 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
   val clear = Mux(writing(1), selected, B(0,32 bits))
   val sw = Mux(writing(5), selected(7 downto 0), B(0,8 bits))
   val probe = RegInit(False)
-  val sourceInUse = Bits(8 bits)
+  val sourceInUse, ccrInUse = Bits(8 bits)
   val rxAbort, txAbort, spiRxEnabled = Bool()
   val lostSources = B(0,14 bits) ## captureLost(7 downto 4) ## B"00" ## captureLost(3 downto 0) ## B(0,8 bits)
   val channels = Array.tabulate(8) { i => new Area {
@@ -45,8 +45,14 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
     enabled(i) := active
     busy(i) := owned
     // Report an overwritten capture only for the channel actually reading that CCR.
-    val gtim = source >= 8 && source <= 11 && pa(31 downto 12) === (SystemMap.gtimBase >> 12)
-    val atim = source >= 14 && source <= 17 && pa(31 downto 12) === (SystemMap.atimBase >> 12)
+    val gtimPage = pa(31 downto 12) === (SystemMap.gtimBase >> 12)
+    val atimPage = pa(31 downto 12) === (SystemMap.atimBase >> 12)
+    // A direct CCR read clears the shared capture flag, regardless of its trigger.
+    val ccrAddr = (gtimPage || atimPage) && pa(1 downto 0) === 0 &&
+      pa(11 downto 0) >= 0x34 && pa(11 downto 0) <= 0x40
+    val ccrSlot = atimPage ## pa(3 downto 2)
+    val gtim = source >= 8 && source <= 11 && gtimPage
+    val atim = source >= 14 && source <= 17 && atimPage
     val cc = Mux(gtim, source-8, source-14).resize(2)
     val lost = active && !control(4) && (gtim || atim) && lostSources(source) &&
       pa(11 downto 0) === (U(0x34,12 bits) + (cc << 2).resize(12))
@@ -62,7 +68,7 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
     val success = owned && engine.done && !abort && error === 0
     val complete = success && remaining === 1
     val half = success && length > 1 && remaining-1 === (length >> 1).resize(16)
-    val conflict = start && level && sourceInUse(i)
+    val conflict = start && ((level && sourceInUse(i)) || (ccrAddr && !newCtrl(4) && ccrInUse(i)))
     val fault = owned && engine.failed
     val events = overflow ## (fault || conflict || abort) ## half ## complete
     status := (status & ~clear(i*4,4 bits)) | events
@@ -119,6 +125,10 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
     sourceInUse(i) := channels.indices.filter(_ != i).map { j =>
       (enabled(j) || busy(j)) && channels(j).source === channels(i).source
     }.reduce(_ || _)
+    ccrInUse(i) := channels.indices.filter(_ != i).map { j =>
+      val other = channels(j)
+      (enabled(j) || busy(j)) && other.ccrAddr && !other.control(4) && other.ccrSlot === channels(i).ccrSlot
+    }.reduce(_ || _)
   }
   when(engine.launch) {
     owner := OHToUInt(grant)
@@ -140,6 +150,8 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
   spiRxEnabled := channels.map(ch => ch.active && ch.spiRx).reduce(_ || _)
   rxAbort := channels.map(ch => ch.spiRx && (ch.fault || (ch.active && ch.stop))).reduce(_ || _)
   txAbort := channels.map(ch => ch.spiTx && (ch.fault || (ch.active && ch.stop))).reduce(_ || _)
+  // A stopped TX can still be on its way to SPI DATA. Hold through its AXI response.
+  val spiAbort = rxAbort || txAbort || channels.map(ch => ch.spiTx && ch.owned && !ch.active).reduce(_ || _)
   words(0) := flags; words(1) := 0; words(2) := requests
   words(3) := (busy ## enabled).resized
   words(4) := Vec(channels.map(_.status(2)).toSeq).asBits.resized

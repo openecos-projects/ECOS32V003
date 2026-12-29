@@ -131,7 +131,12 @@
   check s6,0xa4,15
   check s6,0xc4,14
   check s6,0,0x44000
+  # DMA idle is not wire idle. Drain the master before clearing DATA and W1C flags.
+12:lw t1,12(s8)
+  andi t1,t1,1
+  bnez t1,12b
   lw t1,8(s8)
+  put s8,12,0x36
   put s6,4,-1
   # Recover and run a fresh pair to completion.
   setup 3,0x40005008,0x10002040,4,3,0x81
@@ -177,3 +182,74 @@ dma_isr:
   sw t3,4(s3)
   mret
 dma_finished:
+  # GTIM CC1 via GPIO12: one cycle early, coincident with read, one cycle late.
+  put s1,324,12
+  put s2,0,0
+  put s2,8,0
+  put s2,44,65535
+  put s2,24,1
+  put s2,32,1
+  put s2,12,512
+  .irp gap,4,5,6
+    put s2,20,1
+    put s2,16,0
+    put s6,4,-1
+    setup 0,0x40004034,0x10002000,2,8,0xa81
+    .if \gap == 5
+      setup 1,0x40004034,0x10002008,2,8,0xa81
+      check s6,0x78,1
+      check s6,12,1
+      check s6,0,0x40
+      put s6,4,0x40
+    .endif
+    put s2,0,1
+    put s3,0,(40+\gap)
+13: lw t1,12(s6)
+    bnez t1,13b
+    put s2,0,0
+    lw t1,16(s2)
+    andi t1,t1,512
+    .if \gap == 4
+      beqz t1,failed
+      check s6,0x58,7
+      check s6,0,4
+    .else
+      bnez t1,failed
+      check s6,0x58,0
+      check s6,0,3
+      lw t1,0(s7)
+      lw t2,4(s7)
+      addi t1,t1,\gap
+      bne t1,t2,failed
+    .endif
+  .endr
+  put s2,12,0
+  put s3,0,47
+  # Adversarial restart: deliberately read DATA too early. The aborted frame must
+  # still finish on the wire, but it must never satisfy the next RX request.
+  put s6,4,-1
+  put s8,4,200
+  put s3,64,0x2211
+  put s7,0,0
+  setup 0,0x40005008,0x10002000,2,3,0x81
+  setup 1,0x40005008,0x10000040,2,4,0x4091
+14:lw t1,0x64(s6)
+  li t2,1
+  bne t1,t2,14b
+  put s6,0x40,0
+15:lw t1,12(s6)
+  bnez t1,15b
+  check s6,0x78,6
+  lw t1,12(s8)
+  andi t1,t1,1
+  beqz t1,failed
+  lw t1,8(s8)
+  put s6,4,-1
+  put s3,64,0xbbaa
+  setup 0,0x40005008,0x10002000,2,3,0x81
+  setup 1,0x40005008,0x10000040,2,4,0x4091
+  wait_dma 0
+  wait_dma 1
+  check s7,0,0xbbaa
+  check s6,0,0x33
+  put s3,0,48

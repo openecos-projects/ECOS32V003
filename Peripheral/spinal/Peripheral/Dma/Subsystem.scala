@@ -23,6 +23,7 @@ case class DmaSubsystem() extends Component {
     val requests = in Bits(19 bits)
     val captureLost = in Bits(8 bits)
     val irq = out Bits(8 bits)
+    val spiAbort = out Bool()
   }
   val fabric = MemoryFabric()
   val dma = DmaController()
@@ -34,6 +35,7 @@ case class DmaSubsystem() extends Component {
   dma.io.requests := B(0,12 bits) ## io.requests ## False
   dma.io.requests(4) := io.requests(3) && !(dma.io.spiRxEnabled && io.requests(2))
   io.irq := dma.io.irq
+  io.spiAbort := dma.io.spiAbort
   val mmio = fabric.port(SystemMap.mmio)
   val rd = Axi4Unburster(Axi4IdRemover(mmio.toReadOnly()),1,1)
   val wr = Axi4Unburster(Axi4IdRemover(mmio.toWriteOnly()),1,1)

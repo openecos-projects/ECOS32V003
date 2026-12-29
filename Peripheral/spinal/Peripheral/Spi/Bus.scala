@@ -30,16 +30,18 @@ case class SpiBus(ADDR_BASE: BigInt, spi: SpiPins, withInterrupt: Boolean)(busCt
 }
 
 case class AxiLite4Spi(ADDR_BASE: BigInt, withInterrupt: Boolean = true,
-                       assumeSimultaneousAwW: Boolean = true) extends Component {
+                       assumeSimultaneousAwW: Boolean = true, withDmaAbort: Boolean = false) extends Component {
   noIoPrefix()
   val io = new Bundle {
     val axi = slave(AxiLite4(PeripheralConfig.Axi4LiteCfg))
     val spi = SpiPins()
     val irq, dmaRx, dmaTx = out Bool()
+    val dmaAbort = withDmaAbort generate (in Bool())
   }
   val registerBus = if (assumeSimultaneousAwW) io.axi
                     else io.axi.pipelined(aw = StreamPipe.FULL, w = StreamPipe.FULL)
   val bus = SpiBus(ADDR_BASE, io.spi, withInterrupt)(new AxiLite4SlaveFactory(registerBus, useWriteStrobes = true))
+  if (withDmaAbort) bus.core.abortDma(io.dmaAbort)
   io.irq := bus.core.cr_irq()
   io.dmaRx := bus.core.cr_data_valid()
   io.dmaTx := bus.core.dmaTx
