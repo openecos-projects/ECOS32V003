@@ -1,11 +1,11 @@
 package CPU_TEST.peripheral.Sram
 
-import CPU_TEST.BlackBox.EcosSram512x32
+import CPU_TEST.BlackBox.EcosSram
 import spinal.core._
 
 /** 同步单端口：每拍至多一次访问，字地址和字节使能均为正逻辑。 */
-case class SramDriver() extends Area {
-  val ram = EcosSram512x32().setName("ram")
+case class SramDriver(words: Int) extends Area {
+  val ram = EcosSram(words).setName("ram")
   private val pins = ram.io
   pins.MARE := RegNext(False) init False
   pins.MAR := RegNext(B"1000") init B"1000"

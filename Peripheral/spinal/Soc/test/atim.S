@@ -55,6 +55,16 @@ _start:
   put s3,4,0
   la t0,handler
   csrw mtvec,t0
+  # Check both sides of the bank boundary and the final word.
+  li t5,0x10002000
+  li t6,0x10005000
+  put t5,-4,0x11223344
+  put t5,0,0x55667788
+  put t6,-4,0xaabbccdd
+  check t5,-4,0x11223344
+  check t5,0,0x55667788
+  check t6,-4,0xaabbccdd
+  check s3,0,1
   check s0,44,-1
   put s0,36,0x12345678
   check s0,36,0x12345678

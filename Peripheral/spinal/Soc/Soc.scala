@@ -10,10 +10,8 @@ import CPU_TEST.peripheral.Gtim.AxiLite4Gtim
 import CPU_TEST.peripheral.I2c.AxiLite4I2c
 import CPU_TEST.peripheral.Mux.AxiLite4Mux
 import CPU_TEST.peripheral.Mux.MuxConfig
-import CPU_TEST.peripheral.PeripheralConfig
 import CPU_TEST.peripheral.Psram.{AxiPsram, AxiPsramIo}
 import CPU_TEST.peripheral.Spi.AxiLite4Spi
-import CPU_TEST.peripheral.Sram.AxiSram
 import CPU_TEST.peripheral.Uart.AxiLite4Uart
 import spinal.core._
 import spinal.lib._
@@ -21,26 +19,24 @@ import spinal.lib.bus.amba4.axi._
 import spinal.lib.bus.amba4.axilite.AxiLite4Utils._
 import spinal.lib.bus.misc.SizeMapping
 
-/** ECOS32V003: one AXI4 master, on-chip SRAM, Flash XIP, PSRAM and seven AXI-Lite peripherals. */
-case class Soc(gpioLen: Int = 16) extends Component {
+/** The optional second initiator port is only exposed by the integration test top. */
+case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Component {
   require(gpioLen >= 1 && gpioLen <= 32)
   noIoPrefix()
   val io = new Bundle {
     val flash = AxiFlashIo()
     val psram = AxiPsramIo()
     val gpio = Dio(gpioLen)
+    val dma = withTestMaster generate slave(Axi4(SystemMap.initiator))
   }
 
-  val sram = SizeMapping(0x10000000L, 2 * 1024)
-  val flash = SizeMapping(0x20000000L, 16 * 1024 * 1024)
-  val psram = SizeMapping(0x30000000L, 8 * 1024 * 1024)
-  val sramCtrl = AxiSram(sram)
+  import SystemMap.{flash, psram, mmio}
   val flashCtrl = AxiFlash(flash.base, flash.size)
   val psramCtrl = AxiPsram(psram.base, psram.size)
   io.flash <> flashCtrl.io.dio
   io.psram <> psramCtrl.io.dio
 
-  val gpioBase = 0x40000000L
+  val gpioBase = mmio.base.toLong
   val uartBase = 0x40001000L
   val muxBase  = 0x40003000L
   val gtimBase = 0x40004000L
@@ -74,27 +70,20 @@ case class Soc(gpioLen: Int = 16) extends Component {
   atim.io.itr := B"000" ## (RegNext(gtim.io.trgo) init False)
   gtim.io.cascade.itr0IsPulse := RegNext(atim.io.cascade.trgoIsPulse) init False
   atim.io.cascade.itr0IsPulse := RegNext(gtim.io.cascade.trgoIsPulse) init False
-  val cpuAxi = Axi4(PeripheralConfig.Axi4Cfg)
-  cpu.connect(cpuAxi)
+  val fabric = MemoryFabric()
+  cpu.connect(fabric.io.m(0))
+  if (withTestMaster) io.dma >> fabric.io.m(1) else fabric.io.m(1).setIdle()
+  fabric.port(flash) >> flashCtrl.io.axi
+  fabric.port(psram) >> psramCtrl.io.axi
 
   // Decode the full address, including holes. The two decoders supply DECERR on misses.
   val peripherals = Seq(gpioBase -> gpioCtrl.io.axi, uartBase -> uartCtrl.io.axi,
     muxBase -> ioMux.io.axi, gtimBase -> gtim.io.axi, spiBase -> spi.io.axi, i2cBase -> i2c.io.axi,
     atimBase -> atim.io.axi)
-  val memories = Seq(flash -> flashCtrl.io.axi, psram -> psramCtrl.io.axi, sram -> sramCtrl.io.axi)
-  val regions = memories.map(_._1) :+ SizeMapping(gpioBase, 0x10000)
-  val reads = Axi4ReadOnlyDecoder(cpuAxi.config, regions, pendingMax = 1)
-  val writes = Axi4WriteOnlyDecoder(cpuAxi.config, regions, pendingMax = 1)
-  cpuAxi >> reads.io.input
-  cpuAxi >> writes.io.input
-  for (((_, port), index) <- memories.zipWithIndex) {
-    reads.io.outputs(index) >> port
-    writes.io.outputs(index) >> port
-  }
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
   // the Lite adapters at each leaf only translate channel fields, with no FIFOs.
-  val mmioR = Axi4Unburster(Axi4IdRemover(reads.io.outputs(memories.size)), 1, 1)
-  val mmioW = Axi4Unburster(Axi4IdRemover(writes.io.outputs(memories.size)), 1, 1)
+  val mmioR = Axi4Unburster(Axi4IdRemover(fabric.port(mmio).toReadOnly()), 1, 1)
+  val mmioW = Axi4Unburster(Axi4IdRemover(fabric.port(mmio).toWriteOnly()), 1, 1)
   val windows = peripherals.map(p => SizeMapping(p._1, 0x1000))
   val liteReads = Axi4ReadOnlyDecoder(mmioR.config, windows, pendingMax = 1)
   val liteWrites = Axi4WriteOnlyDecoder(mmioW.config, windows, pendingMax = 1)
@@ -142,4 +131,10 @@ case class Soc(gpioLen: Int = 16) extends Component {
 
 object GenerateSoc extends App {
   Sys.spinalConfig.generateVerilog(Soc())
+}
+
+object GenerateFabricTest extends App {
+  Sys.spinalConfig.generateVerilog(Soc(withTestMaster = true).setDefinitionName("SocWithMaster"))
+  Sys.spinalConfig.generateVerilog(SystemFabric())
+  Sys.spinalConfig.generateVerilog(MemoryFabric())
 }

@@ -6,7 +6,14 @@ module atim_soc_tb;
   wire [3:0] dq, drive;
   wire cs, sck;
   reg [3:0] flashIn;
-  Soc dut(.clk(clk),.resetn(resetn),.gpio_i(gpio),.gpio_o(pads),.gpio_oen(oe),
+`ifdef SECOND_MASTER
+  `include "second_master.svh"
+  SocWithMaster dut(.*, .flash_sck_oen(),.flash_csn_oen(),.psram_sck_oen(),.psram_csn_oen(),
+    .psram_sck_o(),.psram_csn_o(),.psram_dio_o(),.psram_dio_oen(),
+`else
+  Soc dut(
+`endif
+    .clk(clk),.resetn(resetn),.gpio_i(gpio),.gpio_o(pads),.gpio_oen(oe),
     .flash_dio_i(flashIn),.flash_dio_o(dq),.flash_dio_oen(drive),.flash_csn_o(cs),.flash_sck_o(sck),
     .flash_csn_i(1'b1),.flash_sck_i(1'b0),.psram_dio_i(4'b0),.psram_csn_i(1'b1),.psram_sck_i(1'b0));
   realtime halfPeriod;
@@ -36,7 +43,7 @@ module atim_soc_tb;
     if(!cs && quads==8 && dataN>4)
       flashIn=rom[(address>>2)+((dataN-5)/8)] >> (28-4*((dataN-5)%8));
   end
-  wire [31:0] stage=dut.sramCtrl.ram.mem[0];
+  wire [31:0] stage=dut.fabric.sram0.ram.mem[0];
   integer cycles=0, highs=0, lows=0, lastRise=0;
   bit previous, checkedPWM;
   // Count the master's wire before the link register, not a DUT-internal event flag.
@@ -56,8 +63,8 @@ module atim_soc_tb;
       if(asserted<8 || rises!==(id%10==1 ? asserted : 1))
         $fatal(1,"TRGO pattern stage=%0d high=%0d rises=%0d",id,asserted,rises);
       expected = (id%10==2 || id%10==4) ? rises : asserted;
-      if(dut.sramCtrl.ram.mem[4]!==expected)
-        $fatal(1,"cascade stage=%0d CNT=%0d expected=%0d",id,dut.sramCtrl.ram.mem[4],expected);
+      if(dut.fabric.sram0.ram.mem[4]!==expected)
+        $fatal(1,"cascade stage=%0d CNT=%0d expected=%0d",id,dut.fabric.sram0.ram.mem[4],expected);
       $display("PASS cascade stage=%0d TRGO high=%0d rises=%0d CNT=%0d",id,asserted,rises,expected);
     end
   endtask
@@ -66,6 +73,8 @@ module atim_soc_tb;
   always @(posedge clk) if(resetn) begin
     cycles++;
     if(cycles>120000) $fatal(1,"timeout stage=%h fetch=%0d PC request=%h irq=%b",stage,fetches,dut.cpu_axi_araddr,dut.cpu_plic_eip);
+    if((dut.cpu.axi_arvalid && dut.cpu.axi_arid!==0) || (dut.cpu.axi_awvalid && dut.cpu.axi_awid!==0))
+      $fatal(1,"CPU no longer uses fixed AXI ID 0");
     if(dut.atimIrq) begin
       if(dut.cpu_plic_eip!==1) $fatal(1,"lost CPU interrupt");
       seen<=seen|{dut.atim_irqBreak,dut.atim_irqTriggerCom,dut.atim_irqCC,dut.atim_irqUpdate};
@@ -84,7 +93,7 @@ module atim_soc_tb;
     previous=pads[0];
   end
   always @(stage) begin
-    if(stage==='1) $fatal(1,"firmware failure got=%h expected=%h",dut.sramCtrl.ram.mem[2],dut.sramCtrl.ram.mem[3]);
+    if(stage==='1) $fatal(1,"firmware failure got=%h expected=%h",dut.fabric.sram0.ram.mem[2],dut.fabric.sram0.ram.mem[3]);
     if(stage>0 && stage<=9) $display("stage %0d cycle %0d",stage,cycles);
   end
   initial begin
@@ -110,7 +119,11 @@ module atim_soc_tb;
     for(mode=0;mode<5;mode++) checkCascade(20+mode);
     for(mode=0;mode<5;mode++) checkCascade(30+mode);
     wait(stage===9); if(seen!==15 || dut.cpu_plic_eip!==0 || fetches==0) $fatal(1,"IRQ coverage=%h",seen);
-    $display("PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=%0.2f cycles=%0d",halfPeriod,cycles); $finish;
+    $display("PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=%0.2f cycles=%0d",halfPeriod,cycles);
+`ifdef SECOND_MASTER
+    verify_memory();
+`endif
+    $finish;
   end
   initial #4000000 $fatal(1,"wall-clock timeout");
 endmodule
