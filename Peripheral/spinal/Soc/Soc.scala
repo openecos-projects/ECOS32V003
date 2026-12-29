@@ -22,17 +22,19 @@ import spinal.lib.bus.amba4.axilite.AxiLite4Utils._
 import spinal.lib.bus.misc.SizeMapping
 
 /** The optional second initiator port is only exposed by the integration test top. */
-case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Component {
+case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: Boolean = false) extends Component {
   require(gpioLen >= 1 && gpioLen <= 32)
   noIoPrefix()
   val io = new Bundle {
     val flash = AxiFlashIo()
     val psram = AxiPsramIo()
     val gpio = Dio(gpioLen)
+    val bkin = frameClock generate (in Bool())
+    val slaveCsn = frameClock generate (in Bool())
     val dma = withTestMaster generate slave(Axi4(SystemMap.initiator))
   }
 
-  val rcc = AxiLite4Rcc()
+  val rcc = AxiLite4Rcc(withPllControl = !frameClock)
   // The current package supplies one reference clock and a combined POR/reset pin.
   rcc.io.watchdogReset := False
   rcc.io.externalReset := False
@@ -156,7 +158,8 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
     val f = ioMux.io.function(slot)
     f.o(0) := pins.o(bit)
     f.oen(0) := pins.oen(bit)
-    pins.i(bit) := f.i(0)
+    // Slave CS releases MISO asynchronously. Keep CS off the MISO readback path.
+    pins.i(bit) := (if (frameClock && slot == spiCsnSlot) io.slaveCsn else f.i(0))
   }
   private def release(slot: Int): Unit = {
     ioMux.io.function(slot).o := 0
@@ -181,7 +184,8 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
   release(atimSlot + 7)
   release(atimSlot + 8)
   atim.io.etr := ioMux.io.function(atimSlot + 7).i(0)
-  atim.io.bkin := ioMux.io.function(atimSlot + 8).i(0)
+  // A dedicated input breaks the possible pad -> BKIN -> PWM -> same pad loop.
+  atim.io.bkin := (if (frameClock) io.bkin else ioMux.io.function(atimSlot + 8).i(0))
 
   io.gpio <> ioMux.io.pad
   context.restore()
@@ -189,6 +193,14 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
 
 object GenerateSoc extends App {
   Sys.spinalConfig.generateVerilog(Soc())
+}
+
+// Memory initialization delays and PSRAM chip-enable limits depend on the actual slot clock.
+object GenerateMpc extends App {
+  for (mhz <- Seq(50, 100)) {
+    Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(mhz MHz),
+      targetDirectory = s"target/mpc/$mhz/rtl").generateVerilog(Soc(frameClock = true))
+  }
 }
 
 // Match timing-dependent peripheral parameters to each firmware test clock.
