@@ -11,20 +11,25 @@ sram1=Ecosip/$bank1/verilog/$bank1
 mkdir -p "$out"
 (cd Peripheral/spinal && sbt 'runMain CPU_TEST.Soc.GenerateSocRegression' 'runMain CPU_TEST.Soc.GenerateFabricTest')
 sv2v --top=darch_cpu_flat core/{darch_decode_pkg,axi_if,darch_adder,darch_div,darch_lzc,darch_mul,darch_qtab,darch_alu,darch_arbiter,darch_csr,darch_exu,darch_gpr,darch_idu,darch_ifu,darch_lsu,darch_cpu}.sv Peripheral/spinal/BlackBox/rtl/darch_cpu_flat.sv > "$out/cpu.v"
+Peripheral/spinal/BlackBox/rtl/irq-flat.sh >> "$out/cpu.v"
 for top in Soc SocWithMaster; do
   dmaCount=1
   if [[ $top == SocWithMaster ]]; then dmaCount=0; fi
-  yosys -ql "$out/$top.log" -p "read_verilog -lib ${sram0}_stub.v ${sram1}_stub.v; read_verilog -sv $rcc/icg.v $out/cpu.v $out/100/$top.v; hierarchy -check -top $top; proc; check -assert; select -assert-count $dmaCount t:DmaController; select -assert-count 1 t:AxiLite4Rcc; select -assert-count 1 t:AxiLite4Wwdg; select -assert-count 8 t:CKGTX1_9TSVT; select -assert-count 1 t:SystemFabric; select -assert-count 1 t:AxiLite4Atim; select -assert-count 1 t:AxiLite4Gtim; select -assert-count 1 t:darch_cpu_flat; select -assert-count 1 t:darch_ifu; select -assert-count 1 t:darch_arbiter; select -assert-none t:darch_icache; select -assert-count 1 t:$bank0; select -assert-count 1 t:$bank1"
+  yosys -ql "$out/$top.log" -p "read_verilog -lib ${sram0}_stub.v ${sram1}_stub.v; read_verilog -sv $rcc/icg.v $out/cpu.v $out/100/$top.v; hierarchy -check -top $top; proc; check -assert; select -assert-count $dmaCount t:DmaController; select -assert-count 1 t:AxiLite4Rcc; select -assert-count 1 t:AxiLite4Wwdg; select -assert-count 8 t:CKGTX1_9TSVT; select -assert-count 1 t:SystemFabric; select -assert-count 1 t:AxiLite4Atim; select -assert-count 1 t:AxiLite4Gtim; select -assert-count 1 t:darch_cpu_flat; select -assert-count 1 t:*darch_irq_flat*; select -assert-none *darch_irq_flat*/t:\$dlatch; select -assert-count 1 t:darch_ifu; select -assert-count 1 t:darch_arbiter; select -assert-none t:darch_icache; select -assert-count 1 t:$bank0; select -assert-count 1 t:$bank1"
 done
 python3 Peripheral/spinal/bench/xbar/sim.py --production
+for mhz in 50 80 100; do
+  iverilog -g2012 -DMHZ=$mhz -s irq_bus_tb -o "$out/irq.run" "$d/irq_bus_tb.sv" "$out/cpu.v"
+  timeout 10 vvp "$out/irq.run"
+done
 prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}
 for top in Soc SocWithMaster; do
   asmFlags=()
   if [[ $top == Soc ]]; then asmFlags=(--defsym DMA_TEST=1); fi
   "${prefix}as" -march=rv32i_zicsr -mabi=ilp32 -I "$rcc" -I Peripheral/spinal/Peripheral/Wwdg/test -I Peripheral/spinal/Peripheral/Dma/test "${asmFlags[@]}" "$d/atim.S" -o "$out/firmware.o"
   "${prefix}ld" -m elf32lriscv --no-relax -Ttext=0x20000000 "$out/firmware.o" -o "$out/firmware.elf"
-  "${prefix}objcopy" -O binary --gap-fill 0 --pad-to 0x20002000 "$out/firmware.elf" "$out/firmware.bin"
-  test "$(stat -c%s "$out/firmware.bin")" = 8192
+  "${prefix}objcopy" -O binary --gap-fill 0 --pad-to 0x20004000 "$out/firmware.elf" "$out/firmware.bin"
+  test "$(stat -c%s "$out/firmware.bin")" = 16384
   od -An -v -t x4 --endian=little "$out/firmware.bin" > "$out/firmware.hex"
   flags=()
   if [[ $top == SocWithMaster ]]; then flags=(-DSECOND_MASTER); fi

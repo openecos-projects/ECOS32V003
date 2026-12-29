@@ -59,7 +59,7 @@ cs version
 
 ## 3. 可选：解析 CPU 和 SRAM 黑盒
 
-`Soc.v` 实例化 `darch_cpu_flat`、`ics55_ecos_sram_2048x32_m8`、`ics55_ecos_sram_3072x32_m8` 以及 ICS55 的 `CKGTX1_9TSVT`、`BUFX8_9TSVT`，**不包含它们的实现**。仅生成 `Soc.v` 不需要下面的工具或 SRAM 文件。
+`Soc.v` 实例化 `darch_cpu_flat`、`darch_irq_flat`、`ics55_ecos_sram_2048x32_m8`、`ics55_ecos_sram_3072x32_m8` 以及 ICS55 的 `CKGTX1_9TSVT`、`BUFX8_9TSVT`，**不包含它们的实现**。仅生成 `Soc.v` 不需要下面的工具或 SRAM 文件。
 
 CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/rtl/darch_cpu_flat.sv)。装有 `sv2v` 时，按以下顺序转为 Verilog：
 
@@ -71,7 +71,9 @@ CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/
     core/{darch_decode_pkg,axi_if,darch_adder,darch_div,darch_lzc,darch_mul,darch_qtab,darch_alu,darch_arbiter,darch_csr,darch_exu}.sv \
     core/{darch_gpr,darch_idu,darch_ifu,darch_lsu,darch_cpu}.sv \
     Peripheral/spinal/BlackBox/rtl/darch_cpu_flat.sv > verilog/darch_cpu_flat.v
+  Peripheral/spinal/BlackBox/rtl/irq-flat.sh >> verilog/darch_cpu_flat.v
   grep -q '^module darch_cpu_flat' verilog/darch_cpu_flat.v
+  grep -q '^module darch_irq_flat' verilog/darch_cpu_flat.v
 )
 ```
 

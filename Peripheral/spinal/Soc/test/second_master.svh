@@ -94,6 +94,8 @@ task automatic verify_memory;
     load(RAM-4,1,0,3); load('h40002000,1,0,3);
     load(RAM,1,'ha5a50000,0); load(RAM+'h4ffc,1,'ha5a54ffc,0);
     load('h40007000,1,0,3); // SysTick is reserved
+    load('he1200004,1,0,3); store('he1200004,1,6,15,3);
+    load('he0001000,1,0,3); store('he0001010,1,1,15,3);
     load('h40008054,1,0,2);
     store('h40008024,1,'h12345678,15,0); load('h40008024,1,'h12345678,0);
     // Keep the ATIM read response stalled while the independent write channel

@@ -23,6 +23,11 @@ for mhz in (50,100):
             text=text.replace('module darch_cpu_flat (','module darch_cpu_flat (\n/* verilator lint_off VARHIDDEN */')
             text=text.rstrip().removesuffix('endmodule')+'/* verilator lint_on VARHIDDEN */\n/* verilator lint_on WIDTHEXPAND */\nendmodule\n'
         if file=='Soc.v' and 'lint_off SYNCASYNCNET' not in text:
+            # RCC releases reset synchronously. Darch samples it synchronously,
+            # while the peripheral FFs use asynchronous assertion.
+            prefix, rcc = text.split('module AxiLite4Rcc (', 1)
+            rcc = re.sub(r'(?m)^  reg +_zz_axi_aw_ready_1;$',r'/* verilator lint_off SYNCASYNCNET */\n\g<0>\n/* verilator lint_on SYNCASYNCNET */', rcc, count=1)
+            text = prefix + 'module AxiLite4Rcc (' + rcc
             text=re.sub(r'(?m)^  wire .* rcc_resetnOut;$',r'/* verilator lint_off SYNCASYNCNET */\n\g<0>\n/* verilator lint_on SYNCASYNCNET */',text)
             text=re.sub(r"\(core_channels_(\d+)_length >>> 1'd1\)",r'core_channels_\1_length[15:1]',text)
         path.write_text(text)

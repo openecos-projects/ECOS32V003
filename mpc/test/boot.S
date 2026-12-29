@@ -13,12 +13,47 @@ _start:
   sw t1, 8(t0)
   lw t2, 36(t0)
   bnez t2, fail
+  li a4, 0x10000000
+  sw zero, 0(a4)
+  # Route the watchdog warning to PLIC ID 18 and poll the claim register.
+  li a1, 0xe1000000
+  li a2, 0xe1002000
+  li a3, 0xe1200004
+  li t1, 3
+  sw t1, 72(a1)
+  li t1, 0x40000
+  sw t1, 0(a2)
+  li t1, 0x10030
+  sw t1, 8(a0)
   li t1, 0x00400040
   sw t1, 4(a0)
   li t1, 0x57570001
   sw t1, 0(a0)
+4:lw t2, 0(a3)
+  beqz t2, 4b
+  li t1, 18
+  bne t1, t2, fail
+  sw t2, 0(a4)
+  li t1, 2
+  sw t1, 12(a0)
+  sw t2, 0(a3)
 3:j 3b
 recovered:
+  li a4, 0x10000000
+  lw t2, 0(a4)
+  li t1, 18
+  bne t1, t2, fail
+  li a1, 0xe1002000
+  lw t2, 0(a1)
+  bnez t2, fail
+  li a1, 0xe0001000
+  lw t2, 0(a1)
+  beqz t2, fail
+  li t1, 1
+  sw t1, 16(a1)
+  lw t2, 16(a1)
+  bne t1, t2, fail
+  sw zero, 16(a1)
   lw t2, 12(a0)
   bnez t2, fail
   lw t2, 0(t0)
