@@ -1,6 +1,3 @@
-import "DPI-C" function longint sim_clint_update();
-
-
 module darch_clint
 (
     input   logic       sys_clk,
@@ -16,18 +13,12 @@ module darch_clint
 // Params
 //-----------------------------------------------------------------
 
-`ifndef VERILATOR
-    parameter SYS_CLOCK_MHZ     = 32'd50;
-`endif
+    parameter SYS_CLOCK_MHZ     = 32'd100;
     parameter CLINT_BASE_ADDR   = 32'hE0001000;
     
 //-----------------------------------------------------------------
 // Local Params
 //-----------------------------------------------------------------
-
-`ifndef VERILATOR
-    localparam CLINT_LATENCY = 1000 / (1000 / SYS_CLOCK_MHZ) - 1; // = SYS_CLOCK_MHZ - 1
-`endif 
 
     // axi 读状态
     typedef enum logic [2:0] {  
@@ -51,9 +42,6 @@ module darch_clint
     reg     [31:0]  mtimecmp_hi;
     reg     [31:0]  mtimecmp_lo;
     reg             msip;
-`ifndef VERILATOR
-    reg     [31:0]  latency;
-`endif
 
     // axi 读通道寄存器
     rd_stat_t       rstat;
@@ -104,11 +92,14 @@ module darch_clint
 // Temporal Logic
 //-----------------------------------------------------------------
 
-`ifndef VERILATOR
-    // vivado 硬件更新逻辑
+`ifndef DARCH_CLINT_USE_DPI
+    // 每 SYS_CLOCK_MHZ 个系统时钟周期递增一次，mtime 计时频率为 1 MHz。
+    localparam CLINT_LATENCY = SYS_CLOCK_MHZ - 1;
+    reg [31:0] latency;
+
     always_ff @(posedge sys_clk) begin
         if (!rst_n) begin
-            latency <= '0;            
+            latency <= '0;
             mtime <= '0;
         end
         else if (latency == CLINT_LATENCY) begin
@@ -119,7 +110,9 @@ module darch_clint
             latency <= latency + 32'd1;
     end
 `else
-    // 软件模拟逻辑
+    // 仅在仿真显式启用 DPI-C 时使用软件时间源。
+    import "DPI-C" function longint sim_clint_update();
+
     always_ff @(posedge sys_clk) begin
         if (!rst_n) begin
             mtime <= '0;
@@ -185,6 +178,9 @@ module darch_clint
             wt_awready <= 1'b0;
             wt_wready <= 1'b0;
             wt_bvalid <= 1'b0;
+            msip <= 1'b0;
+            mtimecmp_hi <= '1;
+            mtimecmp_lo <= '1;
         end
         else begin
             case (wstat)
@@ -219,8 +215,10 @@ module darch_clint
                 end
 
                 WT_DONE : begin
-                    wstat <= WT_IDLE;
-                    wt_bvalid <= 1'b0;
+                    if (axi_s.bvalid && axi_s.bready) begin
+                        wstat <= WT_IDLE;
+                        wt_bvalid <= 1'b0;
+                    end
                 end
 
                 default: wstat <= WT_IDLE; 
