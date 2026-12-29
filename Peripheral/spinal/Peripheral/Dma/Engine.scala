@@ -47,7 +47,7 @@ class DmaEngine(m: Axi4) extends Area {
   val pAllowed = Bool()
   pAllowed := False
   switch(source) {
-    is(0) { pAllowed := memory(pAddr, toPeripheral) }
+    is(0,20,21) { pAllowed := memory(pAddr, toPeripheral) }
     is(1,2) { pAllowed := pAddr === 0x40001004L && pSize === 0 && toPeripheral === (source === 2) && !ctrl(6) }
     is(3,4) { pAllowed := pAddr === 0x40005008L && toPeripheral === (source === 4) && !ctrl(6) }
     is(5) { pAllowed := pAddr === 0x40006014L && !toPeripheral && pSize === 0 && !ctrl(6) }

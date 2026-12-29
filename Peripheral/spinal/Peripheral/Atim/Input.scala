@@ -70,7 +70,7 @@ class Inputs(t: AxiLite4Atim, c: AtimCore) extends Area {
   val etLevel = !etClear && (etEdge || (selected && !ef.fall))
   val a = line(0); val b = line(1)
   val ts = smcr(6 downto 4).asUInt
-  val pulseMask = if (t.withCascade) B"000" ## cascade.itr0IsPulse else B"0000"
+  val pulseMask = if (t.withCascade) B"00" ## cascade.itr1IsPulse ## cascade.itr0IsPulse else B"0000"
   val itrRise = itr & (~(RegNext(itr) init 0) | pulseMask)
   val trig = Vec(itrRise.asBools ++ Seq(a.direct && a.both, a.trigger, b.trigger, etEdge))(ts)
   val gate = Vec(itr.asBools ++ Seq(a.direct && a.both, a.level, b.level, etLevel))(ts)

@@ -7,7 +7,8 @@ import CPU_TEST.peripheral.Common.Dio
 import CPU_TEST.peripheral.Crc.{AxiLite4Crc, CrcMap}
 import CPU_TEST.peripheral.Dma.DmaController
 import CPU_TEST.peripheral.Flash.{AxiFlash, AxiFlashIo}
-import CPU_TEST.peripheral.Gpio.AxiLiteGpio
+import CPU_TEST.peripheral.Gpio.AxiLite4Gpio
+import CPU_TEST.peripheral.Event.{AxiLite4Event, EventMap}
 import CPU_TEST.peripheral.Gtim.AxiLite4Gtim
 import CPU_TEST.peripheral.I2c.AxiLite4I2c
 import CPU_TEST.peripheral.Mux.AxiLite4Mux
@@ -64,7 +65,7 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   val i2cBase  = 0x40006000L
   // Leave 0x40007000 free for SysTick.
   val atimBase = SystemMap.atimBase
-  val gpioCtrl = domains(RccMap.Gpio)(AxiLiteGpio(gpioBase, gpioLen, withInterrupt = true))
+  val gpioCtrl = domains(RccMap.Gpio)(AxiLite4Gpio(gpioBase, gpioLen, withInterrupt = true, withEvents = true).setDefinitionName("AxiLiteGpio"))
   val uartCtrl = domains(RccMap.Uart)(AxiLite4Uart(uartBase))
   // Append RX after I2C to keep the existing timer/SPI/I2C function numbers.
   private val uartRxSlot = gpioLen + 12
@@ -104,8 +105,16 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   // A frozen pulse must not turn into an event on every reference-clock edge.
   val fromAtim = atim.io.trgo && (!atim.io.cascade.trgoIsPulse || rcc.io.running(RccMap.Atim))
   val fromGtim = gtim.io.trgo && (!gtim.io.cascade.trgoIsPulse || rcc.io.running(RccMap.Gtim))
-  gtim.io.itr := B"000" ## (RegNext(fromAtim) init False)
-  atim.io.itr := B"000" ## (RegNext(fromGtim) init False)
+  val matrix = AxiLite4Event()
+  val gpioTick = rcc.io.running(RccMap.Gpio) && rcc.io.resetnOut(RccMap.Gpio)
+  matrix.io.rise := gpioCtrl.io.rise.resize(16).andMask(gpioTick)
+  matrix.io.fall := gpioCtrl.io.fall.resize(16).andMask(gpioTick)
+  matrix.io.trgo := fromAtim ## fromGtim
+  matrix.io.pulseMode := atim.io.cascade.trgoIsPulse ## gtim.io.cascade.trgoIsPulse
+  gtim.io.itr := B"00" ## matrix.io.events(0) ## (RegNext(fromAtim) init False)
+  atim.io.itr := B"00" ## matrix.io.events(1) ## (RegNext(fromGtim) init False)
+  gtim.io.cascade.itr1IsPulse := True
+  atim.io.cascade.itr1IsPulse := True
   gtim.io.cascade.itr0IsPulse := RegNext(atim.io.cascade.trgoIsPulse) init False
   atim.io.cascade.itr0IsPulse := RegNext(gtim.io.cascade.trgoIsPulse) init False
   val fabric = MemoryFabric(withInterrupts = true)
@@ -124,7 +133,7 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
     val aEvents = atim.io.dmaTrigger ## atim.io.dmaCom ## atim.io.dmaCapture ## atim.io.dmaUpdate
     val gEvents = gtim.io.dmaTrigger ## gtim.io.dmaCapture ## gtim.io.dmaUpdate
     d.io.captureLost := atim.io.dmaOver.andMask(aTick) ## gtim.io.dmaOver.andMask(gTick)
-    d.io.requests := B(0,12 bits) ## aEvents.andMask(aTick) ## gEvents.andMask(gTick) ##
+    d.io.requests := B(0,10 bits) ## matrix.io.events(3 downto 2) ## aEvents.andMask(aTick) ## gEvents.andMask(gTick) ##
       i2c.io.dmaTx ## i2c.io.dmaRx ## spiTx ## spi.io.dmaRx ## uartCtrl.io.dmaTx ## uartCtrl.io.dmaRx ## False
   }
   fabric.port(flash) >> flashCtrl.io.axi
@@ -149,7 +158,8 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
     rcc.io.access(i) := guard.access || (readPending && readPage === page) ||
       (shared.ar.valid && shared.ar.addr(15 downto 12) === page)
     base -> guard.bus
-  } :+ (RccMap.base -> rcc.io.axi) :+ (WwdgMap.base -> wwdg.io.axi) :+ (CrcMap.base -> crc.io.axi)
+  } :+ (RccMap.base -> rcc.io.axi) :+ (WwdgMap.base -> wwdg.io.axi) :+ (CrcMap.base -> crc.io.axi) :+
+    (EventMap.base -> matrix.io.axi)
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
   // the Lite adapters at each leaf only translate channel fields, with no FIFOs.
   val mmioR = Axi4Unburster(Axi4IdRemover(fabric.port(mmio).toReadOnly()), 1, 1)

@@ -1,0 +1,42 @@
+Startpoint: soc.rcc._zz_axi_aw_ready_1_reg_p
+Endpoint: soc.rcc.control_rejected_0__reg_p
+             0.1772   slack (MET)
+Startpoint: soc.cpu.core.idu.m_back_reg_p
+Endpoint: soc.cpu.core.idu.m_back_reg_p
+             0.1904   slack (MET)
+Startpoint: reset (input port clocked by sys)
+Endpoint: soc.rcc._zz_2_reg_p (recovery check against rising-edge clock sys)
+             3.0247   slack (MET)
+Startpoint: io_in[28] (input port clocked by sys)
+Endpoint: io_out[25] (output port clocked by sys)
+            -4.1799   slack (VIOLATED)
+Startpoint: soc.gtim._zz_bus_core_control_cr1_1_8__reg_p
+Endpoint: io_out[24] (output port clocked by sys)
+             0.3131   slack (MET)
+Startpoint: soc.rcc._zz_axi_aw_ready_1_reg_p
+Endpoint: soc.dma.core_cursors_1_0__reg_p
+             8.9224   slack (MET)
+Startpoint: soc.cpu.core.exu.alu.div.darch_qtab.w_msbs_2__reg_p
+Endpoint: soc.atim.deadTime_5.left_10__reg_p
+             3.0672   slack (MET)
+Startpoint: soc.rcc.control_reset1_7__reg_p
+Endpoint: soc.atim.core_brk_first_reg_p
+             0.0256   slack (MET)
+Startpoint: soc.spi._zz_when_Core_l67_reg_p
+Endpoint: soc.spi.bus_core_unread_reg_p
+             0.0150   slack (MET)
+Startpoint: reset (input port clocked by sys)
+Endpoint: soc.rcc._zz_2_reg_p (recovery check against rising-edge clock sys)
+             3.5330   slack (MET)
+Startpoint: io_in[28] (input port clocked by sys)
+Endpoint: io_out[27] (output port clocked by sys)
+            -2.8790   slack (VIOLATED)
+Startpoint: soc.gtim._zz_bus_core_control_cr1_1_8__reg_p
+Endpoint: io_out[24] (output port clocked by sys)
+             2.5649   slack (MET)
+Startpoint: soc.rcc._zz_axi_aw_ready_1_reg_p
+Endpoint: soc.dma.core_cursors_1_0__reg_p
+             9.4481   slack (MET)
+Startpoint: soc.irq.plic.m_enable_1__reg_p
+Endpoint: soc.atim.deadTime_5.left_10__reg_p
+             7.4128   slack (MET)

@@ -73,6 +73,33 @@ module atim_soc_tb;
   integer warmResets=0, frozenCycles=0;
 `ifndef SECOND_MASTER
   bit stalledReset, earlyReset;
+  integer launchCycle, gUpdate, aUpdate, eventWrites;
+  initial begin
+    wait(stage===52); repeat(4) @(negedge clk);
+    if(oe[13]!==0) $fatal(1,"event pin driven");
+    gpio[13]=1; repeat(5) @(negedge clk); gpio[13]=0;
+    wait(stage===53);
+    if(eventWrites!==2 || gUpdate!==launchCycle+17 || aUpdate!==launchCycle+33)
+      $fatal(1,"event chain: start=%d g=%d a=%d writes=%d",launchCycle,gUpdate,aUpdate,eventWrites);
+    $display("PASS GPIO13 -> GTIM/ATIM -> DMA20/21, delays %0d/%0d cycles",gUpdate-launchCycle,aUpdate-launchCycle);
+  end
+  initial begin launchCycle=0; gUpdate=0; aUpdate=0; eventWrites=0; end
+  always @(negedge clk) if(stage===52) begin
+    if(dut.matrix_events[0]) begin
+      if(launchCycle!=0 || !dut.matrix_events[1]) $fatal(1,"GPIO fanout");
+      launchCycle=cycles;
+    end
+    if(dut.matrix_events[2]) begin
+      if(gUpdate!=0 || !dut.matrix_events[4]) $fatal(1,"GTIM fanout");
+      gUpdate=cycles;
+    end
+    if(dut.matrix_events[3]) begin
+      if(aUpdate!=0) $fatal(1,"duplicate ATIM update");
+      aUpdate=cycles;
+    end
+    if(dut.dma.mem_b_valid && dut.dma.mem_b_ready) eventWrites++;
+    if(eventWrites<2 && dut.cpu.axi_awvalid) $fatal(1,"CPU write during event chain");
+  end
   integer armedAt, watchdogResets=0;
   always @(posedge dut.watchdogRequest) begin
     watchdogResets++;

@@ -1,0 +1,40 @@
+PASS Event Matrix half=10.00 checks=11487 routes=175
+PASS Event Matrix half=6.25 checks=11487 routes=175
+PASS Event Matrix half=5.00 checks=11487 routes=175
+Found and reported 0 problems.
+   Chip area for module '\AxiLite4Event': 2152.080000
+PASS Event Matrix half=5.00 checks=11487 routes=175
+PASS DMA checks=       1805 cycles=      14812
+PASS DMA checks=       1805 cycles=      14812
+PASS ATIM half=10.00 ns cycles=69238 checks=17564
+PASS ATIM half=6.25 ns cycles=69238 checks=17564
+PASS RTL vs mapped ports (2048 cycles)
+Running Soc at 50 MHz (half period 10 ns)
+PASS GPIO13 -> GTIM/ATIM -> DMA20/21, delays 17/33 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=69618
+Running Soc at 80 MHz (half period 6.25 ns)
+PASS GPIO13 -> GTIM/ATIM -> DMA20/21, delays 17/33 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=73569
+Running Soc at 100 MHz (half period 5 ns)
+PASS GPIO13 -> GTIM/ATIM -> DMA20/21, delays 17/33 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=76164
+Running SocWithMaster at 50 MHz (half period 10 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=23964
+PASS dual host: 888 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 80 MHz (half period 6.25 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=25186
+PASS dual host: 933 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 100 MHz (half period 5 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=26051
+PASS dual host: 965 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+PASS FrameTop slot 1, 50 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import 4e026d8789ee48589390a45c785efa6a-146648dda068b5d5.tar
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import aae7ce12d3204d42811c8ba1087d6598-25bf242846b5af15.tar
+
+100 MHz ECC functional netlist (zero delay)
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+       VCO=800.000MHz, CKOUT=100.000MHz, CKTST=12.500MHz
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation

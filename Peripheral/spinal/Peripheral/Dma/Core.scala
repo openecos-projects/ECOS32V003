@@ -38,7 +38,7 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
     val stop = writeControl && !newCtrl(0)
     val start = writeControl && configurable && newCtrl(0)
     val level = source >= 1 && source <= 6
-    val pulse = source >= 7 && source <= 19
+    val pulse = source >= 7 && source <= 21
     val request = requests(source)
     val arrival = active && ((pulse && request) || (source === 31 && sw(i)))
     val ready = source === 0 || (level && request) || pending =/= 0 || extra =/= 0

@@ -92,6 +92,7 @@ case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg:
     switch(smcr(6 downto 4).asUInt) {
       cascade.foreach { link =>
         is(0) { when(link.itr0IsPulse) { rawEdge := itr(0) } }
+        is(1) { when(link.itr1IsPulse) { rawEdge := itr(1) } }
       }
       is(4) { rawEdge := edge(0) }
       is(5) { when(ccer(1) && ccer(3)) { rawEdge := edge(0) } }
