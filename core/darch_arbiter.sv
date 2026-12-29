@@ -24,16 +24,12 @@ module darch_arbiter
     input   logic               la_werr,
     input   logic               la_wfinish,
 
-    // icache 取指信号
-    // rsign 一直为 0
-    input   logic               iha_rvalid,
-    output  logic               aih_rready,
-    output  logic   [31:0]      aih_rdata,
-    input   logic   [31:0]      iha_raddr,
-    input   logic   [7:0]       iha_rlen,
-    input   logic               iha_rburst,
-    input   logic   [1:0]       iha_rmask,
-    output  logic               aih_rerr,
+    // ifu 取指信号
+    input   logic               fa_valid,
+    output  logic               af_ready,
+    input   logic   [31:0]      fa_addr,
+    output  logic   [31:0]      af_inst,
+    output  logic               af_err,
 
     // ---------------- exu 请求信号 ----------------
     // 以下为 [xxx_xxx_x] 后缀说明
@@ -95,9 +91,8 @@ module darch_arbiter
     output  logic   [11:0]      ac_waddr,
     output  logic   [31:0]      ac_wdata,
 
-    // ifu 更新信号
-    output  logic               af_jmp,        // 将 jmp pc 更新为 pc
-    output  logic   [31:0]      af_jmp_pc,     // 不为 0 时更新 icache
+    // 跳转或 fencei 后的取指地址
+    output  logic   [31:0]      af_jmp_pc,
 
     // 指令提交信息
     output  logic   [31:0]      end_pc,
@@ -112,13 +107,26 @@ module darch_arbiter
     output  logic               err_intr,       // 标志此次异常为外部中断触发
     output  logic               err_except,     // 标志此次异常为错误处理
     output  logic   [3:0]       err_code,
-    output  logic               err_ret,
-    output  logic               icache_fence
+    output  logic               err_ret
 );
+
+//-----------------------------------------------------------------
+// Local Params
+//-----------------------------------------------------------------
+
+    typedef enum logic [1:0] {
+        IFU_IDLE,
+        IFU_READ,
+        IFU_DROP        // 流水线已刷新，等待丢弃本次取指结果
+    } ifu_stat_t;
 
 //-----------------------------------------------------------------
 // Register / Wire
 //-----------------------------------------------------------------
+
+    ifu_stat_t          m_ifu_stat;
+    logic               m_ifu_start;
+    logic               m_ifu_work;
 
     reg                 m_working;          // 是否正在因 exu 访存
 
@@ -133,7 +141,6 @@ module darch_arbiter
 
     reg     [4:0]       m_gpr_a;
 
-    logic               m_icache_work;
     logic               m_exu_handshake;
     logic               m_struct_hazard;    // 是否发生结构冒险
 
@@ -164,28 +171,23 @@ module darch_arbiter
 
     // lsu read
     always_comb begin
-        al_rvalid      =   m_icache_work ? iha_rvalid :
-                           m_is_write ? 1'b0 : m_working;
-        al_raddr       =   m_icache_work ? iha_raddr : m_addr;
-        al_rlen        =   m_icache_work ? iha_rlen : '0;
-        al_rburst      =   m_icache_work ? iha_rburst : 1'b0;
-        al_rmask       =   m_icache_work ? iha_rmask : m_mask;
-        al_rsign       =   m_icache_work ? 1'b0 : m_rsign;
-
-        aih_rready   =   m_icache_work ? la_rready : '0;
-        aih_rdata    =   m_icache_work ? la_rdata : '0;
-        aih_rerr     =   m_icache_work ? la_rerr : '0;
+        al_rvalid  =   m_working ? !m_is_write : m_ifu_start || m_ifu_work;
+        al_raddr   =   m_working || m_ifu_work ? m_addr : fa_addr;
+        al_rlen    =   '0;
+        al_rburst  =   '0;
+        al_rmask   =   m_working ? m_mask : 2'b10;
+        al_rsign   =   m_working && m_rsign;
     end
 
 
     // lsu write
     always_comb begin
-        al_wvalid  =   m_is_write && !m_icache_work ? m_working : '0;
-        al_wdata   =   m_is_write && !m_icache_work ? m_wdata : '0;
-        al_waddr   =   m_is_write && !m_icache_work ? m_addr : '0;
+        al_wvalid  =   m_working && m_is_write;
+        al_wdata   =   m_wdata;
+        al_waddr   =   m_addr;
         al_wburst  =   '0;
         al_wlen    =   '0;
-        al_wmask   =   m_is_write && !m_icache_work ? m_mask : '0;
+        al_wmask   =   m_mask;
     end
 
 
@@ -204,7 +206,6 @@ module darch_arbiter
         end_addr    =   m_wb_addr;
 
         // 多种触发源，预测错误的跳转 ，fencei ，中断 ，cpu异常
-        icache_fence =  m_wb_en && ea_fencei;
         err_refresh =   m_error || (m_wb_en && (ea_jmp_en || ea_fencei || ea_intr || ea_err_ret));
         err_except  =   m_error;
         err_intr    =   m_wb_en && ea_intr;
@@ -213,10 +214,12 @@ module darch_arbiter
     end
 
 
-    // ifu 更新信号驱动
+    // ifu 取指与跳转
     always_comb begin
-        af_jmp     =   m_wb_en && ea_jmp_en;
-        af_jmp_pc  =   m_wb_en ? ea_jmp_pc : '0;
+        af_ready   =   la_rready && (m_ifu_start || m_ifu_stat == IFU_READ) && !err_refresh;
+        af_inst    =   la_rdata;
+        af_err     =   la_rerr;
+        af_jmp_pc  =   ea_fencei ? ea_err_pc + 32'd4 : ea_jmp_pc;
     end
 
 
@@ -233,13 +236,23 @@ module darch_arbiter
 // Comb Logic
 //-----------------------------------------------------------------
 
+    // 已经发出的取指需等待读完成
     always_comb begin
-        m_icache_work   = !m_working && iha_rvalid;
-        m_struct_hazard = iha_rvalid && (ea_mem_e || ea_fencei);
+        m_ifu_work      = m_ifu_stat != IFU_IDLE;
+        m_struct_hazard = m_ifu_work && ea_mem_e;
+    end
 
+
+    // 同时请求时优先处理 exu 访存
+    always_comb begin
+        m_ifu_start     = fa_valid && !m_ifu_work && !m_working && !m_work_start;
+    end
+
+
+    always_comb begin
         m_exu_handshake = ea_valid && ae_ready;
 
-        m_work_start    = m_exu_handshake && ea_mem_e && !iha_rvalid;
+        m_work_start    = m_exu_handshake && ea_mem_e;
         m_work_end      = m_working && (m_is_write ? la_wfinish : la_rready);
 
         m_wb_en         = m_exu_handshake && !ea_mem_e;
@@ -253,8 +266,19 @@ module darch_arbiter
     end
 
 //-----------------------------------------------------------------
-// State Machiness
+// State Machine
 //-----------------------------------------------------------------
+
+    // 刷新时不能撤销已发出的读请求，等旧数据返回后再取指
+    always_ff @(posedge clock) begin
+        if (reset || la_rready)
+            m_ifu_stat <= IFU_IDLE;
+        else if (m_ifu_start)
+            m_ifu_stat <= IFU_READ;
+        else if (m_ifu_work && err_refresh)
+            m_ifu_stat <= IFU_DROP;
+    end
+
 
     // 工作状态控制，数据持久化
     always_ff @(posedge clock) begin
@@ -277,6 +301,9 @@ module darch_arbiter
         end
         else if (m_work_end) begin
             m_working <= 1'b0;
+        end
+        else if (m_ifu_start) begin
+            m_addr <= fa_addr;
         end
     end
 
