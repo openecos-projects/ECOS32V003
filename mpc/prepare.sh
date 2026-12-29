@@ -17,6 +17,7 @@ checkout mpc-user-kit ab732c97a500801f79a5d60b8a6dfc41765342f1 "$b/kit"
 Ecosip/fetch-sram.sh
 (cd Peripheral/spinal && sbt 'runMain CPU_TEST.Soc.GenerateMpc')
 sv2v --top=darch_cpu_flat core/{darch_decode_pkg,axi_if,darch_adder,darch_div,darch_lzc,darch_mul,darch_qtab,darch_alu,darch_arbiter,darch_csr,darch_exu,darch_gpr,darch_idu,darch_ifu,darch_lsu,darch_cpu}.sv Peripheral/spinal/BlackBox/rtl/darch_cpu_flat.sv > "$b/100/rtl/cpu.v"
+Peripheral/spinal/BlackBox/rtl/irq-flat.sh >> "$b/100/rtl/cpu.v"
 cp "$b/100/rtl/cpu.v" "$b/50/rtl/"
 prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}
 "${prefix}as" -march=rv32i -mabi=ilp32 mpc/test/boot.S -o "$b/boot.o"

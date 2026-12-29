@@ -24,7 +24,7 @@ module atim_soc_tb;
   end
   // Flash status register QE=1. Decode the six address nibbles, mode A0 and four
   // dummy clocks on the actual quad bus. The XIP controller shifts each word MSB first.
-  reg [31:0] rom[0:2047];
+  reg [31:0] rom[0:4095];
   reg [23:0] address;
   integer quads=0, dataN=0, fetches=0;
   initial $readmemh("firmware.hex",rom);
@@ -112,7 +112,8 @@ module atim_soc_tb;
     frozenCycles++;
   end
   always @(posedge dut.rcc_clocks[7]) if(stage===41 && !dut.rcc_running[7]) $fatal(1,"gated ATIM edge");
-  reg [3:0] seen=0;
+  reg [3:0] seen=0, claimed=0;
+  bit gotSip, gotTip, claimRead;
 `ifdef SECOND_MASTER
   assign board=gpio;
 `else
@@ -121,13 +122,13 @@ module atim_soc_tb;
 `endif
   // Track instruction reads separately from CPU loads and DMA reads of the same ROM.
   bit ifStalled, ifPending, discard, wordReady;
-  bit [2047:0] seenPC;
+  bit [4095:0] seenPC;
   reg [31:0] ifPC, wordPC;
   integer ifStart, minWait=120000, maxWait=0, ifReads=0, refetches=0, drops=0;
   task automatic checkFetch;
     begin
       if(dut.cpu.core.fd_valid && dut.cpu.core.df_ready && !dut.cpu.core.err_refresh) begin
-        if(!wordReady || dut.cpu.core.fd_pc!==wordPC || dut.cpu.core.fd_inst!==rom[wordPC[12:2]])
+        if(!wordReady || dut.cpu.core.fd_pc!==wordPC || dut.cpu.core.fd_inst!==rom[wordPC[13:2]])
           $fatal(1,"decode without matching AXI instruction at %h",dut.cpu.core.fd_pc);
         wordReady=0;
       end
@@ -136,7 +137,7 @@ module atim_soc_tb;
         $fatal(1,"XIP fetch withdrawn or changed under backpressure at %h",ifPC);
       if(dut.cpu.axi_arvalid && !dut.cpu.core.arbiter.m_working) begin
         if(ifPending || dut.cpu.axi_arlen!==0 || dut.cpu.axi_arsize!==2 || dut.cpu.axi_arburst!==0 ||
-           dut.cpu.axi_araddr[31:13]!==19'h10000 || dut.cpu.axi_araddr[1:0]!==0)
+           dut.cpu.axi_araddr[31:14]!==18'h08000 || dut.cpu.axi_araddr[1:0]!==0)
           $fatal(1,"invalid single-word XIP fetch at %h",dut.cpu.axi_araddr);
         ifPC=dut.cpu.axi_araddr;
         ifStalled=!dut.cpu.axi_arready;
@@ -150,15 +151,15 @@ module atim_soc_tb;
         $fatal(1,"IFU accepted an instruction without an AXI response");
       if(ifPending && dut.cpu.axi_rvalid && dut.cpu.axi_rready) begin
         if(dut.cpu.axi_rlast!==1 || dut.cpu.axi_rid!==0 || dut.cpu.axi_rresp!==0 ||
-           dut.cpu.axi_rdata!==rom[ifPC[12:2]] || dut.cpu.core.af_ready!==(!discard))
+           dut.cpu.axi_rdata!==rom[ifPC[13:2]] || dut.cpu.core.af_ready!==(!discard))
           $fatal(1,"bad XIP response at %h data=%h discard=%b ready=%b",
             ifPC,dut.cpu.axi_rdata,discard,dut.cpu.core.af_ready);
         if(cycles-ifStart<minWait) minWait=cycles-ifStart;
         if(cycles-ifStart>maxWait) maxWait=cycles-ifStart;
         if(discard) drops++;
         else begin
-          if(seenPC[ifPC[12:2]]) refetches++;
-          seenPC[ifPC[12:2]]=1;
+          if(seenPC[ifPC[13:2]]) refetches++;
+          seenPC[ifPC[13:2]]=1;
           wordPC=ifPC; wordReady=1;
         end
         ifPending=0; discard=0;
@@ -172,10 +173,17 @@ module atim_soc_tb;
       $fatal(1,"CPU no longer uses fixed AXI ID 0");
     if(!dut.cpu.reset) checkFetch();
     else begin ifPending=0; ifStalled=0; discard=0; wordReady=0; end
-    if(dut.atimIrq) begin
-      if(dut.cpu.plic_eip!==1) $fatal(1,"lost CPU interrupt");
-      seen<=seen|{dut.atim_irqBreak,dut.atim_irqTriggerCom,dut.atim_irqCC,dut.atim_irqUpdate};
+    if(dut.cpu.clint_sip) gotSip=1;
+    if(dut.cpu.clint_tip) gotTip=1;
+    if(dut.cpu.reset) claimRead=0;
+    else begin
+      if(dut.cpu.axi_arvalid && dut.cpu.axi_arready && dut.cpu.axi_araddr==32'he1200004) claimRead=1;
+      if(claimRead && dut.cpu.axi_rvalid && dut.cpu.axi_rready) begin
+        if(dut.cpu.axi_rdata>=6 && dut.cpu.axi_rdata<=9) claimed[dut.cpu.axi_rdata-6]=1;
+        claimRead=0;
+      end
     end
+    seen<=seen|{dut.atim_irqBreak,dut.atim_irqTriggerCom,dut.atim_irqCC,dut.atim_irqUpdate};
     if((pads[2:0]&pads[6:4]&oe[2:0]&oe[6:4])!==0) $fatal(1,"shoot-through at GPIO");
     if(stage===4 && !checkedPWM) begin
       if(pads[0] && !previous) begin
@@ -223,7 +231,11 @@ module atim_soc_tb;
     wait(stage===8); repeat(4) @(negedge clk); gpio[9]=1;
     for(mode=0;mode<5;mode++) checkCascade(20+mode);
     for(mode=0;mode<5;mode++) checkCascade(30+mode);
-    wait(stage===9); if(seen!==15 || dut.cpu.plic_eip!==0 || fetches==0) $fatal(1,"IRQ coverage=%h",seen);
+    wait(stage===9);
+    if(seen!==15 || claimed!==15 || !gotSip || !gotTip || fetches==0 ||
+       {dut.cpu.plic_eip,dut.cpu.clint_tip,dut.cpu.clint_sip}!==0)
+      $fatal(1,"IRQ coverage=%h claims=%h sip=%b tip=%b",seen,claimed,gotSip,gotTip);
+    $display("PASS CLINT MSIP/MTIP, PLIC ATIM claim/complete IDs 6..9");
     if(!refetches || !drops) $fatal(1,"missing repeated fetch or in-flight flush");
     $display("PASS uncached XIP: AR=%0d repeated=%0d discarded=%0d AR-to-R=%0d..%0d cycles",
       ifReads,refetches,drops,minWait,maxWait);

@@ -20,6 +20,11 @@ wd_dma:
   andi t0,t0,3
   bnez t0,wd_dma
   check a0,0x58,3
+  li a5,0xe1000000
+  li a6,0xe1002000
+  li a7,0xe1200004
+  put a5,72,4
+  put a6,0,0x40000
   la t0,wd_handler
   csrw mtvec,t0
   li t0,0x800
@@ -36,11 +41,13 @@ wd_handler:
   csrr t1,mcause
   li t2,0x8000000b
   bne t1,t2,failed
+  check a7,0,18
   lw t1,12(s11)
   andi t1,t1,7
   li t2,7
   bne t1,t2,failed
   put s11,0,0x57570002
+  put a7,0,18
   lw t1,12(s11)
   andi t1,t1,7
   li t2,5

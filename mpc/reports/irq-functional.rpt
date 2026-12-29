@@ -1,0 +1,41 @@
+PASS IRQ bridge 50 MHz priority, threshold, claim, completion, illegal accesses, backpressure, reset
+PASS IRQ bridge 80 MHz priority, threshold, claim, completion, illegal accesses, backpressure, reset
+PASS IRQ bridge 100 MHz priority, threshold, claim, completion, illegal accesses, backpressure, reset
+Running Soc at 50 MHz (half period 10 ns)
+PASS WWDG DMA rejection, IRQ refresh, stalled read timeout, early reset and recovery
+PASS CLINT MSIP/MTIP, PLIC ATIM claim/complete IDs 6..9
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=66189
+Running Soc at 80 MHz (half period 6.25 ns)
+PASS WWDG DMA rejection, IRQ refresh, stalled read timeout, early reset and recovery
+PASS CLINT MSIP/MTIP, PLIC ATIM claim/complete IDs 6..9
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=70140
+Running Soc at 100 MHz (half period 5 ns)
+PASS WWDG DMA rejection, IRQ refresh, stalled read timeout, early reset and recovery
+PASS CLINT MSIP/MTIP, PLIC ATIM claim/complete IDs 6..9
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=72774
+Running SocWithMaster at 50 MHz (half period 10 ns)
+PASS CLINT MSIP/MTIP, PLIC ATIM claim/complete IDs 6..9
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=22218
+PASS dual host: 823 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 80 MHz (half period 6.25 ns)
+PASS CLINT MSIP/MTIP, PLIC ATIM claim/complete IDs 6..9
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=23406
+PASS dual host: 867 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 100 MHz (half period 5 ns)
+PASS CLINT MSIP/MTIP, PLIC ATIM claim/complete IDs 6..9
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=24234
+PASS dual host: 898 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+PASS FrameTop slot 1, 50 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import 4e026d8789ee48589390a45c785efa6a-4e1539ce4d370e12.tar
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import aae7ce12d3204d42811c8ba1087d6598-8ce8081f823faccf.tar
+
+Native SystemVerilog, Verilator 5.050
+PASS IRQ bridge 100 MHz priority, threshold, claim, completion, illegal accesses, backpressure, reset
+
+100 MHz ECC functional netlist (zero delay)
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+       VCO=800.000MHz, CKOUT=100.000MHz, CKTST=12.500MHz
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation

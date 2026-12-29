@@ -1,6 +1,6 @@
 package CPU_TEST.Soc
 
-import CPU_TEST.BlackBox.Ecos32Core
+import CPU_TEST.BlackBox.{DarchInterrupts, Ecos32Core}
 import CPU_TEST.SysConfig.Sys
 import CPU_TEST.peripheral.Atim.AxiLite4Atim
 import CPU_TEST.peripheral.Common.Dio
@@ -82,14 +82,17 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   val wwdg = AxiLite4Wwdg()
   watchdogRequest := wwdg.io.trip
   val cpu = Ecos32Core()
-  cpu.io.clint_sip := False
-  cpu.io.clint_tip := False
-  val atimIrq = atim.io.irqBreak || atim.io.irqUpdate || atim.io.irqCC || atim.io.irqTriggerCom
+  val irq = DarchInterrupts()
   val dma = if (withTestMaster) None else Some(domains(RccMap.Dma)(DmaController()))
-  val dmaIrq = dma.map(_.io.irq.orR).getOrElse(False)
-  val externalIrq = gpioCtrl.io.irq || uartCtrl.io.irq || gtim.io.irq || spi.io.irq || i2c.io.irq || atimIrq || dmaIrq || wwdg.io.irq
-  cpu.io.plic_eip := externalIrq
-  rcc.io.wake := externalIrq
+  val dmaIrqs = dma.map(_.io.irq).getOrElse(B(0,8 bits))
+  // IDs 1..5 serial/GPIO/timer, 6..9 ATIM, 10..17 DMA, 18 WWDG. ID 0 is reserved.
+  irq.io.sources := B(0,13 bits) ## wwdg.io.irq ## dmaIrqs ## atim.io.irqTriggerCom ##
+    atim.io.irqCC ## atim.io.irqUpdate ## atim.io.irqBreak ## i2c.io.irq ## spi.io.irq ##
+    gtim.io.irq ## uartCtrl.io.irq ## gpioCtrl.io.irq ## False
+  cpu.io.clint_sip := irq.io.sip
+  cpu.io.clint_tip := irq.io.tip
+  cpu.io.plic_eip := irq.io.eip
+  rcc.io.wake := irq.io.eip || irq.io.sip || irq.io.tip
   rcc.io.dmaActive := dma.map(_.io.clockBusy).getOrElse(False)
   val serialBusy = uartCtrl.io.clockBusy || spi.io.clockBusy || i2c.io.clockBusy
   rcc.io.keepRunning := atim.io.outputsEnabled ## i2c.io.clockBusy ##
@@ -103,7 +106,8 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   atim.io.itr := B"000" ## (RegNext(fromGtim) init False)
   gtim.io.cascade.itr0IsPulse := RegNext(atim.io.cascade.trgoIsPulse) init False
   atim.io.cascade.itr0IsPulse := RegNext(gtim.io.cascade.trgoIsPulse) init False
-  val fabric = MemoryFabric()
+  val fabric = MemoryFabric(withInterrupts = true)
+  fabric.io.irqBus >> irq.io.axi
   cpu.connect(fabric.io.m(0))
   if (withTestMaster) io.dma >> fabric.io.m(1)
   dma.foreach { d =>

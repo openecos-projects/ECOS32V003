@@ -180,10 +180,15 @@ dma_isr:
   csrr t3,mcause
   li t4,0x8000000b
   bne t3,t4,failed
+  lw t3,0(a7)
+  li t4,10
+  bne t3,t4,failed
   lw t3,0(s6)
   li t4,3
   bne t3,t4,failed
   sw t4,4(s6)
+  li t4,10
+  sw t4,0(a7)
   lw t3,4(s3)
   addi t3,t3,1
   sw t3,4(s3)

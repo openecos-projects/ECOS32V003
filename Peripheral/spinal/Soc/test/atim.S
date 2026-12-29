@@ -54,6 +54,57 @@ _start:
   .include "rcc.S"
   put s3,0,1
   put s3,4,0
+  # Local interrupts must reach the CPU independently of PLIC.
+  li a4,0xe0001000
+  li a5,0xe1000000
+  li a6,0xe1002000
+  li a7,0xe1200004
+  check a6,0,0
+  check a4,8,-1
+  check a4,12,-1
+  check a4,16,0
+  li a3,0
+  la t0,local_handler
+  csrw mtvec,t0
+  li t0,0x88
+  csrw mie,t0
+  csrsi mstatus,8
+  put a4,16,1
+1:beqz a3,1b
+  check a4,16,0
+  lw t0,0(a4)
+  addi t0,t0,12
+  sw t0,8(a4)
+  sw zero,12(a4)
+  li t0,2
+1:bne a3,t0,1b
+  csrci mstatus,8
+  csrw mie,zero
+  check a4,12,-1
+  j local_done
+.balign 4
+local_handler:
+  csrr t3,mcause
+  li t4,0x80000003
+  bne t3,t4,local_timer
+  bnez a3,failed
+  sw zero,16(a4)
+  li a3,1
+  mret
+local_timer:
+  li t4,0x80000007
+  bne t3,t4,failed
+  li t4,1
+  bne a3,t4,failed
+  li t4,-1
+  sw t4,12(a4)
+  li a3,2
+  mret
+local_done:
+  .irp id,6,7,8,9,10
+    put a5,(4*\id),3
+  .endr
+  put a6,0,0x7c0
   la t0,handler
   csrw mtvec,t0
   # Check both sides of the bank boundary and the final word.
@@ -216,11 +267,16 @@ handler:
   csrr t3,mcause
   li t4,0x8000000b
   bne t3,t4,failed
+  lw a1,0(a7)
+  addi t3,a1,-6
+  sltiu t3,t3,4
+  beqz t3,failed
   lw t3,16(s0)
   lw t4,12(s0)
   and t3,t3,t4
   beqz t3,failed
   sw zero,16(s0)
+  sw a1,0(a7)
   lw t3,4(s3)
   addi t3,t3,1
   sw t3,4(s3)
