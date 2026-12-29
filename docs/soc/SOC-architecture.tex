@@ -20,7 +20,7 @@
 \section{系统目标与阅读索引}
 \textbf{S01 产品定位。} 面向嵌入式控制，功能规模参照 CH32V103。首版以 ICS55 MPC 验证为目标，采用 Darch RV32IM、外部 Flash XIP、片上 SRAM 与可扩展 PSRAM。目标主频 80 MHz。软件遵循 ECOS 寄存器与中断约定。
 
-\note{本文记录已确认的目标架构。当前工程快照为 \reg{33b7742}，包含 ATIM 集成。该快照仍采用单主机、2 KiB 单 Bank SRAM、指令缓存和共享外部中断。新增模块的功能与性能须分别验收。}
+\note{实现基线为 AXI4 双主机、20 KiB 双 Bank SRAM、八通道 DMA 和 ATIM。当前 CPU 仍有指令缓存，外部中断共享。无缓存、PLIC、CLINT、IWDG 等为规划目标，非已接入功能。}
 \begin{center}
 \begin{tikzpicture}[x=1mm,y=1mm,font=\small,box/.style={draw=ink,rounded corners=1mm,minimum width=32mm,minimum height=10mm,align=center},bus/.style={box,fill=pale,draw=accent,minimum width=146mm},path/.style={thick,draw=ink,->}]
 \node[box] (cpu) at (-37,0) {Darch CPU};
@@ -48,18 +48,18 @@ CPU 团队维护内核。SoC 保留单个 AXI4 主接口、32 位地址与数据
 \subsection{S03 Crossbar 与 S04 轮询}
 CPU 与 DMA 访问不同目标时应可并行。例如 CPU 等待 Flash 返回时，DMA 可以在外设与 SRAM 之间传输。两个主机争用同一目标时，按已获服务的事务轮流授权。只有一方请求时允许连续服务。已开始的突发不在中途换主，背压期间保持事务归属。
 
-轮询保证的公平性以目标持续取得进展为前提。单端口 SRAM 的读写仍需仲裁。共享外设桥可能让不同寄存器访问互相等待。读写仲裁粒度、在途笔数、响应归属及互联具体实现留待详细设计。
+轮询保证的公平性以目标持续取得进展为前提。单端口 SRAM 的读写仍需仲裁。共享外设桥可能让不同寄存器访问互相等待。回归须覆盖长突发、读写背压和跨主机响应归属。
 \subsection{S05 双 Bank SRAM 与 S06 无缓存目标}
-两组 SRAM 独立访问、独立仲裁，软件看到连续地址。CPU 和 DMA 均能访问两组。复用 512$\times$32 位单端口宏，单宏容量为 2 KiB。总容量、Bank 边界与宏数量待面积评估。IP 可裁剪，首版交付采用 S17 的单一配置。
+CPU 与 DMA 可访问连续的 20 KiB SRAM。两组独立仲裁，各用一个 ICS55 单端口宏。Bank 0 为 $2048\times32$ 位（8 KiB），Bank 1 为 $3072\times32$ 位（12 KiB）。地址边界见 S12。
 
 目标 CPU 无 ICache、无 DCache。当前 ICache 由 CPU 团队后续移除。软件在 DMA 传输前后仍需明确缓冲区所有权和访问顺序。无缓存版本须重新测量 XIP 取指延迟，已有启动用例不能替代这一测量。
 \subsection{S07 外设接口与 S08 DMA}
-普通外设统一采用 AXI4-Lite。DMA 通过从接口接收 CPU 配置，使用独立 AXI4 主接口搬运数据。八个通道分别保存任务状态，共用一套执行引擎。S04 约束 CPU 与 DMA 的总线竞争，DMA 内部通道调度单独设计。
+普通外设采用 AXI4-Lite。DMA 通过从接口接收 CPU 配置，使用独立 AXI4 主接口搬运数据。八通道共用单引擎，四级固定优先级，同级逐项轮询。通道调度与 S04 总线仲裁相互独立。
 
 \begin{tabularx}{\linewidth}{l X}
-\toprule\thead 接口 & 详细设计须解决的事项\\\midrule
-定时器 & ATIM 七路、GTIM 六路为脉冲请求。请求排队无法恢复已被覆盖的 CCR 值，须定义响应截止时间与过捕获报告。\\
-UART、SPI & FIFO 请求按可读、可写条件服务。SPI 主机接收完成标志须有明确的消费与清除行为，防止同一数据重复搬运。\\
+\toprule\thead 接口 & 约束与检查项\\\midrule
+定时器 & ATIM 七路、GTIM 六路脉冲请求。每个 CCR 只允许一个 DMA 直接读者。捕获读与新沿同拍不算丢样；未读值被覆盖时，对应捕获通道报错停止。\\
+UART、SPI & 电平请求按方向独占。SPI 主机异常恢复须等两路 DMA 和串行移位均空闲，再读 DATA、清标志，先启 RX 后启 TX。\\
 总线 & 明确 DMA 允许访问的目标、地址范围与数据宽度。检查自访问、阻塞寄存器和跨 Bank 传输的进展条件。\\
 \bottomrule
 \end{tabularx}
@@ -75,17 +75,19 @@ RCC 统一管理上电、外部、看门狗和软件复位，保留复位原因�
 普通外设每个占 4 KiB，按 4 KiB 对齐。未映射地址返回 DECERR。地址预留不扩大实际译码容量。PLIC 和 CLINT 的独立窗口待集成确认。
 \begin{tabularx}{\linewidth}{l l X}
 \toprule\thead 基址 & 目标 & 当前状态与规划\\\midrule
-\reg{0x10000000} & SRAM & 当前 2 KiB，目标双 Bank 连续寻址\\
+\reg{0x10000000} & SRAM Bank 0 & 8 KiB，末地址 \reg{0x10001FFF}\\
+\reg{0x10002000} & SRAM Bank 1 & 12 KiB，末地址 \reg{0x10004FFF}\\
 \reg{0x20000000} & Flash XIP & 16 MiB 窗口，复位取指地址，见 S14\\
 \reg{0x30000000} & PSRAM & 8 MiB 窗口，实际容量由外部器件决定\\
 \reg{0x40000000} & GPIO & 已接入\\
 \reg{0x40001000} & UART & 已接入\\
-\rowcolor{pale}\reg{0x40002000} & DMA & 已分配，当前仍为空洞\\
+\rowcolor{pale}\reg{0x40002000} & DMA & 已接入，八通道配置与状态\\
 \reg{0x40003000} & MUX & 已接入，域内引脚映射独立于事件路由\\
 \reg{0x40004000} & GTIM & 已接入\\
 \reg{0x40005000} & SPI & 已接入\\
 \reg{0x40006000} & I2C & 已接入\\
-\reg{0x40007000} & ATIM & 已接入\\
+\reg{0x40007000} & SysTick & 保留，当前未接入\\
+\reg{0x40008000} & ATIM & 已接入\\
 \bottomrule
 \end{tabularx}
 \subsection{S13 可编程事件矩阵}
