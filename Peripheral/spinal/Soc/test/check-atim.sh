@@ -14,14 +14,14 @@ sv2v --top=darch_cpu_flat core/{darch_decode_pkg,axi_if,darch_adder,darch_div,da
 for top in Soc SocWithMaster; do
   dmaCount=1
   if [[ $top == SocWithMaster ]]; then dmaCount=0; fi
-  yosys -ql "$out/$top.log" -p "read_verilog -lib ${sram0}_stub.v ${sram1}_stub.v; read_verilog -sv $rcc/icg.v $out/cpu.v $out/100/$top.v; hierarchy -check -top $top; proc; check -assert; select -assert-count $dmaCount t:DmaController; select -assert-count 1 t:AxiLite4Rcc; select -assert-count 8 t:CKGTX1_9TSVT; select -assert-count 1 t:SystemFabric; select -assert-count 1 t:AxiLite4Atim; select -assert-count 1 t:AxiLite4Gtim; select -assert-count 1 t:darch_cpu_flat; select -assert-count 1 t:darch_ifu; select -assert-count 1 t:darch_arbiter; select -assert-none t:darch_icache; select -assert-count 1 t:$bank0; select -assert-count 1 t:$bank1"
+  yosys -ql "$out/$top.log" -p "read_verilog -lib ${sram0}_stub.v ${sram1}_stub.v; read_verilog -sv $rcc/icg.v $out/cpu.v $out/100/$top.v; hierarchy -check -top $top; proc; check -assert; select -assert-count $dmaCount t:DmaController; select -assert-count 1 t:AxiLite4Rcc; select -assert-count 1 t:AxiLite4Wwdg; select -assert-count 8 t:CKGTX1_9TSVT; select -assert-count 1 t:SystemFabric; select -assert-count 1 t:AxiLite4Atim; select -assert-count 1 t:AxiLite4Gtim; select -assert-count 1 t:darch_cpu_flat; select -assert-count 1 t:darch_ifu; select -assert-count 1 t:darch_arbiter; select -assert-none t:darch_icache; select -assert-count 1 t:$bank0; select -assert-count 1 t:$bank1"
 done
 python3 Peripheral/spinal/bench/xbar/sim.py --production
 prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}
 for top in Soc SocWithMaster; do
   asmFlags=()
   if [[ $top == Soc ]]; then asmFlags=(--defsym DMA_TEST=1); fi
-  "${prefix}as" -march=rv32i_zicsr -mabi=ilp32 -I "$rcc" -I Peripheral/spinal/Peripheral/Dma/test "${asmFlags[@]}" "$d/atim.S" -o "$out/firmware.o"
+  "${prefix}as" -march=rv32i_zicsr -mabi=ilp32 -I "$rcc" -I Peripheral/spinal/Peripheral/Wwdg/test -I Peripheral/spinal/Peripheral/Dma/test "${asmFlags[@]}" "$d/atim.S" -o "$out/firmware.o"
   "${prefix}ld" -m elf32lriscv --no-relax -Ttext=0x20000000 "$out/firmware.o" -o "$out/firmware.elf"
   "${prefix}objcopy" -O binary --gap-fill 0 --pad-to 0x20002000 "$out/firmware.elf" "$out/firmware.bin"
   test "$(stat -c%s "$out/firmware.bin")" = 8192

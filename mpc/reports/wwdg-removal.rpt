@@ -1,0 +1,64 @@
+Startpoint: soc.rcc.watchdogReset_reg_p
+            (rising edge-triggered flip-flop clocked by sys)
+Endpoint: soc.rcc._zz_when_Rcc_l78_1_reg_p
+          (removal check against rising-edge clock sys)
+Path Group: **async_default**
+Path Type: min
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.0000    0.0000 ^ soc.rcc.watchdogReset_reg_p/CK (DFFRNQX0P5_9TSVT)
+   0.0739    0.0739 v soc.rcc.watchdogReset_reg_p/Q (DFFRNQX0P5_9TSVT)
+   0.0669    0.1408 v mpc_eco_cell_2020/Y (DEL2X1_9TSVT)
+   0.0328    0.1736 ^ soc.rcc.watchdogReset_NOR2X1_9TSVT_B/Y (NOR2X1_9TSVT)
+   0.0235    0.1972 ^ soc.rcc.watchdogReset_NOR2X1_9TSVT_B_Y_BUFX6_9TLVT_A/Y (BUFX6_9TLVT)
+   0.0000    0.1972 ^ soc.rcc._zz_when_Rcc_l78_1_reg_p/RN (DFFRNQX0P5_9TSVT)
+             0.1972   data arrival time
+
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.1000    0.1000   clock uncertainty
+   0.0000    0.1000   clock reconvergence pessimism
+             0.1000 ^ soc.rcc._zz_when_Rcc_l78_1_reg_p/CK (DFFRNQX0P5_9TSVT)
+   0.0553    0.1553   library removal time
+             0.1553   data required time
+-------------------------------------------------------------
+             0.1553   data required time
+            -0.1972   data arrival time
+-------------------------------------------------------------
+             0.0419   slack (MET)
+
+
+Startpoint: soc.rcc.watchdogReset_reg_p
+            (rising edge-triggered flip-flop clocked by sys)
+Endpoint: soc.rcc._zz_when_Rcc_l78_reg_p
+          (removal check against rising-edge clock sys)
+Path Group: **async_default**
+Path Type: min
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.0000    0.0000 ^ soc.rcc.watchdogReset_reg_p/CK (DFFRNQX0P5_9TSVT)
+   0.0739    0.0739 v soc.rcc.watchdogReset_reg_p/Q (DFFRNQX0P5_9TSVT)
+   0.0669    0.1408 v mpc_eco_cell_2020/Y (DEL2X1_9TSVT)
+   0.0328    0.1736 ^ soc.rcc.watchdogReset_NOR2X1_9TSVT_B/Y (NOR2X1_9TSVT)
+   0.0235    0.1972 ^ soc.rcc.watchdogReset_NOR2X1_9TSVT_B_Y_BUFX6_9TLVT_A/Y (BUFX6_9TLVT)
+   0.0000    0.1972 ^ soc.rcc._zz_when_Rcc_l78_reg_p/RN (DFFRNQX0P5_9TSVT)
+             0.1972   data arrival time
+
+   0.0000    0.0000   clock sys (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.1000    0.1000   clock uncertainty
+   0.0000    0.1000   clock reconvergence pessimism
+             0.1000 ^ soc.rcc._zz_when_Rcc_l78_reg_p/CK (DFFRNQX0P5_9TSVT)
+   0.0553    0.1553   library removal time
+             0.1553   data required time
+-------------------------------------------------------------
+             0.1553   data required time
+            -0.1972   data arrival time
+-------------------------------------------------------------
+             0.0419   slack (MET)

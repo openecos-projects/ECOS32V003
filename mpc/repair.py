@@ -97,6 +97,11 @@ def repair(m):
         port, net = p.groups()
         if port in outputs:
             return p[0]
+        # Delay only the registered WWDG request before its shared reset gate.
+        # This preserves a common release path for both RCC synchronizer FFs.
+        if net.strip() == r'\soc.rcc.watchdogReset':
+            net = buffer(net, 'DEL2X1_9TSVT')
+            changes['watchdog_delay'] += 1
         if net in branches:
             used[net] += 1
             net = branches[net][(used[net] - 1) % len(branches[net])]
@@ -118,6 +123,7 @@ def repair(m):
 top = cell.sub(repair, top)
 assert changes['SRAM'] == 2 and changes['DEL4X1_9TSVT'] == 155 * 3
 assert all(used[n] == loads[n] for n in branches)
+assert changes['watchdog_delay'] == 1, 'Review WWDG reset mapping'
 # Declare the ECO wires before first use, including under default_nettype none.
 first = cell.search(top).start()
 top = top[:first] + '\n'.join(extra) + '\n' + top[first:]
