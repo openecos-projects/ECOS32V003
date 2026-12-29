@@ -1,0 +1,121 @@
+% !TeX program = xelatex
+\IfFileExists{ctex-fontset-yinshui.def}{\PassOptionsToClass{fontset=yinshui}{ctexart}}{\PassOptionsToClass{fontset=fandol}{ctexart}}
+\documentclass[UTF8,a4paper,11pt,scheme=plain]{ctexart}
+\input{layout}
+\newcommand{\device}{ECOS32V003}
+\newcommand{\revision}{1.0}
+\hypersetup{pdftitle={ECOS32V003 SoC 总体架构设计规格书},pdfauthor={ECOS},bookmarksnumbered=true}
+\fancyhead[L]{\small\sffamily\bfseries\color{ink}\device\quad /\quad 系统架构}
+\fancyhead[R]{\small\sffamily\color{accent}设计基线\quad REV \revision}
+\fancyfoot[L]{\small\color{muted}ECOS\quad /\quad ICS55 MPC}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\note}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\strut #1\strut}}\par}
+\BeforeBeginEnvironment{tabularx}{\par}
+\begin{document}
+\begin{minipage}[c]{23mm}\ecoslogo{19mm}\end{minipage}%
+\begin{minipage}[c]{140mm}
+{\LARGE\sffamily\bfseries\color{ink}ECOS32V003\quad SoC 总体架构设计规格书\par}
+{\large\sffamily\color{accent}S01～S18\quad /\quad 首版设计决策与验收计划\par}
+\end{minipage}
+\section{系统目标与阅读索引}
+\textbf{S01 产品定位。} 面向嵌入式控制，功能规模参照 CH32V103。首版以 ICS55 MPC 验证为目标，采用 Darch RV32IM、外部 Flash XIP、片上 SRAM 与可扩展 PSRAM。目标主频 80 MHz。软件遵循 ECOS 寄存器与中断约定。
+
+\note{实现基线为 AXI4 双主机、20 KiB 双 Bank SRAM、八通道 DMA 和 ATIM。当前 CPU 仍有指令缓存，外部中断共享。无缓存、PLIC、CLINT、IWDG 等为规划目标，非已接入功能。}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small,box/.style={draw=ink,rounded corners=1mm,minimum width=32mm,minimum height=10mm,align=center},bus/.style={box,fill=pale,draw=accent,minimum width=146mm},path/.style={thick,draw=ink,->}]
+\node[box] (cpu) at (-37,0) {Darch CPU};
+\node[box] (dma) at (37,0) {DMA 单引擎};
+\node[bus] (x) at (0,-18) {AXI4 Crossbar\quad /\quad 共享目标按事务轮询};
+\draw[path] (cpu)--(-37,-13); \draw[path] (dma)--(37,-13);
+\foreach \p/\n in {-57/SRAM 0,-19/SRAM 1,19/Flash XIP,57/PSRAM}{\node[box] at (\p,-36) {\n};\draw[path] (\p,-23)--(\p,-31);}
+\node[bus] at (0,-54) {AXI4-Lite\quad /\quad 外设、DMA 配置与系统控制};
+\draw[path] (0,-23)--(0,-49);
+\end{tikzpicture}
+\end{center}
+{\small\color{muted}图 1\quad 目标数据通路。箭头表示请求方向。Boot ROM 映射、中断与事件路径另述。}
+\begin{tabularx}{\linewidth}{l X r}
+\toprule\thead 决策范围 & 主要内容 & 页码\\\midrule
+S02～S08 & CPU 边界、互联、存储器、外设和 DMA & \pageref{fabric}\\
+S09～S13 & 中断、时钟、复位、地址与事件 & \pageref{control}\\
+S14～S17 & 启动恢复、低功耗、错误处理与配置 & \pageref{boot}\\
+S18 & 功能验收和系统性能测量 & \pageref{accept}～\pageref{performance}\\
+\bottomrule
+\end{tabularx}
+
+\topic{处理器、互联与数据搬运}\label{fabric}
+\subsection{S02 CPU 接口}
+CPU 团队维护内核。SoC 保留单个 AXI4 主接口、32 位地址与数据、现有复位向量和 MEIP、MTIP、MSIP 三类中断输入。保留现有 CPU 突发事务支持。CPU 原生 ID 为 4 位，当前 LSU 发出 ID 0。若 CPU 开始使用其他 ID，须复核封装的 ID 缩位和响应路由。
+\subsection{S03 Crossbar 与 S04 轮询}
+CPU 与 DMA 访问不同目标时应可并行。例如 CPU 等待 Flash 返回时，DMA 可以在外设与 SRAM 之间传输。两个主机争用同一目标时，按已获服务的事务轮流授权。只有一方请求时允许连续服务。已开始的突发不在中途换主，背压期间保持事务归属。
+
+轮询保证的公平性以目标持续取得进展为前提。单端口 SRAM 的读写仍需仲裁。共享外设桥可能让不同寄存器访问互相等待。回归须覆盖长突发、读写背压和跨主机响应归属。
+\subsection{S05 双 Bank SRAM 与 S06 无缓存目标}
+CPU 与 DMA 可访问连续的 20 KiB SRAM。两组独立仲裁，各用一个 ICS55 单端口宏。Bank 0 为 $2048\times32$ 位（8 KiB），Bank 1 为 $3072\times32$ 位（12 KiB）。地址边界见 S12。
+
+目标 CPU 无 ICache、无 DCache。当前 ICache 由 CPU 团队后续移除。软件在 DMA 传输前后仍需明确缓冲区所有权和访问顺序。无缓存版本须重新测量 XIP 取指延迟，已有启动用例不能替代这一测量。
+\subsection{S07 外设接口与 S08 DMA}
+普通外设采用 AXI4-Lite。DMA 通过从接口接收 CPU 配置，使用独立 AXI4 主接口搬运数据。八通道共用单引擎，四级固定优先级，同级逐项轮询。通道调度与 S04 总线仲裁相互独立。
+
+\begin{tabularx}{\linewidth}{l X}
+\toprule\thead 接口 & 约束与检查项\\\midrule
+定时器 & ATIM 七路、GTIM 六路脉冲请求。每个 CCR 只允许一个 DMA 直接读者。捕获读与新沿同拍不算丢样；未读值被覆盖时，对应捕获通道报错停止。\\
+UART、SPI & 电平请求按方向独占。SPI 主机异常恢复须等两路 DMA 和串行移位均空闲，再读 DATA、清标志，先启 RX 后启 TX。\\
+总线 & 明确 DMA 允许访问的目标、地址范围与数据宽度。检查自访问、阻塞寄存器和跨 Bank 传输的进展条件。\\
+\bottomrule
+\end{tabularx}
+
+\topic{中断、时钟、复位与事件}\label{control}
+\subsection{S09 PLIC 与 CLINT}
+复用并验证现有 PLIC 和 CLINT。PLIC 规划 32 个源槽位、3 位优先级，保留编号 0。DMA 每通道独立中断，ATIM 分刹车、更新、捕获比较、触发换相四组。CLINT 提供系统计时和软件中断，计数器目标 64 位。接入前检查仿真依赖、计时精度及总线行为。具体源编号待分配。
+\subsection{S10 时钟与 S11 分级复位}
+CPU、DMA、互联、SRAM 和主要数字外设使用同一主时钟。外设内部通过时钟使能控制节拍。RTC、IWDG 等需要独立运行的模块单独确定时钟与跨域同步。USB 和 ADC 按实际 IP 需求规划。
+
+RCC 统一管理上电、外部、看门狗和软件复位，保留复位原因。外设支持独立复位。支持异步复位的模块异步断言、同步释放，CPU 保持现有同步复位接口。复位和停钟须处理在途事务，防止丢失响应或重复写入。ATIM 七路输出进入安全状态。
+\subsection{S12 地址布局}
+普通外设每个占 4 KiB，按 4 KiB 对齐。未映射地址返回 DECERR。地址预留不扩大实际译码容量。PLIC 和 CLINT 的独立窗口待集成确认。
+\begin{tabularx}{\linewidth}{l l X}
+\toprule\thead 基址 & 目标 & 当前状态与规划\\\midrule
+\reg{0x10000000} & SRAM Bank 0 & 8 KiB，末地址 \reg{0x10001FFF}\\
+\reg{0x10002000} & SRAM Bank 1 & 12 KiB，末地址 \reg{0x10004FFF}\\
+\reg{0x20000000} & Flash XIP & 16 MiB 窗口，复位取指地址，见 S14\\
+\reg{0x30000000} & PSRAM & 8 MiB 窗口，实际容量由外部器件决定\\
+\reg{0x40000000} & GPIO & 已接入\\
+\reg{0x40001000} & UART & 已接入\\
+\rowcolor{pale}\reg{0x40002000} & DMA & 已接入，八通道配置与状态\\
+\reg{0x40003000} & MUX & 已接入，域内引脚映射独立于事件路由\\
+\reg{0x40004000} & GTIM & 已接入\\
+\reg{0x40005000} & SPI & 已接入\\
+\reg{0x40006000} & I2C & 已接入\\
+\reg{0x40007000} & SysTick & 保留，当前未接入\\
+\reg{0x40008000} & ATIM & 已接入\\
+\bottomrule
+\end{tabularx}
+\subsection{S13 可编程事件矩阵}
+内部事件可一对多路由，保留定时器级联，支持 ADC 和 DMA 触发。当前 GTIM 与 ATIM 的 TRGO 互接 ITR0，各寄存一拍。后续需定义各路延迟并避免组合环路。BKIN 保留独立异步关断路径。
+
+\topic{启动恢复、低功耗与故障处理}\label{boot}
+\subsection{S14 硬件双启动，无 JTAG}
+硬件在 CPU 取第一条指令之前锁存 BOOT0。两种模式的 CPU 复位地址均为 \reg{0x20000000}。运行中改变 BOOT0 不改变映射。启动使用基础时钟，不依赖 PLL 锁定。首版不预留 JTAG 引脚和调试主机。
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small,box/.style={draw=ink,rounded corners=1mm,minimum width=59mm,minimum height=9mm},arr/.style={->,thick,draw=ink}]
+\node[box,fill=pale] (start) at (0,0) {复位锁存 BOOT0};
+\node[box] (xip) at (-38,-22) {外部 Flash XIP};
+\node[box] (rom) at (38,-22) {片上 Boot ROM};
+\node[box] (app) at (-38,-39) {执行外部程序};
+\node[box] (isp) at (38,-39) {UART ISP 下载至 SRAM 执行};
+\draw[arr] (start.south)--(0,-11)-|node[pos=.38,above]{0，默认} (xip.north);
+\draw[arr] (0,-11)-|node[pos=.38,above]{1，恢复} (rom.north);
+\draw[arr] (xip)--(app);\draw[arr] (rom)--(isp);
+\end{tikzpicture}
+\end{center}
+Boot ROM 暂定采用 ICS55 4 KiB 硬宏，保留独立只读窗口供外部程序校验。宏规格、镜像格式、独立窗口基址、BOOT0 引脚和采样时刻待定。Flash 烧录还需擦写通路及配套固件。当前只读 XIP 不能直接完成烧录。
+
+\note{两条启动路径的独立性要求覆盖单一存储设备故障。选择 Flash 时不等待 ROM 应答；选择 ROM 时不等待 Flash 初始化。两条路径仍共用 CPU、互联、基础时钟和电源。}
+\subsection{S15 单电源域与基础时钟门控}
+RCC 管理外设时钟开关，使用经确认的工艺时钟门控单元。CPU 休眠时允许 DMA 和指定外设运行，保留唤醒及复位路径。CPU 团队需确认安全停钟条件。停钟期间 BKIN 仍须关断并锁存。首版不做局部掉电。
+\subsection{S16 基础错误处理}
+未映射访问返回 DECERR，设备访问错误返回 SLVERR。DMA 遇传输错误停止相应通道并保留错误标志。首版不设总线超时控制器和专用故障记录模块。无响应事务可能一直等待，依赖独立时钟的 IWDG 触发系统复位，RCC 记录原因。
+\subsection{S17 单一交付配置}
+首版只交付一套固定 SoC 配置。保留各 IP 的生成参数，资源数量及容量按面积评估收敛，冻结后按同一配置完成所有系统验收。
+\input{acceptance}
+\end{document}

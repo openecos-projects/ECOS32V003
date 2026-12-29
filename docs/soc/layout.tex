@@ -1,0 +1,33 @@
+\usepackage[margin=22mm,top=25mm,bottom=25mm,headheight=23pt]{geometry}
+\usepackage{fancyhdr,booktabs,tabularx,tikz,lastpage}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\usepackage[unicode,colorlinks,linkcolor=accent]{hyperref}
+\definecolor{brand}{HTML}{FF710D}
+\definecolor{ink}{HTML}{28231F}
+\definecolor{accent}{HTML}{A94200}
+\colorlet{pale}{brand!13!white}
+\definecolor{muted}{HTML}{645B55}
+\newcommand{\ecoslogo}[1]{\includegraphics[width=#1]{assets/ecos-logo.pdf}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.35}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\raisebox{-1.7mm}{\ecoslogo{6mm}}\hspace{2.5mm}\small\sffamily\bfseries\color{ink}\device\quad /\quad 数字外设}
+\fancyhead[R]{\small\sffamily\color{accent}工程草稿\quad REV \revision}
+\fancyfoot[L]{\small\color{muted}ECOS\quad /\quad RTL 参考资料}
+\fancyfoot[R]{\small\color{ink}\thepage\enspace /\enspace\pageref*{LastPage}}
+\renewcommand{\headrulewidth}{1pt}
+\let\plainheadrule\headrule
+\renewcommand{\headrule}{{\color{brand}\plainheadrule}}
+\fancypagestyle{opening}{\fancyhead[L]{\small\sffamily\bfseries\color{ink}ECOS\quad /\quad DATASHEET}}
+\ctexset{section={format=\Large\sffamily\bfseries\color{ink},beforeskip=4pt,afterskip=6pt},subsection={format=\large\sffamily\bfseries\color{accent},beforeskip=12pt,afterskip=3pt}}
+\newcommand{\reg}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\thead}{\rowcolor{brand!23!white}}
+% 位段图的四个参数依次为高位、低位、字段名称和背景色。
+\newcommand{\field}[4]{%
+  \draw[draw=muted,fill=#4] ({31-#1},0) rectangle ({32-#2},1);
+  \node at ({31.5-(#1+#2)/2},0.5) {#3};
+  \node at ({31.5-#1},1.34) {#1};
+  \ifnum#1=#2\else\node at ({31.5-#2},1.34) {#2};\fi}
