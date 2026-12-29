@@ -9,13 +9,15 @@ bank1=ics55_ecos_sram_3072x32_m8
 sram0=Ecosip/$bank0/verilog/$bank0
 sram1=Ecosip/$bank1/verilog/$bank1
 mkdir -p "$out"
+boot/build.sh
+rom=ics55_ecos_rom_1024x32_m8_b1
 (cd Peripheral/spinal && sbt 'runMain CPU_TEST.Soc.GenerateSocRegression' 'runMain CPU_TEST.Soc.GenerateFabricTest')
 sv2v --top=darch_cpu_flat core/{darch_decode_pkg,axi_if,darch_adder,darch_div,darch_lzc,darch_mul,darch_qtab,darch_alu,darch_arbiter,darch_csr,darch_exu,darch_gpr,darch_idu,darch_ifu,darch_lsu,darch_cpu}.sv Peripheral/spinal/BlackBox/rtl/darch_cpu_flat.sv > "$out/cpu.v"
 Peripheral/spinal/BlackBox/rtl/irq-flat.sh >> "$out/cpu.v"
 for top in Soc SocWithMaster; do
   dmaCount=1
   if [[ $top == SocWithMaster ]]; then dmaCount=0; fi
-  yosys -ql "$out/$top.log" -p "read_verilog -lib ${sram0}_stub.v ${sram1}_stub.v; read_verilog -sv $rcc/icg.v $out/cpu.v $out/100/$top.v; hierarchy -check -top $top; proc; check -assert; select -assert-count $dmaCount t:DmaController; select -assert-count 1 t:AxiLite4Rcc; select -assert-count 1 t:AxiLite4Wwdg; select -assert-count 1 t:AxiLite4Crc; select -assert-count 1 t:AxiLite4Event; select -assert-count 8 t:CKGTX1_9TSVT; select -assert-count 1 t:SystemFabric; select -assert-count 1 t:AxiLite4Atim; select -assert-count 1 t:AxiLite4Gtim; select -assert-count 1 t:darch_cpu_flat; select -assert-count 1 t:*darch_irq_flat*; select -assert-none *darch_irq_flat*/t:\$dlatch; select -assert-count 1 t:darch_ifu; select -assert-count 1 t:darch_arbiter; select -assert-none t:darch_icache; select -assert-count 1 t:$bank0; select -assert-count 1 t:$bank1"
+  yosys -ql "$out/$top.log" -p "read_verilog -lib Ecosip/$rom/verilog/${rom}_stub.v ${sram0}_stub.v ${sram1}_stub.v; read_verilog -sv $rcc/icg.v $out/cpu.v $out/100/$top.v; hierarchy -check -top $top; proc; check -assert; select -assert-count $dmaCount t:DmaController; select -assert-count 1 t:AxiLite4Rcc; select -assert-count 1 t:AxiLite4Wwdg; select -assert-count 1 t:AxiLite4Crc; select -assert-count 1 t:AxiLite4Event; select -assert-count 8 t:CKGTX1_9TSVT; select -assert-count 1 t:SystemFabric; select -assert-count 1 t:AxiLite4Atim; select -assert-count 1 t:AxiLite4Gtim; select -assert-count 1 t:darch_cpu_flat; select -assert-count 1 t:*darch_irq_flat*; select -assert-none *darch_irq_flat*/t:\$dlatch; select -assert-count 1 t:darch_ifu; select -assert-count 1 t:darch_arbiter; select -assert-none t:darch_icache; select -assert-count 1 t:$rom; select -assert-count 1 t:$bank0; select -assert-count 1 t:$bank1"
 done
 python3 Peripheral/spinal/bench/xbar/sim.py --production
 for mhz in 50 80 100; do
@@ -36,7 +38,7 @@ for top in Soc SocWithMaster; do
   for mhz in 50 80 100; do
     half=$(awk -v mhz="$mhz" 'BEGIN {print 500/mhz}')
     echo "Running $top at $mhz MHz (half period $half ns)"
-    iverilog -g2012 -I"$d" -I"$rcc" -IPeripheral/spinal/Peripheral/Dma/test "${flags[@]}" -s atim_soc_tb -o "$out/$mhz/$top.run" "$d/atim_soc_tb.sv" "$rcc/icg.v" "$sram0.v" "$sram1.v" "$out/$mhz/$top.v" "$out/cpu.v"
+    iverilog -g2012 -I"$d" -I"$rcc" -IPeripheral/spinal/Peripheral/Dma/test "${flags[@]}" -s atim_soc_tb -o "$out/$mhz/$top.run" "$d/atim_soc_tb.sv" "$rcc/icg.v" Peripheral/spinal/target/boot/rom.v "$sram0.v" "$sram1.v" "$out/$mhz/$top.v" "$out/cpu.v"
     (cd "$out" && timeout 120 vvp "$mhz/$top.run" +half=$half)
   done
 done

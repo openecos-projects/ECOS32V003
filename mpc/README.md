@@ -13,17 +13,29 @@
 
 | 功能 | 宏逻辑位 | 板上 user_io |
 |---|---:|---:|
-| GPIO0、GPIO1 | 0、1 | 7、8 |
+| GPIO0、GPIO1（ISP TX、RX） | 0、1 | 7、8 |
 | Flash SCK、CS_n、DQ0、DQ1 | 2–5 | 9–12 |
 | PSRAM SCK、CS_n、DQ0–3 | 6–11 | 13–18 |
 | Flash DQ2、DQ3 | 12、13 | 19、20 |
 | GPIO2–15 | 14–27 | 21–34 |
 | ATIM BKIN 输入 | 28 | 35 |
 | SPI 从机 CS_n 输入 | 29 | 36 |
+| BOOT0 输入（低为 Flash，高为 UART ISP） | 30 | 37 |
 
 外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，SPI 从机 CS_n 空闲保持高。两者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41 和 23 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28–108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
 
-## 100 MHz 布局前结果（含事件矩阵）
+## 100 MHz 布局前结果（含 Boot ROM）
+
+[启动与下载说明](../boot/README.md) 包含绑带、协议、命令和工厂镜像交付要求。4 KiB ROM 使用 `ics55_ecos_rom_1024x32_m8_b1`，Liberty 标称面积 8294.24 µm²。50、100 MHz RTL 均在无 Flash 模型时通过错误长度、坏 CRC、重试及 SRAM 程序执行。100 MHz 修复后网表通过 Flash 模式的独立宏及 FrameTop 启动测试，ROM 模式验证到 UART 发出就绪字符。见[测试记录](reports/boot-functional.rpt)。
+
+| ECC 输入 | 最差建立裕量 | 最差保持裕量 | 电气违例数 | 映射面积 µm² |
+|---|---:|---:|---:|---:|
+| [直接综合](reports/boot-base.rpt) | +0.073 ns | −0.419 ns | 3644 | 333868 |
+| [修复网表后重新跑 ECC](reports/boot-fixed.rpt) | +0.334 ns | +0.116 ns | 0 | 349831 |
+
+两次均为 SS 1.08 V 125 °C、10 ns。修复包括 ROM 地址引脚的短路径补偿及 QSPI OE 驱动隔离。只有修复后的网表通过 ECC 布局前检查。[OpenSTA 复查](reports/boot-corners.rpt) 的 FF 最差保持裕量为 +0.0153 ns。ECC 不覆盖 BKIN 至输出组合路径，通用同步 IO 预算下 SS、FF 分别报 −4.2663 ns 和 −2.8931 ns，`corners.sh` 仍返回 1。异步关断指标、寄生和多角签核仍待验证。
+
+## 历史对比（含事件矩阵，加入 Boot ROM 前）
 
 [事件矩阵](../Peripheral/spinal/Peripheral/Event/README.md) 位于 `0x4000D000`。默认整机固件验证 GPIO13 上升沿同时启动 GTIM 和 ATIM，两个更新事件分别启动 DMA 请求 20 和 21。MPC 启动程序使用软件触发 GTIM ITR1，由 GTIM 更新 TRGO 启动 DMA 请求 20，并检查状态位和跨 Bank 复制结果。见[功能记录](reports/event-functional.rpt)。
 
@@ -116,6 +128,6 @@ mpc/corners.sh "$work/fixed"
 ```
 
 - `prepare.sh` 下载并校验 SRAM，编译启动程序，将程序字嵌入测试。仅在生成目录处理 sv2v 的扩位和作用域告警、RCC 复位状态同步采样告警、DMA 右移后的位宽和 SRAM 隐式线网。保留逐引脚反馈检查。复位跨域仍需独立审查。
-- `check.sh` 运行官方工具自检、FrameTop 四态仿真、User Kit 边界测试、导出及 Frame 槽位导入检查。`50/dist/` 和 `100/dist/` 下的 tar 为 RTL 包。Frame 默认仅提供标准单元库，导入方还需配置同哈希的两个 SRAM 功能库。包内不含厂商模型。
+- `check.sh` 运行官方工具自检、FrameTop 四态仿真、User Kit 边界测试、导出及 Frame 槽位导入检查。`50/dist/` 和 `100/dist/` 下的 tar 为 RTL 包。Frame 默认仅提供标准单元库，导入方还需配置同哈希的两个 SRAM 功能库和 Boot ROM 功能模型。包内不含厂商模型。
 - `frame.sh` 使用本地槽 1 实例表、官方 Frame RTL、管理核和 ROM 功能模型、原厂 PLL 行为模型及 SRAM 模型，用户 RCC 用本地 ICG 功能模型。User Kit 使用 Frame 的三种阈值标准单元功能模型和 SRAM `_core.v`。两种测试都检查 CPU 通过模拟 Flash 取指、跨 Bank DMA、BKIN 关断和 GPIO 签名。边界测试另检查停钟时 BKIN 锁存、复位隔离和重启。Flash 模型预设 QE，未覆盖实物 Flash 的状态写入或 PSRAM 读写。
-- `ecc.sh` 只评估用户宏，采用 DELAY 4、SS 1.08 V 125 °C 和两块 SRAM 的慢角库。脚本只给主时钟周期，ECC 自动添加 IO 预算等默认约束，未按最终板级接口校准。发现时序或电气违例会返回非零。`gate.sh` 仅验证功能，不加载 SDF。共享 Frame、焊盘、布局布线、寄生和多角签核均不在此结果内。
+- `ecc.sh` 只评估用户宏，采用 DELAY 4、SS 1.08 V 125 °C、两块 SRAM 和一块 ROM 的慢角库。脚本只给主时钟周期，ECC 自动添加 IO 预算等默认约束，未按最终板级接口校准。发现时序或电气违例会返回非零。`gate.sh` 仅验证功能，不加载 SDF。共享 Frame、焊盘、布局布线、寄生和多角签核均不在此结果内。

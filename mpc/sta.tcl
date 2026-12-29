@@ -9,6 +9,8 @@ foreach size {2048 3072} {
   set name ics55_ecos_sram_${size}x32_m8
   read_liberty Ecosip/$name/lib/${name}_${ram}.lib
 }
+set name ics55_ecos_rom_1024x32_m8_b1
+read_liberty Ecosip/$name/lib/${name}_${ram}.lib
 read_verilog $::env(NETLIST)
 link_design MacroTop
 create_clock -name sys -period 10 [get_ports clock]

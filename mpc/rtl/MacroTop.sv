@@ -11,7 +11,7 @@ module MacroTop (
   wire [3:0] flash_out, flash_oe, psram_out, psram_oe;
   wire fsck, fcs, fsck_oe, fcs_oe, psck, pcs, psck_oe, pcs_oe;
   Soc soc (
-    .clk(clock), .resetn(~reset), .bkin(io_in[28]), .slaveCsn(io_in[29]),
+    .clk(clock), .resetn(~reset), .bkin(io_in[28]), .slaveCsn(io_in[29]), .boot0(io_in[30]),
     .gpio_i({io_in[27:14],io_in[1:0]}), .gpio_o(gpio_out), .gpio_oen(gpio_oe),
     .flash_sck_i(io_in[2]), .flash_sck_o(fsck), .flash_sck_oen(fsck_oe),
     .flash_csn_i(io_in[3]), .flash_csn_o(fcs), .flash_csn_oen(fcs_oe),

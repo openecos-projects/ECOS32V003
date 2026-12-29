@@ -1,12 +1,13 @@
 # ECOS32V003 双主机互联和 20 KiB SRAM
 
-`Soc` 保持原有引脚。`MemoryFabric` 包含两个 SRAM 控制器及 `SystemFabric`。`SystemFabric` 对五个共享目标分别仲裁读地址和写地址，SoC 另为 CPU 启用 [PLIC/CLINT 私有分支](interrupts.md)，每个发起端每方向最多一笔在途，写数据路由深度为 1，写数据归属保持至 WLAST 握手。两个发起端都使用固定 ID 0，目标侧的 ID 位区分来源。CPU 封装将返回 ID 还原为 0，测试会检查 Darch 请求 ID。若 CPU 将来支持不同 ID，须一起修改封装和返回路由。
+`Soc` 增加 `boot0` 输入。低电平从 Flash 启动，高电平时 CPU 首个 XIP 页映射至 [Boot ROM](../../../../boot/README.md)。`MemoryFabric` 包含两个 SRAM 控制器及 `SystemFabric`。`SystemFabric` 对五个共享目标分别仲裁读地址和写地址，SoC 另为 CPU 启用 [PLIC/CLINT 私有分支](interrupts.md)，每个发起端每方向最多一笔在途，写数据路由深度为 1，写数据归属保持至 WLAST 握手。两个发起端都使用固定 ID 0，目标侧的 ID 位区分来源。CPU 封装将返回 ID 还原为 0，测试会检查 Darch 请求 ID。若 CPU 将来支持不同 ID，须一起修改封装和返回路由。
 
 | 目标 | 地址区间 | 说明 |
 |---|---|---|
 | SRAM0 | `0x10000000`～`0x10001fff` | 2048×32，11 位字地址 |
 | SRAM1 | `0x10002000`～`0x10004fff` | 3072×32，12 位字地址，最大有效索引 3071 |
-| Flash XIP | `0x20000000`～`0x20ffffff` | 保持原控制器行为 |
+| Boot ROM | `0x1FFF0000`～`0x1FFF0FFF` | CPU 私有，4 KiB 同步只读宏 |
+| Flash XIP | `0x20000000`～`0x20ffffff` | BOOT0=1 时 CPU 的前 4 KiB 访问 ROM，DMA 仍访问 Flash |
 | PSRAM | `0x30000000`～`0x307fffff` | 保持原控制器行为 |
 | CLINT | `0xE0001000`～`0xE0001010` | CPU 私有，MTIME、MTIMECMP、MSIP |
 | PLIC | `0xE1000000`～`0xE1200004` | CPU 私有，离散寄存器之间的空洞返回 DECERR |

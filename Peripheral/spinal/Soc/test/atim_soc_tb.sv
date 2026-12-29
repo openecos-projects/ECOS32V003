@@ -14,7 +14,7 @@ module atim_soc_tb;
 `else
   Soc dut(
 `endif
-    .clk(clk),.resetn(resetn),.gpio_i(board),.gpio_o(pads),.gpio_oen(oe),
+    .clk(clk),.resetn(resetn),.boot0(1'b0),.gpio_i(board),.gpio_o(pads),.gpio_oen(oe),
     .flash_dio_i(flashIn),.flash_dio_o(dq),.flash_dio_oen(drive),.flash_csn_o(cs),.flash_sck_o(sck),
     .flash_csn_i(1'b1),.flash_sck_i(1'b0),.psram_dio_i(4'b0),.psram_csn_i(1'b1),.psram_sck_i(1'b0));
   realtime halfPeriod;

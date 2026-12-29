@@ -35,6 +35,10 @@ top = top.replace('assign { io_oe[7:6], io_oe[3] } = { io_oe[2], io_oe[2], io_oe
                   '\n  '.join(f'assign io_oe[{i}] = io_oe[2];' for i in (7, 6, 3)))
 top = top.replace('assign { io_out[6], io_out[2] } = { psck, fsck };',
                   'assign io_out[6] = psck;\n  assign io_out[2] = fsck;')
+# Separate the four QSPI output enables from the cold-reset tree. OpenSTA 2.0
+# also requires scalar assignments instead of Yosys concatenated LHS aliases.
+top = top.replace(r'assign { io_oe[7:6], io_oe[3:2] } = { \soc.rcc.resetn , \soc.rcc.resetn , \soc.rcc.resetn , \soc.rcc.resetn  };',
+                  '\n  '.join(f'BUFX16_9TLVT oe_drv_{i} (\n    .A(\\soc.rcc.resetn ),\n    .Y(io_oe[{i}])\n  );' for i in (7, 6, 3, 2)))
 cell = re.compile(r'^  (\S+) +(\S+) +\(\n((?:    \.\w+\(.*\),?\n)+)  \);', re.M)
 pin = re.compile(r'\.(\w+)\(([^()]*)\)')
 outputs = {'Q', 'Y', 'io_dataOut'}
@@ -105,6 +109,11 @@ def repair(m):
         if net in branches:
             used[net] += 1
             net = branches[net][(used[net] - 1) % len(branches[net])]
+        if kind == 'ics55_ecos_rom_1024x32_m8_b1' and port == 'A':
+            # Isolate the macro hold requirement from the shared CPU address nets.
+            bits = net.strip('{} ').split(',')
+            assert len(bits) == 10
+            net = '{' + ', '.join(buffer(bit.strip()+' ', 'DEL2X1_9TSVT') for bit in bits) + '}'
         if ram and port in ('A', 'D', 'WEB', 'CEB', 'GWEB'):
             # Delay each bit independently, including replicated write mask pins.
             bits = net.strip('{} ').split(',')

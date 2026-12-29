@@ -32,6 +32,7 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
     val flash = AxiFlashIo()
     val psram = AxiPsramIo()
     val gpio = Dio(gpioLen)
+    val boot0 = in Bool()
     val bkin = frameClock generate (in Bool())
     val slaveCsn = frameClock generate (in Bool())
     val dma = withTestMaster generate slave(Axi4(SystemMap.initiator))
@@ -45,6 +46,9 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   rcc.io.externalReset := False
   rcc.io.pllLock := False
   rcc.io.cpuIdle := False
+  // Sample during the RCC release guard. Freeze before the first CPU request.
+  val bootSync = BufferCC(io.boot0, init = False, bufferDepth = 2)
+  val bootRom = RegNextWhen(bootSync, !rcc.io.systemResetn) init False
   val sys = ClockDomain.current.copy(reset = rcc.io.systemResetn)
   private val context = sys.push()
   private val domains = Array.tabulate(RccMap.count) { i =>
@@ -119,7 +123,7 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   atim.io.cascade.itr0IsPulse := RegNext(gtim.io.cascade.trgoIsPulse) init False
   val fabric = MemoryFabric(withInterrupts = true)
   fabric.io.irqBus >> irq.io.axi
-  cpu.connect(fabric.io.m(0))
+  cpu.connect(fabric.io.m(0), bootRom)
   if (withTestMaster) io.dma >> fabric.io.m(1)
   dma.foreach { d =>
     d.io.mem >> fabric.io.m(1)

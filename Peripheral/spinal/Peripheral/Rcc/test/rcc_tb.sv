@@ -49,7 +49,7 @@ module rcc_tb;
     resetn=1; #1 resetn=0; #2; eq(sysn,0,"cold assertion"); tick; resetn=1;
     repeat(3) begin tick; eq(sysn,0,"cold guard"); end
     tick; eq(sysn,1,"cold release"); get(20,1); get(44,'h52430100);
-    get(48,0,2); get(1,0,2); get(4096,0,2); put(4096,0,15,2);
+    get(48,50000000); put(48,1,15,2); get(52,0,2); get(1,0,2); get(4096,0,2); put(4096,0,15,2);
     put(0,0,0); put(0,0,2); get(0,255);
     for(i=0;i<8;i++) begin
       put(8,1<<i); eq(run,255^(1<<i),"gate off");

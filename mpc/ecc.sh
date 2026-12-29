@@ -24,8 +24,7 @@ for vt in ['SVT','LVT','HVT']:
     cell=Path('IP/STD_cell')/f'ICsprout55_SC9T_BASIC_{vt}'
     lefs.append(str(cell/'lef'/f'ICsprout55_9T{vt}_basic.lef'))
     libs.append(str(cell/'liberty'/f'ICsprout55_9T{vt}_ss_v1p08_125c_basic_nldm.lib'))
-for depth in [2048,3072]:
-    name=f'ics55_ecos_sram_{depth}x32_m8'
+for name in ['ics55_ecos_sram_2048x32_m8','ics55_ecos_sram_3072x32_m8','ics55_ecos_rom_1024x32_m8_b1']:
     macro=Path('Ecosip').resolve()/name
     lefs.append(str(macro/'lef'/f'{name}.lef'))
     libs.append(str(macro/'lib'/f'{name}_ss1p08v125ccmax.lib'))
@@ -65,6 +64,7 @@ import json,sys
 from pathlib import Path
 p=Path(sys.argv[1]); stats=json.loads((p/'synthesis_stat.json').read_text())['design']
 for w in (2048,3072): assert stats['num_cells_by_type'][f'ics55_ecos_sram_{w}x32_m8']==1
+assert stats['num_cells_by_type']['ics55_ecos_rom_1024x32_m8_b1']==1
 print('Mapped area',stats['area'])
 q=json.loads((p/'post_synthesis/qor_summary.json').read_text())
 if q['design_statistics']['tdrc'] or any(q['summary'][k]['nvp'] or q['summary'][k]['wns']<0 for k in ('setup','hold')):
