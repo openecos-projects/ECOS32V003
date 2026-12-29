@@ -50,13 +50,15 @@ case class AxiLite4I2c(ADDR_BASE: BigInt, driverCfg: I2cDriverConfig = I2cDriver
   val io = new Bundle {
     val axi = slave(AxiLite4(PeripheralConfig.Axi4LiteCfg))
     val i2c = I2cPins()
-    val irq = out Bool()
+    val irq, dmaRx, dmaTx = out Bool()
   }
   val registerBus = if (assumeSimultaneousAwW) io.axi
                     else io.axi.pipelined(aw = StreamPipe.FULL, w = StreamPipe.FULL)
   val busCtrl = new AxiLite4SlaveFactory(registerBus, useWriteStrobes = true)
   val bus = I2cBus(ADDR_BASE, driverCfg, withInterrupt)(busCtrl)
   bus.connect(io.i2c, io.irq)
+  io.dmaRx := bus.core.dmaRx
+  io.dmaTx := bus.core.dmaTx
 }
 
 case class Axi4I2c(ADDR_BASE: BigInt, axiConfig: Axi4Config, driverCfg: I2cDriverConfig = I2cDriverConfig(),

@@ -76,7 +76,9 @@ case class GtimCore(dio: Dio, etr: Bool, itr: Bits, cfg: GtimConfig = GtimConfig
   // 写 0 清与 CCR 读清可同时发生；同拍硬件事件优先。CCxOF 只能由 SR 清除。
   private val clear = Bits(13 bits)
   private val taken = Bits(4 bits)
-  private val set = (captures & sr(4 downto 1)) ## B"00" ## trigger ## False ## events ## request
+  // 同拍读已快照旧 CCR，新值和 CCxIF 留给下一次读，不算覆盖。
+  val over = captures & sr(4 downto 1) & ~taken
+  private val set = over ## B"00" ## trigger ## False ## events ## request
   sr := (sr & ~clear & ~(taken.resize(13) |<< 1)) | set
 
   override def cr_cr1(data: Bits, write: Bool): Bits = {

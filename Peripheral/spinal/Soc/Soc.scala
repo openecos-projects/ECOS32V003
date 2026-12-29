@@ -4,6 +4,7 @@ import CPU_TEST.BlackBox.Ecos32Core
 import CPU_TEST.SysConfig.Sys
 import CPU_TEST.peripheral.Atim.AxiLite4Atim
 import CPU_TEST.peripheral.Common.Dio
+import CPU_TEST.peripheral.Dma.DmaController
 import CPU_TEST.peripheral.Flash.{AxiFlash, AxiFlashIo}
 import CPU_TEST.peripheral.Gpio.AxiLiteGpio
 import CPU_TEST.peripheral.Gtim.AxiLite4Gtim
@@ -39,11 +40,11 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
   val gpioBase = mmio.base.toLong
   val uartBase = 0x40001000L
   val muxBase  = 0x40003000L
-  val gtimBase = 0x40004000L
+  val gtimBase = SystemMap.gtimBase
   val spiBase  = 0x40005000L
   val i2cBase  = 0x40006000L
   // Leave 0x40007000 free for SysTick.
-  val atimBase = 0x40008000L
+  val atimBase = SystemMap.atimBase
   val gpioCtrl = AxiLiteGpio(gpioBase, gpioLen, withInterrupt = true)
   val uartCtrl = AxiLite4Uart(uartBase)
   // Append RX after I2C to keep the existing timer/SPI/I2C function numbers.
@@ -57,14 +58,16 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
     reservedOutput = Some(legacyDisconnect)))
   val gtim = AxiLite4Gtim(gtimBase, assumeSimultaneousAwW = true, withCascade = true)
   val atim = AxiLite4Atim(atimBase, withCascade = true)
-  val spi = AxiLite4Spi(spiBase)
+  val spi = AxiLite4Spi(spiBase, withDmaAbort = !withTestMaster)
   val i2c = AxiLite4I2c(i2cBase)
 
   val cpu = Ecos32Core()
   cpu.io.clint_sip := False
   cpu.io.clint_tip := False
   val atimIrq = atim.io.irqBreak || atim.io.irqUpdate || atim.io.irqCC || atim.io.irqTriggerCom
-  cpu.io.plic_eip := gpioCtrl.io.irq || uartCtrl.io.irq || gtim.io.irq || spi.io.irq || i2c.io.irq || atimIrq
+  val dma = if (withTestMaster) None else Some(DmaController())
+  val dmaIrq = dma.map(_.io.irq.orR).getOrElse(False)
+  cpu.io.plic_eip := gpioCtrl.io.irq || uartCtrl.io.irq || gtim.io.irq || spi.io.irq || i2c.io.irq || atimIrq || dmaIrq
   // Register both directions so even reciprocal trigger configurations have no combinational loop.
   gtim.io.itr := B"000" ## (RegNext(atim.io.trgo) init False)
   atim.io.itr := B"000" ## (RegNext(gtim.io.trgo) init False)
@@ -72,14 +75,23 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false) extends Compo
   atim.io.cascade.itr0IsPulse := RegNext(gtim.io.cascade.trgoIsPulse) init False
   val fabric = MemoryFabric()
   cpu.connect(fabric.io.m(0))
-  if (withTestMaster) io.dma >> fabric.io.m(1) else fabric.io.m(1).setIdle()
+  if (withTestMaster) io.dma >> fabric.io.m(1)
+  dma.foreach { d =>
+    d.io.mem >> fabric.io.m(1)
+    spi.io.dmaAbort := d.io.spiAbort
+    val spiTx = spi.io.dmaTx && !(d.io.spiRxEnabled && spi.io.dmaRx)
+    d.io.captureLost := atim.io.dmaOver ## gtim.io.dmaOver
+    d.io.requests := B(0,12 bits) ## atim.io.dmaTrigger ## atim.io.dmaCom ## atim.io.dmaCapture ##
+      atim.io.dmaUpdate ## gtim.io.dmaTrigger ## gtim.io.dmaCapture ## gtim.io.dmaUpdate ##
+      i2c.io.dmaTx ## i2c.io.dmaRx ## spiTx ## spi.io.dmaRx ## uartCtrl.io.dmaTx ## uartCtrl.io.dmaRx ## False
+  }
   fabric.port(flash) >> flashCtrl.io.axi
   fabric.port(psram) >> psramCtrl.io.axi
 
   // Decode the full address, including holes. The two decoders supply DECERR on misses.
   val peripherals = Seq(gpioBase -> gpioCtrl.io.axi, uartBase -> uartCtrl.io.axi,
     muxBase -> ioMux.io.axi, gtimBase -> gtim.io.axi, spiBase -> spi.io.axi, i2cBase -> i2c.io.axi,
-    atimBase -> atim.io.axi)
+    atimBase -> atim.io.axi) ++ dma.map(d => SystemMap.dmaBase -> d.io.axi)
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
   // the Lite adapters at each leaf only translate channel fields, with no FIFOs.
   val mmioR = Axi4Unburster(Axi4IdRemover(fabric.port(mmio).toReadOnly()), 1, 1)

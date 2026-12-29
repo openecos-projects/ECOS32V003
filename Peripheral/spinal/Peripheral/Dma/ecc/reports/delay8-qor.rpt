@@ -1,0 +1,19 @@
+Path Group                  WNS        TNS     NVP      FREQ      WNS(H)     TNS(H)  NVP(H)
+-------------------------------------------------------------------------------------------
+CLK_clk                   0.662        0.0       0      84MHz      0.107        0.0       0
+VCLK_clk                  0.730        0.0       0      85MHz      4.056        0.0       0
+**async_default**         4.833        0.0       0     130MHz      3.489        0.0       0
+-------------------------------------------------------------------------------------------
+Summary                   0.662        0.0       0      84MHz      0.107        0.0       0
+-------------------------------------------------------------------------------------------
+    CAP  FANOUT    TRAN    TDRC      CELLA    BUFS     LEAFS       TNETS      CTBUF    REGS
+-------------------------------------------------------------------------------------------
+     39       1      52      92      37396      ~K        9K          ~K          ~       ~
+-------------------------------------------------------------------------------------------
+
+TDRC   - CAP + FANOUT + TRAN violations
+NVP    - No. of Violating Paths
+FREQ   - Estimated Frequency, not accurate in some cases, multi/half-cycle, etc
+WNS(H) - Hold WNS
+TNS(H) - Hold TNS
+NVP(H) - Hold NVP

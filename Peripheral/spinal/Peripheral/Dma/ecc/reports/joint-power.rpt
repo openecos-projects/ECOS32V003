@@ -1,0 +1,25 @@
+Design : DmaSubsystem
+Global Operating Voltage = 1.08
+
+Dynamic Power Units = 1mW
+Leakage Power Units = 1nW
+
+Cell Internal Power  =  477.9095 uW
+Net Switching Power  =  939.6463 uW
+Total Dynamic Power  =    1.4176 mW
+Cell Leakage Power   =  132.9081 uW
+
+                 Internal         Switching           Leakage            Total
+Power Group      Power            Power               Power              Power   (   %    )  Attrs
+--------------------------------------------------------------------------------------------------
+io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+black_box          0.0000            0.0000            0.0000            0.0000  (   0.00%)
+clock_network      0.2358            0.0000         1231.7542            0.2370  (  15.28%)  i
+register       6.6457e-03        1.9547e-02        43086.9557        6.9280e-02  (   4.47%)
+sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
+combinational      0.2355            0.9201        88589.3785            1.2442  (  80.25%)
+--------------------------------------------------------------------------------------------------
+Total              0.4779 mW         0.9396 mW    132908.0883 nW         1.5505 mW
+
+i - Including register clock pin internal power

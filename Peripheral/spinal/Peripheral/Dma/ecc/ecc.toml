@@ -1,0 +1,17 @@
+[design]
+name = "ecos_dma"
+top = "DmaController"
+rtl = ["rtl/DmaController.v"]
+clock_port = "clk"
+frequency_mhz = 80.0
+sdc = "timing_constraints_template.tcl"
+
+[pdk]
+name = "ics55"
+root = ""
+
+[flow]
+preset = "syn_sta"
+
+[params.sta]
+max_parallel_corners = 1

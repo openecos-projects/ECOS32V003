@@ -92,6 +92,9 @@ case class I2cCore(io: I2cDriverIo, cfg: I2cDriverConfig = I2cDriverConfig(), wi
   private val ackError = sticky(3, ev.ackError)
   private val timeout = sticky(4, ev.timeout)
   private val rxValid = sticky(8, ev.rxValid, pop)
+  def dmaRx: Bool = ctrl(0) && rxValid
+  // Master transactions still need a separate command. Only the slave owns a TX slot.
+  def dmaTx: Bool = ctrl(0) && slave && !txValid
   private val hit = sticky(10, ev.addrHit)
   private val stop = sticky(12, ev.stop)
   private val over = sticky(13, slave && ev.rxValid && rxValid && !pop && !clear(8) && !clear(2))

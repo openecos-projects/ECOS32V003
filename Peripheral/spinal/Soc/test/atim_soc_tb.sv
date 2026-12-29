@@ -5,6 +5,7 @@ module atim_soc_tb;
   wire [15:0] pads, oe;
   wire [3:0] dq, drive;
   wire cs, sck;
+  wire [15:0] board;
   reg [3:0] flashIn;
 `ifdef SECOND_MASTER
   `include "second_master.svh"
@@ -13,7 +14,7 @@ module atim_soc_tb;
 `else
   Soc dut(
 `endif
-    .clk(clk),.resetn(resetn),.gpio_i(gpio),.gpio_o(pads),.gpio_oen(oe),
+    .clk(clk),.resetn(resetn),.gpio_i(board),.gpio_o(pads),.gpio_oen(oe),
     .flash_dio_i(flashIn),.flash_dio_o(dq),.flash_dio_oen(drive),.flash_csn_o(cs),.flash_sck_o(sck),
     .flash_csn_i(1'b1),.flash_sck_i(1'b0),.psram_dio_i(4'b0),.psram_csn_i(1'b1),.psram_sck_i(1'b0));
   realtime halfPeriod;
@@ -23,7 +24,7 @@ module atim_soc_tb;
   end
   // Flash status register QE=1. Decode the six address nibbles, mode A0 and four
   // dummy clocks on the actual quad bus. The XIP controller shifts each word MSB first.
-  reg [31:0] rom[0:1023];
+  reg [31:0] rom[0:2047];
   reg [23:0] address;
   integer quads=0, dataN=0, fetches=0;
   initial $readmemh("firmware.hex",rom);
@@ -70,6 +71,12 @@ module atim_soc_tb;
   endtask
   integer mode;
   reg [3:0] seen=0;
+`ifdef SECOND_MASTER
+  assign board=gpio;
+`else
+  `include "board.svh"
+  assign board={sdaBus,sclBus,gpio[13:11],oe[10] ? pads[10] : 1'b1,gpio[9:0]};
+`endif
   always @(posedge clk) if(resetn) begin
     cycles++;
     if(cycles>120000) $fatal(1,"timeout stage=%h fetch=%0d PC request=%h irq=%b",stage,fetches,dut.cpu_axi_araddr,dut.cpu_plic_eip);
@@ -94,7 +101,7 @@ module atim_soc_tb;
   end
   always @(stage) begin
     if(stage==='1) $fatal(1,"firmware failure got=%h expected=%h",dut.fabric.sram0.ram.mem[2],dut.fabric.sram0.ram.mem[3]);
-    if(stage>0 && stage<=9) $display("stage %0d cycle %0d",stage,cycles);
+    if(stage>0 && stage<=19) $display("stage %0d cycle %0d",stage,cycles);
   end
   initial begin
     // Assert an explicit reset edge before the first clock so registered SRAM pins are known.
@@ -119,6 +126,11 @@ module atim_soc_tb;
     for(mode=0;mode<5;mode++) checkCascade(20+mode);
     for(mode=0;mode<5;mode++) checkCascade(30+mode);
     wait(stage===9); if(seen!==15 || dut.cpu_plic_eip!==0 || fetches==0) $fatal(1,"IRQ coverage=%h",seen);
+`ifndef SECOND_MASTER
+    if(dut.fabric.sram0.ram.mem[1]!==6 || !i2cDone || completions!=64 || !faultsChecked)
+      $fatal(1,"DMA test incomplete");
+    $display("PASS HW DMA: SRAM, UART, SPI, I2C, ATIM DMAR, GTIM, XIP and CPU interrupt");
+`endif
     $display("PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=%0.2f cycles=%0d",halfPeriod,cycles);
 `ifdef SECOND_MASTER
     verify_memory();

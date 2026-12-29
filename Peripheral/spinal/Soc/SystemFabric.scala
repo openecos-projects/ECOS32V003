@@ -12,6 +12,9 @@ object SystemMap {
   val flash = SizeMapping(0x20000000L, 16 * 1024 * 1024)
   val psram = SizeMapping(0x30000000L, 8 * 1024 * 1024)
   val mmio = SizeMapping(0x40000000L, 0x10000)
+  val dmaBase = 0x40002000L
+  val gtimBase = 0x40004000L
+  val atimBase = 0x40008000L // 0x40007000 reserved for SysTick
   val regions = Seq(bank0, flash, psram, mmio, bank1)
   // AXI INCR bursts must stay within one 4 KiB page, hence within a target.
   require(regions.forall(r => r.base % 4096 == 0 && r.size % 4096 == 0))

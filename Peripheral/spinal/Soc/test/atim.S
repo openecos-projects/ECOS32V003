@@ -188,6 +188,9 @@ _start:
     mv s5,t0
   .endr
   check s3,4,5
+.ifdef DMA_TEST
+  .include "dma.S"
+.endif
   put s3,0,9
   j .
 failed:
