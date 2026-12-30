@@ -24,6 +24,25 @@
 
 外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，SPI 从机 CS_n 空闲保持高。两者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41 和 23 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28–108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
 
+## 100 MHz 定时器和系统基础设施
+
+`bc2b2b9` 和 `ce5d396` 基于 `0acc2a3`，使用同一 CPU、MacroTop、存储宏、DELAY 4 和 10 ns 约束（SHA-256 `205ac14a9f4577e867822424cd4b334ace6a90c6335a986cabc703d252d67cd5`）。参见[系统验收](../Peripheral/spinal/Soc/test/system.md)、[功能记录](reports/system-functional.rpt)、[原始 ECC](reports/system-base.rpt)、[修复 ECC](reports/system-fixed.rpt)。
+
+| 指标 | 上版修复后 | 本版直接综合 | 本版修复后 |
+|---|---:|---:|---:|
+| 映射面积，含三块宏（µm²） | 392823.69 | 373935.21 | 393011.97 |
+| 标准单元数 | 73303 | 69855 | 73283 |
+| ECC 功耗估算（mW） | 1.5858 | 1.1591 | 1.5916 |
+| 建立裕量（ns） | +0.281 | +0.062 | +0.172 |
+| 保持裕量（ns） | +0.120 | −0.419 | +0.115 |
+| 电气违例 | 0 | 4817 | 0 |
+
+同样经过网表修复后，面积增加 188.28 µm²（0.05%），功耗估算增加 0.36%。估算未导入固件活动波形，不含 Frame、PAD 和真实寄生。直接综合仍需第二阶段保持及电气修复。修复后 MacroTop、FrameTop 和 BOOT0 UART 就绪的零延迟门级测试通过。50/100 MHz 官方模板及两档烧录回归通过。
+
+[独立 OpenSTA](reports/system-corners.rpt) 的 FF 最小保持裕量 +0.0157 ns。ECC `timing_max_in2out.rpt` 仍显示 `No constrained paths.`。通用同步预算在输入和输出各扣除 6 ns，另扣 0.2 ns 建立不确定度，可用时间为 −2.2 ns。BKIN 对应 SS/FF 裕量为 −4.1767/−2.9018 ns，`corners.sh` 返回 1，未屏蔽路径。
+
+另用 [BKIN 专项脚本](bkin.py) 在同一网表上逐个检查 `io_in[28]` 到 16 个可复用 IO 的数据和 OE 端点。两个角共 64 条[最大路径记录](reports/system-bkin.rpt)。扣除外部输入延迟后，数据最慢为 SS 1.9767 ns、FF 0.7018 ns（逻辑 26），OE 最慢为 SS 1.6601 ns、FF 0.5901 ns（逻辑 16）。该测量不覆盖 PAD、实际布线、驱动板、功率开关及异步最小脉宽。数字关断时间尚无已批准预算，未作物理签核结论。运行 `mpc/corners.sh` 生成 `corners.v` 后执行 `python3 mpc/bkin.py "$work/fixed"`。确定数字部分关断上限后，可添加 `--limit-ns` 和分配值检查超限。专项脚本保留原同步约束及原报告。
+
 ## 100 MHz 数字 IO 与串行外设完善
 
 `0309006` 在 `a0cbbff` 无 PSRAM 实验配置上完善了 [GPIO、MUX、USART、SPI 和 I2C](../Peripheral/spinal/Soc/test/io/README.md)。使用相同的 CPU、存储宏、模板和 ECC DELAY 4 配置。10 ns 约束 SHA-256 为 `205ac14a9f4577e867822424cd4b334ace6a90c6335a986cabc703d252d67cd5`。固件增加了验证指令，两版执行周期不能直接比较。
