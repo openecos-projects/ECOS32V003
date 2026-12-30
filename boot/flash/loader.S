@@ -42,21 +42,87 @@ rate_ok:
   beqz t0,device_error
   li a0,255                     # escape continuous read
   call command
-  li a0,159
+  li a0,0xab                   # release deep power-down
   call command
-  lw t0,16(s3)
-  li t1,0xef4018
-  bne t0,t1,device_error
+  lw t3,0(s4)
+1:lw t0,0(s4)
+  sub t0,t0,t3
+  li t1,6
+  bltu t0,t1,1b
+wait_idle:
   li a0,5
   call command
   lw t0,16(s3)
-  andi t0,t0,0x7d               # WIP, BP, TB, SEC
+  andi t1,t0,1
+  beqz t1,idle
+  lw t0,0(s4)
+  sub t0,t0,t3
+  li t1,1000000
+  bltu t0,t1,wait_idle
+  j device_error
+idle:
+  andi t0,t0,0x7c               # BP, TB, SEC
   bnez t0,device_error
   li a0,0x35
   call command
   lw t0,16(s3)
   andi t0,t0,0x40               # CMP
   bnez t0,device_error
+  # Restrict to W25Q32/64/128-style profiles. JEDEC density must agree
+  # with the first SFDP parameter table, NOR geometry and address width.
+  li a0,159
+  call command
+  lw t0,16(s3)
+  li t1,0xef4016
+  sub t0,t0,t1
+  li t1,2
+  bgtu t0,t1,device_error
+  li tp,0x400000
+  sll tp,tp,t0
+  li a0,0
+  call sfdp
+  li t0,0x50444653
+  bne a0,t0,device_error
+  li a0,4
+  call sfdp
+  srli t0,a0,8
+  andi t0,t0,255
+  li t1,1
+  bne t0,t1,device_error
+  li a0,8
+  call sfdp
+  li t0,0xff00ff
+  and t0,t0,a0
+  li t1,0x010000
+  bne t0,t1,device_error
+  srli t0,a0,24
+  li t1,11
+  bltu t0,t1,device_error
+  li a0,12
+  call sfdp
+  srli t0,a0,24
+  li t1,255
+  bne t0,t1,device_error
+  slli t3,a0,8
+  srli t3,t3,8
+  li t0,0xffffd4
+  bgtu t3,t0,device_error
+  mv a0,t3
+  call sfdp
+  li t0,0x6ff01                # require three-byte addressing, 4K erase 20h
+  and t0,t0,a0
+  li t1,0x2001
+  bne t0,t1,device_error
+  addi a0,t3,4
+  call sfdp
+  slli t0,tp,3
+  addi t0,t0,-1
+  bne a0,t0,device_error
+  addi a0,t3,40
+  call sfdp
+  andi t0,a0,240
+  li t1,128
+  bne t0,t1,device_error
   li t0,0x40001004
   sw t0,0x48(s1)
   li t0,1
@@ -76,8 +142,7 @@ rate_ok:
   lw s7,8(s5)                   # image CRC
   li t0,4
   bltu s6,t0,protocol_error
-  li t0,0x1000000
-  bgtu s6,t0,protocol_error
+  bgtu s6,tp,protocol_error
   li s8,0                       # expected offset
   li s11,0x46534c48
   li a1,0x47                    # G: grant first page
@@ -111,8 +176,19 @@ program:
   li a0,0x20
   call command
 fill:
+  # Keep the reset instruction erased until the rest passes readback CRC.
+  bnez s8,normal_page
+  lw gp,4(s9)
+  li t0,4
+  beq s10,t0,advance
+  sw t0,4(s3)
+  addi t1,s10,-4
+  sw t1,8(s3)
+  j fill_words
+normal_page:
   sw s10,8(s3)
   li t0,0
+fill_words:
 1:add t1,s9,t0
   lw t2,4(t1)
   sw t2,12(s3)
@@ -121,6 +197,7 @@ fill:
   sw s11,0(s3)
   li a0,2
   call command
+advance:
   add s8,s8,s10
   bltu s8,s6,page
 
@@ -136,6 +213,11 @@ verify:
   li a0,3
   call command
   lw t0,16(s3)
+  bnez s8,body
+  li t1,-1
+  bne t0,t1,verify_error
+  mv t0,gp
+body:
   sub t1,s6,s8
   li t2,4
   bltu t1,t2,tail_bytes
@@ -151,6 +233,17 @@ tail_bytes:
 verified:
   lw t0,0(s2)
   bne t0,s7,verify_error
+  sw zero,4(s3)
+  li t0,4
+  sw t0,8(s3)
+  sw gp,12(s3)
+  sw s11,0(s3)
+  li a0,2
+  call command
+  li a0,3
+  call command
+  lw t0,16(s3)
+  bne t0,gp,verify_error
   li a0,6
   j finish
 retry:
@@ -193,6 +286,13 @@ checksum:
   bltu t0,a0,1b
   lw a0,0(s2)
   ret
+sfdp:
+  mv t4,ra
+  sw a0,4(s3)
+  li a0,0x5a
+  call command
+  lw a0,16(s3)
+  jr t4
 command:
   sw a0,20(s3)
 1:lw t0,0(s3)

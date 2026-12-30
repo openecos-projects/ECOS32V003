@@ -9,8 +9,8 @@ import zlib
 from upload import upload
 
 LOADER = Path(__file__).resolve().parents[1] / 'Peripheral/spinal/target/loader/loader.bin'
-ERRORS = {0xe1: 'bad command, manifest or offset', 0xe2: 'unsupported, protected or busy NOR',
-          0xe3: 'UART/DMA error or timeout', 0xe4: 'Flash command failed', 0xe5: 'readback CRC failed'}
+ERRORS = {0xe1: 'bad command, manifest, image size or offset', 0xe2: 'unsupported JEDEC/SFDP profile, protected or busy NOR',
+          0xe3: 'UART/DMA error or timeout', 0xe4: 'Flash command failed', 0xe5: 'image CRC or reset entry readback failed'}
 
 
 def framed(data):

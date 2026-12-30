@@ -15,9 +15,11 @@ def save(path,data):
     path.write_text(''.join(f'{v:02x}\n' for v in data))
 # RV32: write GPIO signature 2 then enable both pins and park.
 code=struct.pack('<6I',0x400002b7,0x00200313,0x0062a023,0x00300313,0x0062a423,0x0000006f)
-for size in (515,20739):
+for size in (4,515,20739):
     d=out/str(size); d.mkdir(exist_ok=True)
-    image=code+bytes((k*53+k//256+7)%256 for k in range(size-len(code)))
+    image=code[-4:] if size==4 else code+bytes((k*53+k//256+7)%256 for k in range(size-len(code)))
+    if size==515:
+        save(d/'oversize.hex',manifest(bytes((1<<22)+1)))
     save(d/'loader.hex',header(loader)+loader)
     save(d/'manifest.hex',manifest(image))
     save(d/'pages.hex',b''.join(page(image,x) for x in range(0,size,256)).ljust(33792,b'\0'))
@@ -29,6 +31,7 @@ for mhz in ${MHZ:-100 50}; do
   if [[ $mhz == 100 ]]; then size=20739; rate=10; else size=515; rate=5; fi
   (cd "$out/$size" && timeout 500 "$out/v$mhz/Vloader_tb" +size=$size +rate=$rate +retry) | tee "$out/test$mhz.log"
   grep -q "^PASS $mhz MHz" "$out/test$mhz.log"
+  if [[ $mhz == 50 && ${RECOVERY:-0} == 1 ]]; then boot/flash/recovery.sh; fi
   if [[ $mhz == 100 && ${NEGATIVE:-0} == 1 ]]; then
     for fault in badid blocked badheader corrupt; do
       (cd "$out/515" && timeout 300 "$out/v100/Vloader_tb" +size=515 +rate=10 +$fault) | tee "$out/$fault.log"
