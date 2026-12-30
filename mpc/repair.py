@@ -102,7 +102,9 @@ def repair(m):
         kind = 'BUFX16_9TLVT'
         changes['io_resize'] += 1
     # Same truth table and pinout, lower Vt on the timer-to-pad cone.
-    if name.startswith(('\\soc.gtim.', '\\soc.ioMux.')) and kind.endswith('_9TSVT') and not kind.startswith(('DFF', 'CKGT', 'TIE')):
+    # The ATIM dead-time countdown feeds the same output matrix. Include its
+    # combinational reduction chain while retaining all sequential cells.
+    if name.startswith(('\\soc.gtim.', '\\soc.ioMux.', '\\soc.atim.deadTime_')) and kind.endswith('_9TSVT') and not kind.startswith(('DFF', 'CKGT', 'TIE')):
         kind = kind.replace('_9TSVT', '_9TLVT')
         changes['low_vt'] += 1
 

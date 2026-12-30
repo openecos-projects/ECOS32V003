@@ -24,6 +24,23 @@
 
 外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，SPI 从机 CS_n 空闲保持高。两者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41 和 23 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28–108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
 
+## 100 MHz 第六阶段资源扩展
+
+`272597e` 将 MMIO 扩至 256 KiB，增加分组中断，并验证了多实例所需的 [RCC、DMA、MUX 与事件资源](../Peripheral/spinal/Soc/test/expansion/README.md)。整机仍接 16 GPIO、8 个门控域和原有外设数量。下表不包含将来新增的 GPIO、串口或定时器。与 `204038c` 使用相同 CPU、MacroTop、ECC DELAY 4 和 10 ns 约束，SHA-256 `205ac14a9f4577e867822424cd4b334ace6a90c6335a986cabc703d252d67cd5`。
+
+| 阶段 | 建立裕量 ns | 保持裕量 ns | 电气违例 |
+|---|---:|---:|---:|
+| 上版修复后 | +0.230 | +0.120 | 0 |
+| [本版直接综合](reports/expansion-base.rpt) | −0.185 | −0.419 | 4963 |
+| 沿用上版修复 | −0.043 | +0.120 | 0 |
+| [本版最终修复](reports/expansion-fixed.rpt) | +0.222 | +0.120 | 0 |
+
+本版修复后含三块存储宏的面积为 396573.45 µm²（+1.04%），标准单元 74508 个（+1.18%），估算功耗 1.6018 mW（+2.10%）。功耗未使用固件活动波形，不含 Frame、PAD 或布线寄生。以上只比较相同 16 GPIO 顶层，扩展切片的成本另列。
+
+原修复流程留下三条建立违例。对比两份补保持前的网表，新增的低阈值替换只涉及 ATIM 死区逻辑的 127 个组合单元。保持原寄存器、时钟和时序例外。独立 SS 最差寄存器至输出路径由 −0.0432 提至 +0.2225 ns。修复流程见 [repair.py](repair.py)，[功能记录](reports/expansion-functional.rpt) 包含三档扩展切片、七组 CPU 固件、MPC、启动和烧录结果。
+
+[独立 OpenSTA](reports/expansion-corners.rpt) 最小 FF 保持裕量为 +0.0157 ns。ECC 的输入至输出报告仍为 `No constrained paths.`。BKIN 在通用同步预算下 SS/FF 为 −4.1484/−2.8789 ns，`corners.sh` 返回 1。[数字组合延迟](reports/expansion-bkin.rpt) 中数据最慢 1.9484/0.6789 ns，OE 最慢 1.6657/0.5949 ns。未确定异步关断上限，仍需 PAD、布线、功率级和多角物理验证。
+
 ## 100 MHz 启动与存储完善
 
 `8e591cd`、`69275bd`、`78fb4e4` 保留原 CPU、20 KiB SRAM、4 KiB Boot ROM 和 16 GPIO，仍采用无 PSRAM 实验配置。相对 `a6b9ad3` 使用相同 CPU 网表输入、MacroTop、ECC DELAY 4、ICS55 和 10 ns 约束，SHA-256 `205ac14a9f4577e867822424cd4b334ace6a90c6335a986cabc703d252d67cd5`。详见 [Flash](../Peripheral/spinal/Peripheral/Flash/README.md)、[烧录实测](../boot/flash/results.txt)、[SRAM](../Peripheral/spinal/Peripheral/Sram/README.md) 和[功能记录](reports/storage-functional.rpt)。
