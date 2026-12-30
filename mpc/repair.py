@@ -39,6 +39,9 @@ top = top.replace('assign { io_out[6], io_out[2] } = { psck, fsck };',
 # also requires scalar assignments instead of Yosys concatenated LHS aliases.
 top = top.replace(r'assign { io_oe[7:6], io_oe[3:2] } = { \soc.rcc.resetn , \soc.rcc.resetn , \soc.rcc.resetn , \soc.rcc.resetn  };',
                   '\n  '.join(f'BUFX16_9TLVT oe_drv_{i} (\n    .A(\\soc.rcc.resetn ),\n    .Y(io_oe[{i}])\n  );' for i in (7, 6, 3, 2)))
+# Flash-only assembly has exactly two enables on the same cold-reset net.
+top = top.replace(r'assign io_oe[3:2] = { \soc.rcc.resetn , \soc.rcc.resetn  };',
+                  '\n  '.join(f'BUFX16_9TLVT oe_drv_{i} (\n    .A(\\soc.rcc.resetn ),\n    .Y(io_oe[{i}])\n  );' for i in (3, 2)))
 cell = re.compile(r'^  (\S+) +(\S+) +\(\n((?:    \.\w+\(.*\),?\n)+)  \);', re.M)
 pin = re.compile(r'\.(\w+)\(([^()]*)\)')
 outputs = {'Q', 'Y', 'io_dataOut'}

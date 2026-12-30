@@ -33,7 +33,7 @@ class DmaEngine(m: Axi4) extends Area {
   def aligned(addr: UInt, size: UInt) = size === 0 || (size === 1 && !addr(0)) ||
     (size === 2 && addr(1 downto 0) === 0)
   def memory(addr: UInt, writing: Bool) = SystemMap.bank0.hit(addr) || SystemMap.bank1.hit(addr) ||
-    SystemMap.psram.hit(addr) || (!writing && SystemMap.flash.hit(addr))
+    (!writing && SystemMap.flash.hit(addr))
 
   // MMIO is opt-in. Never issue a destructive peripheral read before checking the destination.
   val timer = pAddr(31 downto 12) === (SystemMap.gtimBase >> 12) ||

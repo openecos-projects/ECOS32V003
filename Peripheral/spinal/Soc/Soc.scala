@@ -13,7 +13,6 @@ import CPU_TEST.peripheral.Gtim.AxiLite4Gtim
 import CPU_TEST.peripheral.I2c.AxiLite4I2c
 import CPU_TEST.peripheral.Mux.AxiLite4Mux
 import CPU_TEST.peripheral.Mux.MuxConfig
-import CPU_TEST.peripheral.Psram.{AxiPsram, AxiPsramIo}
 import CPU_TEST.peripheral.Spi.AxiLite4Spi
 import CPU_TEST.peripheral.Rcc.{AxiLite4Rcc, RccMap, RccPort}
 import CPU_TEST.peripheral.Wwdg.{AxiLite4Wwdg, WwdgMap}
@@ -30,7 +29,6 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   noIoPrefix()
   val io = new Bundle {
     val flash = AxiFlashIo()
-    val psram = AxiPsramIo()
     val gpio = Dio(gpioLen)
     val boot0 = in Bool()
     val bkin = frameClock generate (in Bool())
@@ -55,12 +53,10 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
     sys.copy(clock = rcc.io.clocks(i), reset = rcc.io.resetnOut(i)).setSynchronousWith(sys)
   }
   for (i <- domains.indices; j <- 0 until i) domains(i).setSynchronousWith(domains(j))
-  import SystemMap.{flash, psram, mmio}
+  import SystemMap.{flash, mmio}
   val flashCtrl = AxiFlash(flash.base, flash.size, withIsp = true)
   flashCtrl.io.isp := bootRom
-  val psramCtrl = AxiPsram(psram.base, psram.size)
   io.flash <> flashCtrl.io.dio
-  io.psram <> psramCtrl.io.dio
 
   val gpioBase = mmio.base.toLong
   val uartBase = 0x40001000L
@@ -142,7 +138,6 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
       i2c.io.dmaTx ## i2c.io.dmaRx ## spiTx ## spi.io.dmaRx ## uartCtrl.io.dmaTx ## uartCtrl.io.dmaRx ## False
   }
   fabric.port(flash) >> flashCtrl.io.axi
-  fabric.port(psram) >> psramCtrl.io.axi
 
   // Decode the full address, including holes. The two decoders supply DECERR on misses.
   val leaves = Seq((RccMap.Gpio,gpioBase,gpioCtrl.io.axi), (RccMap.Uart,uartBase,uartCtrl.io.axi),
@@ -221,7 +216,7 @@ object GenerateSoc extends App {
   Sys.spinalConfig.generateVerilog(Soc())
 }
 
-// Memory initialization delays and PSRAM chip-enable limits depend on the actual slot clock.
+// Flash initialization delays and programming dividers depend on the actual slot clock.
 object GenerateMpc extends App {
   for (mhz <- Seq(50, 100)) {
     Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(mhz MHz),

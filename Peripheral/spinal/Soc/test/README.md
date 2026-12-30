@@ -1,6 +1,6 @@
 # ECOS32V003 双主机互联和 20 KiB SRAM
 
-`Soc` 增加 `boot0` 输入。低电平从 Flash 启动，高电平时 CPU 首个 XIP 页映射至 [Boot ROM](../../../../boot/README.md)。`MemoryFabric` 包含两个 SRAM 控制器及 `SystemFabric`。`SystemFabric` 对五个共享目标分别仲裁读地址和写地址，SoC 另为 CPU 启用 [PLIC/CLINT 私有分支](interrupts.md)，每个发起端每方向最多一笔在途，写数据路由深度为 1，写数据归属保持至 WLAST 握手。两个发起端都使用固定 ID 0，目标侧的 ID 位区分来源。CPU 封装将返回 ID 还原为 0，测试会检查 Darch 请求 ID。若 CPU 将来支持不同 ID，须一起修改封装和返回路由。
+`Soc` 增加 `boot0` 输入。低电平从 Flash 启动，高电平时 CPU 首个 XIP 页映射至 [Boot ROM](../../../../boot/README.md)。`MemoryFabric` 包含两个 SRAM 控制器及 `SystemFabric`。`SystemFabric` 对四个共享目标分别仲裁读地址和写地址，SoC 另为 CPU 启用 [PLIC/CLINT 私有分支](interrupts.md)，每个发起端每方向最多一笔在途，写数据路由深度为 1，写数据归属保持至 WLAST 握手。两个发起端都使用固定 ID 0，目标侧的 ID 位区分来源。CPU 封装将返回 ID 还原为 0，测试会检查 Darch 请求 ID。若 CPU 将来支持不同 ID，须一起修改封装和返回路由。
 
 | 目标 | 地址区间 | 说明 |
 |---|---|---|
@@ -9,7 +9,7 @@
 | Boot ROM | `0x1FFF0000`～`0x1FFF0FFF` | CPU 私有，4 KiB 同步只读宏 |
 | Flash XIP | `0x20000000`～`0x20ffffff` | BOOT0=0 时只读，写返回 SLVERR。BOOT0=1 时 CPU 首页访问 ROM，其他 XIP 请求返回 SLVERR |
 | Flash 编程 | `0x4000E000`～`0x4000EFFF` | 仅 BOOT0=1 允许提交命令，使用 [24 位物理偏移](../../Peripheral/Flash/README.md) |
-| PSRAM | `0x30000000`～`0x307fffff` | 保持原控制器行为 |
+| 预留 | `0x30000000`～`0x307fffff` | 未接入 PSRAM，互联访问返回 DECERR，DMA 配置错误码为 3 |
 | CLINT | `0xE0001000`～`0xE0001010` | CPU 私有，MTIME、MTIMECMP、MSIP |
 | PLIC | `0xE1000000`～`0xE1200004` | CPU 私有，离散寄存器之间的空洞返回 DECERR |
 | MMIO | `0x40000000`～`0x4000ffff` | 共享 ID 移除、突发拆分及二级译码，ATIM 位于 `0x40008000`，RCC 位于 `0x40009000`，[WWDG](../../Peripheral/Wwdg/README.md) 位于 `0x4000A000`，[CRC](../../Peripheral/Crc/README.md) 位于 `0x4000C000`，[事件矩阵](../../Peripheral/Event/README.md) 位于 `0x4000D000`，SysTick 窗口预留 |
@@ -34,7 +34,7 @@ Peripheral/spinal/Soc/test/check-atim.sh
 - 默认 `Soc` 先验证 GTIM 停钟期间的矩阵事件不重放，再从 GPIO13 同时启动两只定时器，由两个 TRGO 分别触发 DMA 请求 20、21。第二主机顶层没有 DMA，跳过该用例。ADC 仅预留触发输出。
 - `irq_bus_tb.sv` 和整机固件验证 [PLIC 和 CLINT](interrupts.md)。外部中断必须先配置 PLIC 优先级和使能。
 - 固件从 16 KiB QSPI Flash 测试镜像启动，CPU 从 XIP 读取标准测试串，以字、半字、字节访问校验两种 CRC 模式，检查 Bank0 末字、Bank1 首尾字并执行 ATIM 回归。默认顶层先检查 WWDG 预警中断、DMA 代喂拒绝、GPIO 读阻塞和过早刷新后的两次复位，再运行 DMA 固件，包含 SPI 越界后停止与恢复、ATIM 过捕获终止测试。两套固件不同，周期不可直接对比。在 `SocWithMaster` 中，另一端在 CPU 运行期间交替读写两组 SRAM，随后检查 CPU 写入的数据。CPU 停在结束循环后，测试覆盖完整 5,120 个字、两个宏物理首尾、字节写掩码、非法区间、MMIO 空洞和设备错误。**全地址写入会覆盖固件邮箱，仅用于仿真。**
-- `target/atim-soc/{50,80,100}/` 分别保存按对应 MHz 生成的两种 SoC，仿真时钟半周期依次为 10、6.25、5 ns。Yosys 层级检查使用 100 MHz 版本。六组固件仿真均须通过，其中三组须报告 `PASS dual host`。这些检查不覆盖原生 PSRAM 芯片协议，也不能替代 ECC 静态时序分析。
+- `target/atim-soc/{50,80,100}/` 分别保存按对应 MHz 生成的两种 SoC，仿真时钟半周期依次为 10、6.25、5 ns。Yosys 层级检查使用 100 MHz 版本。六组固件仿真均须通过，其中三组须报告 `PASS dual host`。第二主机还检查原 PSRAM 地址窗口首尾和突发访问均返回 DECERR。以上为功能仿真，另需 ECC 静态时序分析。
 
 ## ICS55 预布局验证
 
@@ -48,9 +48,9 @@ Peripheral/spinal/Soc/test/map-fabric.sh
 
 | 综合网表 | 标准单元面积 µm² | SS 建立裕量 ns | FF 保持裕量 ns | SS 保持裕量 ns |
 |---|---:|---:|---:|---:|
-| SystemFabric | 6,719.04 | +7.622 | +0.013 | +0.202 |
-| MemoryFabric（包含 SystemFabric） | 16,724.88 | +7.195 | +0.006 | +0.125 |
+| SystemFabric | 5,626.80 | +7.899 | +0.013 | +0.196 |
+| MemoryFabric（包含 SystemFabric） | 15,520.68 | +7.195 | +0.013 | +0.125 |
 
-宏面积另计 45,073.815325 和 64,795.790325 µm²。合计约 0.126594 mm²，未计 CPU、其他外设、布线、时钟树和利用率余量。使用理想 12.5 ns 时钟，建立与保持不确定度分别 0.25/0.05 ns，输入延迟 1 ns，输出最大/最小延迟 1/−0.1 ns，输出负载 20 fF。SS 1.08 V 125°C 和 FF 1.32 V −40°C 均加载对应 SRAM Liberty。
+宏面积另计 45,073.815325 和 64,795.790325 µm²。合计约 0.125390 mm²，未计 CPU、其他外设、布线、时钟树和利用率余量。使用理想 12.5 ns 时钟，建立与保持不确定度分别 0.25/0.05 ns，输入延迟 1 ns，输出最大/最小延迟 1/−0.1 ns，输出负载 20 fF。SS 1.08 V 125°C 和 FF 1.32 V −40°C 均加载对应 SRAM Liberty。
 
-首次映射 SRAM 输入保持裕量为 −0.137 ns。`sram-hold.v` 在工艺映射阶段给动态宏输入各插两级 DEL4X1，映射脚本另为部分互联输出加缓冲。单独生成的通用 RTL 不含这些工艺单元。需在 SoC 后端按实际时钟偏斜及寄生重新修复和签核，尤其关注仅 6 ps 的余量。脚本另以 Liberty 导出的逻辑模型运行两份网表功能测试，无 SDF。报告位于 `Peripheral/spinal/target/fabric/`，整机层级日志位于 `Peripheral/spinal/target/atim-soc/`。
+本表为四目标互联独立测量，不含 CPU 私有分支。`sram-hold.v` 在工艺映射阶段给动态宏输入各插两级 DEL4X1，映射脚本另为部分互联输出加缓冲。单独生成的通用 RTL 不含这些工艺单元。需在 SoC 后端按实际时钟偏斜及寄生重新修复和签核，尤其关注仅 13 ps 的余量。脚本另以 Liberty 导出的逻辑模型运行两份网表功能测试，无 SDF。报告位于 `Peripheral/spinal/target/fabric/`，整机层级日志位于 `Peripheral/spinal/target/atim-soc/`。

@@ -42,6 +42,7 @@ module MacroTb;
   assign io_in={78'b0,boot0,1'b1,trip,14'b0,sample[3:2],6'b0,sample[1:0],4'b0};
   initial forever begin
     @(posedge clock); #1ps;
+    if({io_oe[11:6],io_out[11:6]}!==12'b0) $fatal(1,"reserved pins driven");
     if(io_oe[108:28]!==0 || io_out[108:28]!==0) $fatal(1,"unused IO");
     if((io_oe & test_io_oe)!==0) $fatal(1,"flash contention");
   end
@@ -60,7 +61,7 @@ module MacroTb;
       running=1;
       wait(gpio_en===16'hffff); #1;
       if(gpio!==16'h55aa) $fatal(1,"boot signature %h",gpio);
-      if({io_oe[7:6],io_oe[3:2]}!==4'hf) $fatal(1,"QSPI control pins");
+      if(io_oe[3:2]!==2'b11) $fatal(1,"QSPI control pins");
       @(posedge clock); #1 running=0; reset=1; #2;
       if(clock!==1 || io_oe!==0 || io_out!==0) $fatal(1,"stopped-high isolation");
       #45 boot0=0; running=1; repeat(4) @(posedge clock); #1;

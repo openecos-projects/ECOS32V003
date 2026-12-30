@@ -27,8 +27,13 @@ module tb;
   end
   function automatic integer region(input [31:0] addr);
     case(addr[31:28])
+`ifdef PRODUCTION
+      1:region=addr>=BANK1?3:0;
+      2:region=1; 4:region=2; default:region=-1;
+`else
       1:region=addr>=BANK1?4:0;
       2:region=1; 3:region=2; 4:region=3; default:region=-1;
+`endif
     endcase
   endfunction
 `ifndef CONNECTED

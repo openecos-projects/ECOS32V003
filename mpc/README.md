@@ -7,7 +7,7 @@
              └─ 共享 PLL 100 MHz ─┴─ Frame 槽时钟与复位 → MacroTop → SoC / RCC
 ```
 
-两个频率各自生成一份 RTL。Flash 初始化等待、片选间隔、编程分频及 PSRAM 的时间参数依赖频率。一次装配选择一份宏，板上配置与所选版本匹配。50 MHz 用 `pll_en=0`，100 MHz 用 `pll_en=1, pll_cfg=001`。不支持在这两份 RTL 间运行时切换。硬接线测试使用 `slot_sel=1, mgmt_en=0`，复位保持 24 个板钟周期。RCC 仍控制外设门控和复位，`RCC+0x1c` 读零，写入不能启动本地 PLL。
+两个频率各自生成一份 RTL。Flash 初始化等待、片选间隔和编程分频依赖频率。一次装配选择一份宏，板上配置与所选版本匹配。50 MHz 用 `pll_en=0`，100 MHz 用 `pll_en=1, pll_cfg=001`。不支持在这两份 RTL 间运行时切换。硬接线测试使用 `slot_sel=1, mgmt_en=0`，复位保持 24 个板钟周期。RCC 仍控制外设门控和复位，`RCC+0x1c` 读零，写入不能启动本地 PLL。
 
 ## 接线草案
 
@@ -15,7 +15,7 @@
 |---|---:|---:|
 | GPIO0、GPIO1（ISP TX、RX） | 0、1 | 7、8 |
 | Flash SCK、CS_n、DQ0、DQ1 | 2–5 | 9–12 |
-| PSRAM SCK、CS_n、DQ0–3 | 6–11 | 13–18 |
+| 预留（原 PSRAM，输出及 OE 恒为零） | 6–11 | 13–18 |
 | Flash DQ2、DQ3 | 12、13 | 19、20 |
 | GPIO2–15 | 14–27 | 21–34 |
 | ATIM BKIN 输入 | 28 | 35 |
@@ -24,7 +24,26 @@
 
 外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，SPI 从机 CS_n 空闲保持高。两者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41 和 23 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28–108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
 
-## 100 MHz 布局前结果（自研 Flash 擦写控制口）
+## 100 MHz 对照实验（移除 PSRAM）
+
+实验分支不实例化 PSRAM，保留 `Peripheral/spinal/Peripheral/Psram/` 源码。原 `0x30000000`～`0x307FFFFF` 窗口返回 DECERR，DMA 在产生数据访问前拒绝这一区间（CERR=3）。四个共享目标为两个独立 SRAM Bank、Flash XIP、MMIO。GPIO 仍为 16 路，原 PSRAM 六位不再驱动，其他引脚不变。若外板仍装有 PSRAM，应确保器件 CS_n 外部上拉。架构文档 S01 中的 PSRAM 选项待最终定版。
+
+| 修复后用户宏 | 含 PSRAM | 无 PSRAM | 差异 |
+|---|---:|---:|---:|
+| 映射面积（含三块存储宏） | 383209.89 µm² | 372872.49 µm² | −2.70% |
+| 标准单元数（不含三块宏） | 71465 | 67614 | −5.39% |
+| ECC 估算功耗 | 1.6722 mW | 1.5278 mW | −8.64% |
+| 最差建立裕量 | +0.168 ns | +0.168 ns | 0 |
+| 最差保持裕量 | +0.123 ns | +0.119 ns | −0.004 ns |
+| 电气违例 | 0 | 0 | 0 |
+
+基线取 `12c138d` 对应的含 PSRAM ECC 报告，确认与实验起点 `a13e7bc` 的 100 MHz 输入 RTL 一致。两版均为 ICS55 9T、SS 1.08 V 125 °C、DELAY 4、10 ns，使用相同 CPU、8+12 KiB SRAM、4 KiB ROM 和固件。两版输出修复均隔离 QSPI OE 负载，实验版仅保留 Flash 两个控制信号。功耗为 ECC 内部、切换和漏电估算之和，未导入固件活动波形，不含外部器件、共享 Frame、PAD、真实时钟树和寄生。不能据此推算板级续航。面积包含重新映射变化，不能直接折算成裸片尺寸。
+
+[完整对比](reports/psram-comparison.rpt) 包含直接综合与修复后的数值。用 `python3 mpc/compare-psram.py A/base A/fixed B/base B/fixed A/soc.log B/soc.log` 比较两版工作目录及 `check-atim.sh` 日志。脚本核对配置、CPU RTL、主时钟、存储宏数量和固件统计。100 MHz 默认固件均为 78,356 拍，取指 5,083 笔，跨 Bank 256 字节复制均为 637 拍。工作负载未使用外部 RAM，不覆盖依赖原 8 MiB 空间的程序。
+
+[直接综合](reports/no-psram-base.rpt) 仍有 16 个建立、155 个保持及 4292 个电气违例。[修复网表](reports/no-psram-fixed.rpt) 通过 ECC 汇总检查。[OpenSTA 复查](reports/no-psram-corners.rpt) FF 最差保持 +0.0152 ns，BKIN 通用同步 IO 预算下 SS、FF 分别为 −4.1655 和 −2.8906 ns，`corners.sh` 返回 1。实际异步关断要求及物理签核待完成。[功能记录](reports/no-psram-functional.rpt) 包括地址保护、MPC、Flash 和 10 Mbaud 下载测试。
+
+## 历史对比（含 PSRAM 和自研 Flash 擦写控制口）
 
 [Flash 接口及镜像约定](../Peripheral/spinal/Peripheral/Flash/README.md) 使用 BOOT0 静态分配原 6 根引脚。XIP 模式读取标准小端 `.bin`，ISP 模式只允许显式命令。模拟 NOR 上用真实 CPU 通过 UART 下载 SRAM 测试程序，擦除、写入并回读 32 字节后复位，从新镜像执行。此项为 RTL 功能测试，详见[记录](reports/flash-functional.rpt)。
 
@@ -140,5 +159,5 @@ mpc/corners.sh "$work/fixed"
 
 - `prepare.sh` 下载并校验 SRAM，编译启动程序，将程序字嵌入测试。仅在生成目录处理 sv2v 的扩位和作用域告警、RCC 复位状态同步采样告警、DMA 右移后的位宽和 SRAM 隐式线网。保留逐引脚反馈检查。复位跨域仍需独立审查。
 - `check.sh` 运行官方工具自检、FrameTop 四态仿真、User Kit 边界测试、导出及 Frame 槽位导入检查。`50/dist/` 和 `100/dist/` 下的 tar 为 RTL 包。Frame 默认仅提供标准单元库，导入方还需配置同哈希的两个 SRAM 功能库和 Boot ROM 功能模型。包内不含厂商模型。
-- `frame.sh` 使用本地槽 1 实例表、官方 Frame RTL、管理核和 ROM 功能模型、原厂 PLL 行为模型及 SRAM 模型，用户 RCC 用本地 ICG 功能模型。User Kit 使用 Frame 的三种阈值标准单元功能模型和 SRAM `_core.v`。两种测试都检查 CPU 通过模拟 Flash 取指、跨 Bank DMA、BKIN 关断和 GPIO 签名。边界测试另检查停钟时 BKIN 锁存、复位隔离和重启。Flash 模型预设 QE，未覆盖实物 Flash 的状态写入或 PSRAM 读写。
+- `frame.sh` 使用本地槽 1 实例表、官方 Frame RTL、管理核和 ROM 功能模型、原厂 PLL 行为模型及 SRAM 模型，用户 RCC 用本地 ICG 功能模型。User Kit 使用 Frame 的三种阈值标准单元功能模型和 SRAM `_core.v`。两种测试都检查 CPU 通过模拟 Flash 取指、跨 Bank DMA、BKIN 关断和 GPIO 签名。边界测试另检查停钟时 BKIN 锁存、复位隔离和重启。Flash 模型预设 QE，未覆盖实物 Flash 的状态写入。当前分支不集成 PSRAM。
 - `ecc.sh` 只评估用户宏，采用 DELAY 4、SS 1.08 V 125 °C、两块 SRAM 和一块 ROM 的慢角库。脚本只给主时钟周期，ECC 自动添加 IO 预算等默认约束，未按最终板级接口校准。发现时序或电气违例会返回非零。`gate.sh` 仅验证功能，不加载 SDF。共享 Frame、焊盘、布局布线、寄生和多角签核均不在此结果内。

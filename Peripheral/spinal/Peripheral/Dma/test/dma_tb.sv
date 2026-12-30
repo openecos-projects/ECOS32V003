@@ -114,6 +114,12 @@ module dma_tb;
     eq(ram[17],ram[1],"byte increment"); put(4,3);
     $display("PASS MMIO stalls, TC/HT, byte lanes and width conversion");
     beforeW=writes; beforeR=reads;
+    // Former PSRAM endpoints must fail before either memory or MMIO is touched.
+    setup(0,1,'h30000000,RAM,0,'ha09); settle; get(CH+24,3);
+    setup(0,1,RAM,'h307ffffc,0,'ha09); settle; get(CH+24,3);
+    setup(0,1,'h30001000,RAM,20,'ha19); settle; get(CH+24,3);
+    setup(0,1,'h40001004,'h30000000,1,9); settle; get(CH+24,3);
+    eq(reads,beforeR,"reserved window read"); eq(writes,beforeW,"reserved window write");
     setup(0,1,RAM,BASE,0,'ha09); settle; get(CH+24,3); eq(irq,1,"self access");
     setup(0,1,RAM+1,RAM+128,0,'ha09); settle; get(CH+24,2);
     setup(0,0,RAM,RAM+128,0,'ha09); settle; get(CH+24,1);

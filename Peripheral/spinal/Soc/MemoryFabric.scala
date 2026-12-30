@@ -10,7 +10,7 @@ import spinal.lib.bus.misc.SizeMapping
 case class MemoryFabric(withInterrupts: Boolean = false) extends Component {
   import SystemMap._
   noIoPrefix()
-  private val external = Seq(flash, psram, mmio)
+  private val external = Seq(flash, mmio)
   val io = new Bundle {
     val irqBus = withInterrupts generate master(Axi4(initiator))
     val m = Vec(slave(Axi4(initiator)), 2)

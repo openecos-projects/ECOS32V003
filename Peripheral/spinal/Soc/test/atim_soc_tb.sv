@@ -9,14 +9,13 @@ module atim_soc_tb;
   reg [3:0] flashIn;
 `ifdef SECOND_MASTER
   `include "second_master.svh"
-  SocWithMaster dut(.*, .flash_sck_oen(),.flash_csn_oen(),.psram_sck_oen(),.psram_csn_oen(),
-    .psram_sck_o(),.psram_csn_o(),.psram_dio_o(),.psram_dio_oen(),
+  SocWithMaster dut(.*, .flash_sck_oen(),.flash_csn_oen(),
 `else
   Soc dut(
 `endif
     .clk(clk),.resetn(resetn),.boot0(1'b0),.gpio_i(board),.gpio_o(pads),.gpio_oen(oe),
     .flash_dio_i(flashIn),.flash_dio_o(dq),.flash_dio_oen(drive),.flash_csn_o(cs),.flash_sck_o(sck),
-    .flash_csn_i(1'b1),.flash_sck_i(1'b0),.psram_dio_i(4'b0),.psram_csn_i(1'b1),.psram_sck_i(1'b0));
+    .flash_csn_i(1'b1),.flash_sck_i(1'b0));
   realtime halfPeriod;
   initial begin
     if(!$value$plusargs("half=%f",halfPeriod)) halfPeriod=10;

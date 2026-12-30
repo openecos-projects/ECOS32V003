@@ -50,7 +50,7 @@ cs version
 )
 ```
 
-确认本次命令退出码为 0、日志包含 `[Done]`，再检查顶层端口。不要将上次生成的文件当成本次成功的证据。默认顶层除 `clk/resetn` 外只引出 Flash、PSRAM 和 16 路 GPIO；UART 通过 GPIO 交换矩阵接出，没有独立引脚。
+确认本次命令退出码为 0、日志包含 `[Done]`，再检查顶层端口。不要将上次生成的文件当成本次成功的证据。当前实验顶层除 `clk/resetn` 外引出 `boot0`、Flash 和 16 路 GPIO。UART 通过 GPIO 交换矩阵接出，没有独立引脚。PSRAM IP 源码保留，不实例化。
 
 - sbt 工程根是 `Peripheral/spinal/`。[SysConfig.scala](SysConfig.scala) 需要的 `spinal.project.root` 是上两级的 **ECOS32V003 仓库根目录**，已由 `build.sbt` 传给 fork 出来的 JVM。IDE 中建议直接调用上述 sbt 任务。
 - 整机入口在 [Soc/Soc.scala](Soc/Soc.scala)。不要用 `run` 猜主类：[Main.scala](Main.scala) 的 `CPU_TEST.MyTopLevelApp` 只生成精简 UART。
