@@ -8,7 +8,9 @@ import spinal.lib._
 import spinal.lib.bus.amba4.axi.Axi4
 import spinal.lib.bus.amba4.axilite.AxiLite4
 
-case class DmaController(base: BigInt = SystemMap.dmaBase, expanded: Boolean = false) extends Component {
+case class DmaController(base: BigInt = SystemMap.dmaBase, expanded: Boolean = false,
+                         withAdc: Boolean = false) extends Component {
+  require(!withAdc || expanded)
   require(base % 4096 == 0)
   noIoPrefix()
   val io = new Bundle {
@@ -21,7 +23,7 @@ case class DmaController(base: BigInt = SystemMap.dmaBase, expanded: Boolean = f
     val spiRxEnabled, spiAbort, clockBusy = out Bool()
   }
   val bus = new DmaBus(io.axi, base, expanded)
-  val core = new DmaCore(bus, io.mem, io.requests, io.captureLost)
+  val core = new DmaCore(bus, io.mem, io.requests, io.captureLost, withAdc)
   io.irq := core.irq
   io.spiRxEnabled := core.spiRxEnabled(0)
   io.spiAbort := core.spiAbort(0)

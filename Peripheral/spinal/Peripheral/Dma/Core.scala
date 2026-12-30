@@ -5,10 +5,10 @@ import spinal.core._
 import spinal.lib._
 import spinal.lib.bus.amba4.axi.Axi4
 
-class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends Area {
+class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits, withAdc: Boolean) extends Area {
   import bus._
   val expanded = requests.getWidth == 64
-  val engine = new DmaEngine(mem, expanded)
+  val engine = new DmaEngine(mem, expanded, withAdc)
   val spiSources = if (expanded) Seq(3,Resources.spi2.request) else Seq(3)
   val owner = Reg(UInt(3 bits)) init 0
   val irq, enabled, busy, eligible, grant = Bits(8 bits)
@@ -40,7 +40,8 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
     val newCtrl = merged(control)
     val stop = writeControl && !newCtrl(0)
     val start = writeControl && configurable && newCtrl(0)
-    val level = (source >= 1 && source <= 6) || (if (expanded) source >= 32 && source <= 39 else False)
+    val serialLevel = (source >= 1 && source <= 6) || (if (expanded) source >= 32 && source <= 39 else False)
+    val level = if (withAdc) serialLevel || source === 52 else serialLevel
     val pulse = (source >= 7 && source <= 21) || (if (expanded) source >= 40 && source <= 51 else False)
     val request = requests.resize(64)(source)
     val arrival = active && ((pulse && request) || (source === 31 && sw(i)))

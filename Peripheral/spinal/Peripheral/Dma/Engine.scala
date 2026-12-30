@@ -5,7 +5,7 @@ import spinal.core._
 import spinal.lib.bus.amba4.axi.Axi4
 
 /** One item at a time. The context is stable from selection to B (or an error). */
-class DmaEngine(m: Axi4, expanded: Boolean) extends Area {
+class DmaEngine(m: Axi4, expanded: Boolean, withAdc: Boolean) extends Area {
   object Phase extends SpinalEnum { val idle, address, check, read, receive, write, response = newElement() }
   import Phase._
   val state = RegInit(idle)
@@ -54,6 +54,9 @@ class DmaEngine(m: Axi4, expanded: Boolean) extends Area {
     is(3,4) { pAllowed := pAddr === 0x40005008L && toPeripheral === (source === 4) && !ctrl(6) }
     is(5) { pAllowed := pAddr === 0x40006014L && !toPeripheral && pSize === 0 && !ctrl(6) }
     is(6) { pAllowed := pAddr === 0x40006008L && toPeripheral && pSize === 0 && !ctrl(6) }
+    if (withAdc) {
+      is(52) { pAllowed := pAddr === Resources.adc+0x10 && !toPeripheral && pSize === 2 && !ctrl(6) }
+    }
     if (expanded) {
       for (leaf <- Resources.serial; tx <- 0 to 1) {
         val spi = leaf == Resources.spi2
