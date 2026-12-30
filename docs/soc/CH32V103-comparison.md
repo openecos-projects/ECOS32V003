@@ -38,6 +38,10 @@ C8T6 的 7 个定时器包括 1 个高级、3 个通用、1 个 SysTick 和 2 �
 - [启动与烧录](../../boot/flash/README.md) 在模型上验证了 4/8/16 MiB 三种匹配 JEDEC 和 SFDP 的配置。100 MHz、10 Mbaud 传输 20,739 B 后成功启动。入口字最后提交可缩短风险窗口，仍需 BOOT0 人工恢复，不具备双镜像原子回滚。
 - [通信](../../Peripheral/spinal/Soc/test/io/README.md) 和 [系统回归](../../Peripheral/spinal/Soc/test/system.md) 已覆盖丰富的单实例功能。增加通道数时还要同步评估引脚、DMA 请求编号、中断、门控、地址分配及软件兼容。
 
+## 第六阶段进展
+
+[资源扩展与验证](../../Peripheral/spinal/Soc/test/expansion/README.md) 已将整机 MMIO 扩至 256 KiB，增加 4 个 PLIC 分组入口。32 路 RCC、64 个 DMA 请求编码、40 × 98 MUX、85 × 7 事件矩阵均为独立扩展配置。当前 MPC 的 GPIO 和外设实例数量仍按上表计算。原始数据保留为第五阶段对照。
+
 ## 对标验收目标
 
 每类 IP 分别检查缺失功能、已有功能质量和可同时工作的实例或通道数。三项都纳入对标范围。下表是目标配置，当前实测仍以上方基线为准。

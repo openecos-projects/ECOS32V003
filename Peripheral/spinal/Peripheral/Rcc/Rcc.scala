@@ -39,8 +39,12 @@ case class RccDriver() extends BlackBox {
 }
 
 /** Always clocked by the reference clock. resetn is the cold reset input. */
-case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = true) extends Component {
-  import RccMap._
+case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = true,
+                       gateCount: Int = RccMap.count) extends Component {
+  import RccMap.{count => _, _}
+  private val count = gateCount
+  require(count >= 8 && count <= 32)
+  private val all = (BigInt(1) << count) - 1
   require(base >= 0 && base < (BigInt(1) << 32) && base % 4096 == 0)
   noIoPrefix()
   val io = new Bundle {
@@ -88,7 +92,7 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
   val gateDomain = refDomain.copy(reset = drive(systemOk))
   val control = new ClockingArea(refDomain.copy(reset = drive(systemOk))) {
     val a = io.axi
-    val enable = gateDomain(Reg(Bits(count bits)) init 255)
+    val enable = gateDomain(Reg(Bits(count bits)) init all)
     val rejected = gateDomain(Reg(Bits(count bits)) init 0)
     val reset0, reset1 = Reg(Bits(count bits)) init 0
     val resetting = reset1
@@ -124,10 +128,12 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
     a.r.resp := drive(rError) ## False
     when(a.r.fire) { rValid := False }
     def legal(addr: UInt) = addr(31 downto 12) === (base >> 12) && addr(11 downto 0) < 48 && addr(1 downto 0) === 0
-    val cmd = awAddr(5 downto 2)
+    val cmd = awAddr(6 downto 2)
+    val wide = awAddr(31 downto 12) === (base >> 12) && awAddr(11 downto 0) >= 0x40 &&
+      awAddr(11 downto 0) <= 0x50 && awAddr(1 downto 0) === 0
     val commit = awFull && wFull
     val keyed = data === B(resetKey,32 bits) && strb.andR
-    val valid = legal(awAddr) && (cmd =/= 6 || !strb.orR || (keyed && !io.dmaActive))
+    val valid = wide || (legal(awAddr) && (cmd =/= 6 || !strb.orR || (keyed && !io.dmaActive)))
     val lowWrite = commit && valid && strb(0)
     when(commit) {
       awFull := False; wFull := False; bValid := True; bError := !valid
@@ -138,10 +144,10 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
     val bits = data(7 downto 0)
     when(lowWrite) {
       switch(cmd) {
-        is(0) { enable := bits }
-        is(1) { enable := enable | bits }
-        is(2) { enable := enable & ~bits }
-        is(4) { rejected := rejected & ~bits }
+        is(0) { enable(7 downto 0) := bits }
+        is(1) { enable(7 downto 0) := enable(7 downto 0) | bits }
+        is(2) { enable(7 downto 0) := enable(7 downto 0) & ~bits }
+        is(4) { rejected(7 downto 0) := rejected(7 downto 0) & ~bits }
         is(7) {
           if (withPllControl) pll := data(0) else pll := False
           when(data(2)) { lost := False }
@@ -151,14 +157,26 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
     }
     when((RegNext(locked) init False) && pll && !lockSync) { lost := True }
     val blocked = io.access | io.resetBlock | resetting | B(count bits,default -> (io.dmaActive || io.access(Dma)))
-    val pulse = Mux(lowWrite && cmd === 3, bits, B(0,count bits))
+    // The original low-byte bank never changes extension gates, even on SW.
+    val lanes = Cat((0 until 4).map(i => B(8 bits,default -> strb(i)))).resize(count)
+    val selected = data.resize(count) & lanes
+    when(commit && wide) {
+      switch(cmd) {
+        is(16) { enable := (enable & ~lanes) | selected }
+        is(17) { enable := enable | selected }
+        is(18) { enable := enable & ~selected }
+        is(20) { rejected := rejected & ~selected }
+      }
+    }
+    val pulse = Mux(commit && wide && cmd === 19, selected,
+      Mux(lowWrite && cmd === 3, bits.resize(count), B(0,count bits)))
     reset0 := pulse & ~blocked
     reset1 := reset0 | (pulse & ~blocked)
     when(pulse.orR) { rejected := rejected | (pulse & blocked) }
     io.resetnOut := B(count bits,default -> systemOk) & ~resetting
     // Register wake requests before opening the gate. The always-on adapter
     // withholds handshakes until the corresponding clock is actually available.
-    val awake = gateDomain(RegNext(enable | io.access | resetting | B(count bits,default -> io.dmaActive)) init 255)
+    val awake = gateDomain(RegNext(enable | io.access | resetting | B(count bits,default -> io.dmaActive)) init all)
     io.running := awake | io.keepRunning | resetting
     for (i <- 0 until count) {
       val gate = RccGate()
@@ -168,20 +186,27 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
     }
     val readValue = Bits(32 bits)
     readValue := 0
-    switch(a.ar.addr(5 downto 2)) {
-      is(0) { readValue := enable.resized }
-      is(3) { readValue := resetting.resized }
-      is(4) { readValue := rejected.resized }
+    switch(a.ar.addr(6 downto 2)) {
+      is(0) { readValue := enable(7 downto 0).resized }
+      is(3) { readValue := resetting(7 downto 0).resized }
+      is(4) { readValue := rejected(7 downto 0).resized }
       is(5) { readValue := retained.cause.resized }
       is(7) { readValue := (lost ## locked ## pll).resized }
       is(8) { readValue := (io.wake ## io.sleepGrant ## sleeping).resized }
-      is(9) { readValue := io.running.resized }
-      is(10) { readValue := blocked.resized }
+      is(9) { readValue := io.running(7 downto 0).resized }
+      is(10) { readValue := blocked(7 downto 0).resized }
+      is(16) { readValue := enable.resized }
+      is(19) { readValue := resetting.resized }
+      is(20) { readValue := rejected.resized }
+      is(21) { readValue := io.running.resized }
+      is(22) { readValue := blocked.resized }
+      is(23) { readValue := B(all,32 bits) }
       is(11) { readValue := B(0x52430100L,32 bits) }
       is(12) { readValue := B(refDomain.frequency.getValue.toLong,32 bits) }
     }
     when(a.ar.fire) {
-      val readable = legal(a.ar.addr) || a.ar.addr === base + 0x30
+      val readable = legal(a.ar.addr) || a.ar.addr === base + 0x30 ||
+        (a.ar.addr >= base+0x40 && a.ar.addr <= base+0x5c && a.ar.addr(1 downto 0) === 0)
       rValid := True; rError := !readable
       rData := Mux(readable, readValue, B(0,32 bits))
     }

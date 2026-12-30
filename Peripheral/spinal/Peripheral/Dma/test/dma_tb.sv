@@ -5,9 +5,15 @@
 module dma_tb;
   localparam BASE=32'h40002000, RAM=32'h10000000, CH=64;
   bit clk,resetn,aw,w,ar,rr,br;
-  bit [31:0] wa,wd,ra,requests;
+  bit [31:0] wa,wd,ra;
   bit [3:0] strb;
+`ifdef EXPANDED
+  bit [63:0] requests;
+  bit [15:0] lost;
+`else
+  bit [31:0] requests;
   bit [7:0] lost;
+`endif
   wire awr,wr,arr,bv,rv;
   wire [1:0] bresp,rresp;
   wire [31:0] rd;
@@ -214,6 +220,17 @@ module dma_tb;
     put(CH,0); setup(1,2,'h40004034,RAM+136,31,'ha81); get(CH+32+24,1); get(12,256);
     freezeB=0; settle; put(4,-1); put(CH+32,'ha81); settle; get(12,2); get(CH+32+24,0);
     $display("PASS SPI abort through drain, CCR exclusion, independent targets and reuse");
+    // Inject loss in the two pre-AR states after a grant. Neither should
+    // consume a peripheral read or touch the destination.
+    for(i=0;i<2;i++) begin
+      reset; setup(0,1,'h40004034,RAM+128,8,'ha09);repeat(12) @(negedge clk);
+      beforeR=reads;beforeW=writes;requests[8]=1;@(negedge clk);requests=0;
+      repeat(1+i) @(negedge clk);lost=1;@(negedge clk);lost=0;settle;
+      get(CH+24,7);get(CH+4,1);eq(reads,beforeR,"pre-AR loss read");eq(writes,beforeW,"pre-AR loss write");
+    end
+`ifndef EXPANDED
+    get(36,0,2);put(CH+16,33);get(CH+16,1);
+`endif
     // Check all 8 capture lanes. Loss in the last item's B stall must suppress TC.
     for(i=0;i<8;i++) begin
       reset; freezeB=1; n=i<4 ? 8+i : 14+i-4;
@@ -226,6 +243,9 @@ module dma_tb;
     reset; beforeR=reads; setup(0,1,'h40007034,RAM+128,14,'ha09); settle;
     get(CH+24,3); eq(reads,beforeR,"SysTick window protected");
     $display("PASS paired SPI fault propagation, stop, TX-only, timer loss and SysTick guard");
+`ifdef EXPANDED
+    `include "dma_extended.svh"
+`endif
     $display("PASS DMA checks=%d cycles=%d",checks,cycles); $finish;
   end
 endmodule

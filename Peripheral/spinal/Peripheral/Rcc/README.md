@@ -1,6 +1,6 @@
 # ECOS32V003 RCC v1.0
 
-[控制器](Rcc.scala) 位于 `0x40009000`，保留 SysTick 的 `0x40007000` 和 ATIM 的 `0x40008000`。单主时钟、单电源域。CPU、Flash、PSRAM、SRAM、互联和 RCC 使用输入主时钟。八路外设各使用一只 ICS55 `CKGTX1_9TSVT`，测试使能固定为 0。寄存器数据与复位分支使用 `BUFX8_9TSVT`，ASIC 实现需要对应标准单元库。
+[控制器](Rcc.scala) 位于 `0x40009000`，保留 SysTick 的 `0x40007000` 和 ATIM 的 `0x40008000`。单主时钟、单电源域。CPU、Flash、SRAM、互联和 RCC 使用输入主时钟。八路外设各使用一只 ICS55 `CKGTX1_9TSVT`，测试使能固定为 0。寄存器数据与复位分支使用 `BUFX8_9TSVT`，ASIC 实现需要对应标准单元库。
 
 ## 接入边界
 
@@ -27,6 +27,11 @@
 | `28` | BLOCK | RO | 当前不可复位位图 |
 | `2C` | VERSION | RO | `0x52430100` |
 | `30` | CLOCK_HZ | RO | 生成时的系统频率（Hz），供 Boot ROM 计算 UART 分频。不能测量运行时频率 |
+| `40` / `44` / `48` | EN_ALL / SET_ALL / CLR_ALL | RW / WO / WO | 按 WSTRB 更新完整位图 |
+| `4C` / `50` | RESET_ALL / REJECT_ALL | RW / W1C | 复位脉冲、拒绝位图，按 WSTRB 选通 |
+| `54` / `58` / `5C` | RUN_ALL / BLOCK_ALL / PRESENT | RO | 运行、禁止复位、实例化位图。写入返回 SLVERR |
+
+`gateCount` 允许 8～32，当前 SoC 仍为 8。完整位图的 bit 0～7 与旧寄存器共享状态。即使旧地址整字写也不改变扩展位。新地址中未实现位读零、写无效，复位后已实现门均开启。详见[扩展回归](../../Soc/test/expansion/README.md)。
 
 ## 时序与软件约定
 

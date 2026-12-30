@@ -2,7 +2,7 @@
 
 [阅读六页 PDF](SOC-architecture.pdf) · [架构源文件](SOC-architecture.tex) · [验收计划](acceptance.tex)
 
-[当前实现与 CH32V103C8T6 的对标差异](CH32V103-comparison.md) 以 `204038c` 为基线，采用 100 MHz 目标、16 GPIO、无 PSRAM 的实验配置。下方 v1.0 规格书保留早期的 80 MHz 和 PSRAM 规划。
+[当前实现与 CH32V103C8T6 的对标差异](CH32V103-comparison.md) 以 `204038c` 为基线，采用 100 MHz 目标、16 GPIO、无 PSRAM 的实验配置。[第六阶段的地址与实例资源分配](../../Peripheral/spinal/Soc/test/expansion/README.md) 记录了新 MMIO 和分组中断，以及多实例配置的验证范围。下方 v1.0 规格书保留早期的 80 MHz 和 PSRAM 规划。
 
 本规格书记录 S01～S18 的设计决策。当前已接入[无缓存 Darch CPU](../../core/darch_cpu.sv)、AXI4 双主机互联、20 KiB 双 Bank SRAM、八通道 DMA 和 ATIM。功能回归见[整机测试结果](../atim/soc-test.md)。S18 列出验收计划，实际性能门槛待测量后评审。
 

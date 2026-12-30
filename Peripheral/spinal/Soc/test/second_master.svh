@@ -94,6 +94,16 @@ task automatic verify_memory;
     load(RAM-4,1,0,3); load('h40002000,1,0,3);
     load(RAM,1,'ha5a50000,0); load(RAM+'h4ffc,1,'ha5a54ffc,0);
     load('h40007000,1,0,3); // SysTick is reserved
+    store('h40010000,1,'h01020304,15,0);load('h40010000,1,'h01020304,0);
+    store('h40010000,1,0,15,0);
+    load('h40010014,1,0,2);store('h40010014,1,0,15,2);
+    for(off=1;off<=3;off++) begin
+      load('h40009000+65536*off,1,0,3);store('h40009000+65536*off,1,0,15,3);
+      load('h4000fff0+65536*off,4,0,3);store('h4000fff0+65536*off,4,0,15,3);
+    end
+    load('h40040000,1,0,3);store('h40040000,1,0,15,3);
+    load('h40009000,1,255,0);
+    $display("PASS 256 KiB MMIO high page, no RCC alias, final burst and first outside word");
     load('h30000000,16,0,3); store('h30000000,16,0,15,3);
     load('h307ffffc,1,0,3); store('h307ffffc,1,0,15,3);
     $display("PASS reserved PSRAM window: DECERR on first burst and last word");

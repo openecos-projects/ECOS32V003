@@ -3,6 +3,46 @@
   li a5,0xe1000000
   li a6,0xe1002000
   li a7,0xe1200004
+  # Extended MMIO page, legacy RCC isolation and grouped IRQs 25..28.
+  li a0,0x40010000
+  li a1,0x4000d000
+  check s10,0x5c,255
+  put s10,0x48,16
+  check s10,0,239
+  put s10,4,16
+  check s10,0x40,255
+  check a0,0,0
+  .irp id,25,26,27,28
+    put a5,(4*\id),2
+  .endr
+  put a6,0,0x1e000000
+  put a0,0,0x80010101
+  put a0,8,0x80010100
+  # Use a real event matrix output for group zero.
+  put a1,0,35
+  put a1,36,1
+  check a0,4,0x80010101
+  .irp id,25,26,27,28
+    check a7,0,\id
+  .endr
+  put a0,4,-1
+  .irp id,25,26,27,28
+    put a7,0,\id
+  .endr
+  check a7,0,0
+  put a0,0,0
+  put a1,0,0
+  put a1,32,31
+  put a6,0,0
+.ifdef DMA_TEST
+  # Legacy configuration retains the five-bit selector. Check capability
+  # before using an extended request number on a future expanded part.
+  li a0,0x40002000
+  check a0,24,0x2008
+  put a0,0x50,33
+  check a0,0x50,1
+  put s10,12,4
+.endif
   put a5,12,2
   put a5,8,6
   put a6,0,12

@@ -6,7 +6,7 @@ import spinal.core._
 case class MuxConfig(pinCount: Int = 17, functionCount: Int = 32,
                      withInputSync: Boolean = false, withOutputRegister: Boolean = false,
                      resetSlots: Seq[Int] = Nil, disconnectedHigh: Set[Int] = Set.empty,
-                     reservedOutput: Option[Int] = None) {
+                     reservedOutput: Option[Int] = None, legacyInputs: Boolean = false) {
   require(pinCount >= 1 && pinCount <= 64, "OUT_SEL must fit below IN_SEL at 0x100")
   require(functionCount >= 1 && functionCount <= 255, "0xff is reserved for disconnect")
   require(resetSlots.size <= pinCount && resetSlots.distinct.size == resetSlots.size)
@@ -14,10 +14,14 @@ case class MuxConfig(pinCount: Int = 17, functionCount: Int = 32,
   require(disconnectedHigh.forall(f => f >= 0 && f < functionCount))
   // An expanded matrix may reserve the old OUT_SEL disconnect code as an undriven slot.
   val outputDisconnect = reservedOutput.getOrElse(functionCount)
-  require(outputDisconnect >= pinCount.min(functionCount) && outputDisconnect <= functionCount)
+  require(outputDisconnect >= 0 && outputDisconnect <= functionCount)
+  require(resetSlots.nonEmpty || outputDisconnect >= pinCount.min(functionCount))
   require(!resetSlots.contains(outputDisconnect))
   val outputWidth = log2Up(functionCount + 1)
-  val inputWidth = log2Up(pinCount + 1)
+  val inputDisconnect = if (legacyInputs) 16 else pinCount
+  def inputCode(pin: Int): Int = if (legacyInputs && pin >= 16) pin+1 else pin
+  val inputCount = inputCode(pinCount)
+  val inputWidth = log2Up(inputCount.max(inputDisconnect) + 1)
 }
 
 trait MuxCoreApi {
@@ -35,7 +39,7 @@ case class MuxCore(pad: Dio, function: Vec[Dio], cfg: MuxConfig) extends Area wi
   }
   private val inputs = Vec.tabulate(cfg.functionCount) { f =>
     val pin = slots.indexOf(f)
-    Reg(Bits(cfg.inputWidth bits)) init (if (pin < 0) cfg.pinCount else pin)
+    Reg(Bits(cfg.inputWidth bits)) init (if (pin < 0) cfg.inputDisconnect else cfg.inputCode(pin))
   }
   val outLocks = Reg(Bits(cfg.pinCount bits)) init 0
   val inLocks = Reg(Bits(cfg.functionCount bits)) init 0
@@ -72,5 +76,5 @@ case class MuxCore(pad: Dio, function: Vec[Dio], cfg: MuxConfig) extends Area wi
   }
 
   override def cr_in_sel(slot: Int)(data: Bits, write: Bool): Bits =
-    select(inputs(slot), cfg.pinCount, cfg.pinCount, data, write && !inLocks(slot))
+    select(inputs(slot), cfg.inputCount, cfg.inputDisconnect, data, write && !inLocks(slot))
 }
