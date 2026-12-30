@@ -24,6 +24,23 @@
 
 外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，SPI 从机 CS_n 空闲保持高。两者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41 和 23 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28–108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
 
+## 100 MHz 数字 IO 与串行外设完善
+
+`0309006` 在 `a0cbbff` 无 PSRAM 实验配置上完善了 [GPIO、MUX、USART、SPI 和 I2C](../Peripheral/spinal/Soc/test/io/README.md)。使用相同的 CPU、存储宏、模板和 ECC DELAY 4 配置。10 ns 约束 SHA-256 为 `205ac14a9f4577e867822424cd4b334ace6a90c6335a986cabc703d252d67cd5`。固件增加了验证指令，两版执行周期不能直接比较。
+
+| 指标 | 原版修复后 | 本版直接综合 | 本版修复后 |
+|---|---:|---:|---:|
+| 用户宏映射面积，含三块存储宏（µm²） | 372872.49 | 373926.93 | 392823.69 |
+| 标准单元数 | 67614 | 69897 | 73303 |
+| ECC 估算功耗（mW） | 1.5278 | 1.1572 | 1.5858 |
+| 建立裕量（ns） | +0.168 | −0.127 | +0.281 |
+| 保持裕量（ns） | +0.119 | −0.419 | +0.120 |
+| 电气违例 | 0 | 4810 | 0 |
+
+与同样经过修复的基线相比，面积增加 5.35%，单元数增加 8.41%，估算功耗增加 3.79%。功耗未使用固件活动波形，不含共享 Frame、PAD 和实际寄生。见[直接综合](reports/io-base.rpt)、[修复后](reports/io-fixed.rpt)和[功能记录](reports/io-functional.rpt)。重新综合原始 RTL 仍需按下文执行第二阶段。
+
+[独立 OpenSTA 快慢角](reports/io-corners.rpt) 中 FF 最小保持裕量为 +0.0151 ns。ECC 的 `timing_max_in2out.rpt` 仍显示 `No constrained paths.`。OpenSTA 在输入、输出各 6 ns 和建立不确定度 0.2 ns 的通用预算下，BKIN `io_in[28]` 到 `io_out[16]`（SS）和 `io_out[17]`（FF）分别为 −4.0866、−2.8811 ns。去除输入延迟后，网表组合延迟分别为 1.8866、0.6811 ns。`mpc/corners.sh` 因此返回 1。未添加时序例外。需先确定异步刹车关断上限，再结合 PAD、布线和板级驱动验证，尚未物理签核。
+
 ## 100 MHz 对照实验（移除 PSRAM）
 
 实验分支不实例化 PSRAM，保留 `Peripheral/spinal/Peripheral/Psram/` 源码。原 `0x30000000`～`0x307FFFFF` 窗口返回 DECERR，DMA 在产生数据访问前拒绝这一区间（CERR=3）。四个共享目标为两个独立 SRAM Bank、Flash XIP、MMIO。GPIO 仍为 16 路，原 PSRAM 六位不再驱动，其他引脚不变。若外板仍装有 PSRAM，应确保器件 CS_n 外部上拉。架构文档 S01 中的 PSRAM 选项待最终定版。
