@@ -86,6 +86,9 @@ if not args.def_only:
     usable = layout_stats['usable_row_area']
     assert abs(area/usable - layout_stats['std_cell_utilization']) < 1e-6
     summary['ecc_layout'] = layout_stats
+    preview = fp/'output/ChipTop_post_floorplan.png'
+    if preview.is_file():
+        (out/(name+'.png')).write_bytes(preview.read_bytes())
 summary.update(ecc_post_floorplan_state=post['state'], def_only=args.def_only,
     sources=sources,rdl_stripes=Counter(s[0] for s in stripes),
     pdn_warnings=[line.split(' Warn ')[-1] for line in log.splitlines() if ' Warn ' in line],

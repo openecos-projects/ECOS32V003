@@ -72,7 +72,8 @@
 | 四宏重叠 / 越界 | 0 / 0 | 0 / 0 |
 | 五条 MET4 环网逐网检查的邻接处 | 733 | 431 |
 | VDD / VSS 水平 RDL 分段 | 12 / 11 | 13 / 12 |
-| 试排结果 | [图](reports/die1300.svg) · [引脚](reports/die1300.csv) · [数据](reports/die1300.json) | [图](reports/die1400.svg) · [引脚](reports/die1400.csv) · [数据](reports/die1400.json) |
+| ECC 原始预览 | [PNG](reports/die1300.png) | [PNG](reports/die1400.png) |
+| 试排结果 | [标注图](reports/die1300.svg) · [引脚](reports/die1300.csv) · [数据](reports/die1300.json) | [标注图](reports/die1400.svg) · [引脚](reports/die1400.csv) · [数据](reports/die1400.json) |
 
 ![1.4 mm 的 ChipTop 布局规划，基于实际 DEF](reports/die1400.svg)
 
