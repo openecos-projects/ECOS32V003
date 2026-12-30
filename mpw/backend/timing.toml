@@ -1,0 +1,16 @@
+# Envelope for both fixed straps. REFCLK in PLL mode actually has 40 ns.
+primary_clocks = '''
+create_clock -name ext -period 10.0 [get_ports clkin]
+create_clock -name pll -period 10.0 [get_pins u_pll/CKOUT1]
+create_clock -name slow -period 25000.0 [get_ports lsi]
+'''
+generated_clocks = ''
+clock_groups = ''
+io_constraints = '''
+set_input_transition 0.2 [all_inputs]
+set_input_delay 2.0 -max -clock ext [get_ports {por_n nrst_n pll_mode boot0 tamper bkin spi1_csn spi2_csn gpio* flash_dq*}]
+set_input_delay -0.1 -min -clock ext [get_ports {por_n nrst_n pll_mode boot0 tamper bkin spi1_csn spi2_csn gpio* flash_dq*}]
+set_output_delay 1.0 -max -clock ext [get_ports {gpio* flash*}]
+set_output_delay -0.1 -min -clock ext [get_ports {gpio* flash*}]
+'''
+timing_exceptions = ''

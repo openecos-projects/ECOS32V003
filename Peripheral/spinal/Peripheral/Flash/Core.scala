@@ -23,8 +23,8 @@ trait FlashCoreApi {
   * 读命中路径完全组合直通：地址比较、数据选择均在同一个周期内完成，
   * 不增加 Bus/Driver 之间的额外等待周期。
   */
-case class FlashCore(Qspi: QspiMaster, enabled: Bool) extends Area with FlashCoreApi {
-  private val driver = new FlashDriver(Qspi, enabled)
+case class FlashCore(Qspi: QspiMaster, enabled: Bool, timing: Option[Bits] = None) extends Area with FlashCoreApi {
+  private val driver = new FlashDriver(Qspi, enabled, timing)
   def initFailed: Bool = driver.dr_failed()
 
   // Bus -> Core 组合读请求输入；默认无请求。

@@ -54,7 +54,10 @@ case class QspiMaster() extends Bundle {
   * Read RX while idle or at the chain boundary, before the next request clears it.
   * SCLK = fclk / (2 * (div + 1)) with divider, fclk otherwise. CS is caller-controlled.
   */
-case class QspiDriver(Qspi: QspiMaster, cfg: QspiDriverCfg = QspiDriverCfg()) extends Area with QspiDriverApi {
+case class QspiDriver(Qspi: QspiMaster, cfg: QspiDriverCfg = QspiDriverCfg(),
+                      lateSample: Option[Bool] = None) extends Area with QspiDriverApi {
+  // Caller holds the phase for the whole frame. At div=0 late RX coincides with falling SCK.
+  require(cfg.withDivider || lateSample.isEmpty)
   private object Phase extends SpinalEnum { val idle, load, active = newElement() }
   private val phase = Reg(Phase()) init Phase.idle
   private val txShift = Reg(Bits(32 bits)) init 0
@@ -142,7 +145,8 @@ case class QspiDriver(Qspi: QspiMaster, cfg: QspiDriverCfg = QspiDriverCfg()) ex
   override def dr_wr_ready(): Bool = ready
   override def dr_wr_last_fall(): Bool = lastFall
   // 同频时采样与交接在同一沿，末组必须连同之前的 RX 一起返回。
-  override def dr_wr_rdata(): Bits = if (cfg.withDivider) rxShift else Mux(lastFall, rxNext, rxShift)
+  override def dr_wr_rdata(): Bits = if (!cfg.withDivider) Mux(lastFall, rxNext, rxShift)
+    else lateSample.map(late => Mux(late && activeDiv === 0 && lastFall, rxNext, rxShift)).getOrElse(rxShift)
   override def dr_io_cs(cs: Bool): Unit = csn := cs
   override def dr_cfg_div(div: UInt): Unit = {
     require(div.getWidth <= 8, "QSPI divider is 8 bits")
@@ -254,9 +258,16 @@ case class QspiDriver(Qspi: QspiMaster, cfg: QspiDriverCfg = QspiDriverCfg()) ex
         when(halfTick) {
           divider := 0
           sck := !sck
-          when(!sck) { rxShift := rxNext } otherwise { fallingEdge() }
+          if (lateSample.isEmpty) {
+            when(!sck) { rxShift := rxNext } otherwise { fallingEdge() }
+          } else when(sck) { fallingEdge() }
         }.otherwise {
           divider := divider + 1
+        }
+        lateSample.foreach { late =>
+          val sample = Mux(late, sck && divider === 0, halfTick && !sck)
+          // A chained request clears RX on this edge and consumes the bypass above.
+          when(sample && !continueTransfer) { rxShift := rxNext }
         }
       } else {
         // 此沿取回上一个下降沿发出的数据，并同时推出下一组。

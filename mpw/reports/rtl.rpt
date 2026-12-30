@@ -1,0 +1,35 @@
+PASS bypass, delayed startup, reset, missing/stuck clocks, slow/fast and POR recovery
+PASS official PLL_TOP startup, power loss and POR recovery
+PASS CDG PDBSDU signals=46 checks=322 input/output/OE, open drain, contention
+PASS XIP FIXED, INCR x256, WRAP 2/4/8/16, narrow reads, errors and stalls
+PASS quad XIP 100 MHz
+PASS MCU reset during PP/erase WIP, bounded busy and BOOT0 recovery
+PASS NOR 100 MHz: lock, WEL, BUSY, forced deadline, erase, 256+tails, offset readback, QE=0 XIP
+PASS MCU reset during PP/erase WIP, bounded busy and BOOT0 recovery
+PASS NOR 100 MHz: lock, WEL, BUSY, forced deadline, erase, 256+tails, offset readback, QE=0 XIP
+PASS MPW QE=0 RT=10500ps data_only=0
+PASS MPW QE=0 RT=10500ps data_only=1
+PASS MPW QE=1 RT=10500ps data_only=0
+PASS MPW QE=1 RT=10500ps data_only=1
+PASS MCU reset during PP/erase WIP, bounded busy and BOOT0 recovery
+PASS NOR 100 MHz: lock, WEL, BUSY, forced deadline, erase, 256+tails, offset readback, QE=0 XIP
+PASS MPW QE=0 RT=13000ps data_only=0
+PASS MPW QE=0 RT=13000ps data_only=1
+PASS MPW QE=1 RT=13000ps data_only=0
+PASS MPW QE=1 RT=13000ps data_only=1
+PASS MPW PLL=0 100MHz boots=3 GPIO40 SRAM0/1 XIP 13ns 25/50MHz safe=5558 fast=302 NRST TAMPER IWDG isolation
+PASS SRAM probe detected wrong NOR data, restored 25 MHz before returning to XIP
+PASS MPW PLL=1 100MHz boots=3 GPIO40 SRAM0/1 XIP 13ns 25/50MHz safe=10305 fast=303 NRST TAMPER IWDG isolation
+PASS SRAM probe detected wrong NOR data, restored 25 MHz before returning to XIP
+PASS MPW UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=102723
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=108963
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=113344
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=32912
+PASS dual host: 1219 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=35667
+PASS dual host: 1321 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=37607
+PASS dual host: 1393 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=113344
+PASS DEF controls: pin offset, broken abutment, macro overlap, missing supply, truncation

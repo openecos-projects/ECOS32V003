@@ -5,7 +5,7 @@
 ## 接入边界
 
 - 默认 [Soc](../../Soc/Soc.scala) 增加 `boot0` 启动选择输入，`resetn` 是合并的冷复位。CPU 保持同步复位接口，外围逻辑异步断言、同步释放。上电后各路时钟默认开，老固件可以直接运行。
-- 独立 IP 提供异步 `externalReset` 和 `watchdogReset` 高有效输入，可在主时钟停止时使系统进入复位。主时钟恢复后才释放，复位原因保留到软件清除或冷复位。SoC 的 `watchdogReset` 接[窗口看门狗](../Wwdg/README.md)的冷复位域请求寄存器，依赖槽时钟运行。独立外部复位和本地 PLL 锁定输入接低。`pllEnable` 是请求输出，`pllLock` 经过同步和资格判断。没有切换主时钟、调频或自动失锁切源逻辑。
+- 独立 IP 提供异步 `externalReset` 和 `watchdogReset` 高有效输入，可在主时钟停止时使系统进入复位。主时钟恢复后才释放，复位原因保留到软件清除或冷复位。SoC 的 `watchdogReset` 接[窗口看门狗](../Wwdg/README.md)的冷复位域请求寄存器，依赖主时钟运行。默认测试版和 MPC 版的独立外部复位、PLL 锁定输入接低。[MPW 版](../../../../mpw/clock.md) 将低有效 NRST 与 PLL 监测故障接入外部系统复位。外部 40 kHz 时钟供 RTC/IWDG 使用。`pllEnable` 是请求输出，`pllLock` 经过同步和资格判断。没有切换主时钟、调频或自动失锁切源逻辑。
 - `sleepGrant` 要求软件睡眠请求和 CPU 安全空闲指示都有效，`wake` 优先并取消请求。SoC 将 PLIC 外部中断、CLINT 软件与定时器中断、EXTI 和 PWR 唤醒请求接入 wake，`cpuIdle` 固定为低，CPU 暂不停钟。接入实际休眠需要 CPU 团队提供安全握手和唤醒验证。
 
 ## 寄存器
@@ -27,6 +27,7 @@
 | `28` | BLOCK | RO | 当前不可复位位图 |
 | `2C` | VERSION | RO | `0x52430100` |
 | `30` | CLOCK_HZ | RO | 生成时的系统频率（Hz），供 Boot ROM 计算 UART 分频。不能测量运行时频率 |
+| `34` | CLOCK_STRAP | RO | 仅 MPW 可读，2 为外部 100 MHz 直通，3 为 25 MHz 经 PLL 倍频。该值反映静态绑带，未测量频率和模拟锁定。`+0x1C` 在 MPW 读零，软件无权切源 |
 | `40` / `44` / `48` | EN_ALL / SET_ALL / CLR_ALL | RW / WO / WO | 按 WSTRB 更新完整位图 |
 | `4C` / `50` | RESET_ALL / REJECT_ALL | RW / W1C | 复位脉冲、拒绝位图，按 WSTRB 选通 |
 | `54` / `58` / `5C` | RUN_ALL / BLOCK_ALL / PRESENT | RO | 运行、禁止复位、实例化位图。写入返回 SLVERR |

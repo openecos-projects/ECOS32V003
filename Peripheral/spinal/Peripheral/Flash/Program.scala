@@ -10,7 +10,7 @@ object FlashProgram {
 }
 
 /** ROM-boot-only, single outstanding SPI NOR command. No implicit status writes. */
-case class FlashProgram(a: AxiLite4, pins: QspiMaster, enabled: Bool) extends Area {
+case class FlashProgram(a: AxiLite4, pins: QspiMaster, enabled: Bool, timing: Option[Bits] = None) extends Area {
   import FlashProgram._
   val phy = QspiDriver(pins, QspiDriverCfg(withDivider = true))
   val hz = ClockDomain.current.frequency.getValue.toLong
@@ -48,6 +48,7 @@ case class FlashProgram(a: AxiLite4, pins: QspiMaster, enabled: Bool) extends Ar
       is(base+8) { rd := length.asBits.resized }
       is(base+12) { rd := filled.asBits.resized }
       is(base+16) { rd := result }
+      timing.foreach { cfg => is(base+32) { rd := cfg.resized } }
       default { re := True }
     }
   }
@@ -64,6 +65,11 @@ case class FlashProgram(a: AxiLite4, pins: QspiMaster, enabled: Bool) extends Ar
   when(aw && w) {
     aw := False; w := False; bv := True; be := True
     when(!busy) { unlocked := False }
+    timing.foreach { cfg =>
+      when(!enabled && addr === base+32 && mask.andR && !data(31 downto 9).orR) {
+        cfg := data(8 downto 0); be := False
+      }
+    }
     when(write) {
       when(addr === base && data === key) { unlocked := True; be := False }
       when(addr === base+4 && !data(31 downto 24).orR) { offset := data(23 downto 0).asUInt; filled := 0; be := False }

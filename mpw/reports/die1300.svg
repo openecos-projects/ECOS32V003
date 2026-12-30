@@ -1,0 +1,329 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="820" viewBox="0 0 1300 1300">
+<style>text{font-family:sans-serif;font-size:20px;text-anchor:middle;fill:#fff} .label{fill:#193750;font-size:28px;font-weight:bold}</style>
+<rect x="0" y="0" width="1300" height="1300" fill="#b9c8d4"/>
+<rect x="119.5" y="119.5" width="1061" height="1061" fill="#f4f8fa"/>
+<rect x="140.5" y="1074.6" width="38" height="35" fill="#f2dfd6"/>
+<rect x="412.5" y="1074.6" width="742" height="35" fill="#f2dfd6"/>
+<rect x="140.5" y="984.6" width="1014" height="35" fill="#f2dfd6"/>
+<rect x="140.5" y="894.6" width="1014" height="35" fill="#f2dfd6"/>
+<rect x="140.5" y="804.6" width="1014" height="35" fill="#f2dfd6"/>
+<rect x="140.5" y="714.6" width="1014" height="35" fill="#f2dfd6"/>
+<rect x="140.5" y="624.6" width="1014" height="35" fill="#f2dfd6"/>
+<rect x="140.5" y="534.6" width="1014" height="35" fill="#f2dfd6"/>
+<rect x="140.5" y="444.6" width="1014" height="35" fill="#f2dfd6"/>
+<rect x="140.5" y="354.6" width="1014" height="35" fill="#f2dfd6"/>
+<rect x="140.5" y="264.6" width="1014" height="35" fill="#f2dfd6"/>
+<rect x="140.5" y="174.6" width="1014" height="35" fill="#f2dfd6"/>
+<rect x="148.5" y="1029.6" width="38" height="35" fill="#dce8f2"/>
+<rect x="404.5" y="1029.6" width="742" height="35" fill="#dce8f2"/>
+<rect x="148.5" y="939.6" width="998" height="35" fill="#dce8f2"/>
+<rect x="148.5" y="849.6" width="998" height="35" fill="#dce8f2"/>
+<rect x="148.5" y="759.6" width="998" height="35" fill="#dce8f2"/>
+<rect x="148.5" y="669.6" width="998" height="35" fill="#dce8f2"/>
+<rect x="148.5" y="579.6" width="998" height="35" fill="#dce8f2"/>
+<rect x="148.5" y="489.6" width="998" height="35" fill="#dce8f2"/>
+<rect x="148.5" y="399.6" width="998" height="35" fill="#dce8f2"/>
+<rect x="148.5" y="309.6" width="998" height="35" fill="#dce8f2"/>
+<rect x="148.5" y="219.6" width="998" height="35" fill="#dce8f2"/>
+<rect x="174" y="348.645" width="303.415" height="148.555" fill="#246780"/>
+<text class="" x="325.707" y="429.923">SRAM 8 KiB</text>
+<rect x="780" y="283.645" width="303.415" height="213.555" fill="#246780"/>
+<text class="" x="931.707" y="397.423">SRAM 12 KiB</text>
+<rect x="174" y="925.015" width="162.68" height="50.985" fill="#246780"/>
+<text class="" x="255.34" y="957.507">ROM 4 KiB</text>
+<rect x="195.8" y="1025.2" width="200" height="120" fill="#6c529b"/>
+<text class="" x="295.8" y="1092.2">PLL</text>
+<g><title>2 gpio[0]</title>
+<rect x="159" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="174" y="1247.25">2</text>
+</g>
+<g><title>3 gpio[1]</title>
+<rect x="215" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="230" y="1247.25">3</text>
+</g>
+<g><title>4 gpio[2]</title>
+<rect x="271" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="286" y="1247.25">4</text>
+</g>
+<g><title>5 gpio[3]</title>
+<rect x="327" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="342" y="1247.25">5</text>
+</g>
+<g><title>6 gpio[4]</title>
+<rect x="383" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="398" y="1247.25">6</text>
+</g>
+<g><title>7 gpio[5]</title>
+<rect x="439" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="454" y="1247.25">7</text>
+</g>
+<g><title>8 gpio[6]</title>
+<rect x="495" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="510" y="1247.25">8</text>
+</g>
+<g><title>9 VDD</title>
+<rect x="551" y="1180.5" width="30" height="119.5" fill="#253b53"/>
+<text class="" x="566" y="1247.25">9</text>
+</g>
+<g><title>10 VSS</title>
+<rect x="607" y="1180.5" width="30" height="119.5" fill="#253b53"/>
+<text class="" x="622" y="1247.25">10</text>
+</g>
+<g><title>11 VSSIO</title>
+<rect x="663" y="1180.5" width="30" height="119.5" fill="#253b53"/>
+<text class="" x="678" y="1247.25">11</text>
+</g>
+<g><title>12 VDDIO</title>
+<rect x="719" y="1180.5" width="30" height="119.5" fill="#253b53"/>
+<text class="" x="734" y="1247.25">12</text>
+</g>
+<g><title>13 gpio[7]</title>
+<rect x="775" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="790" y="1247.25">13</text>
+</g>
+<g><title>14 gpio[8]</title>
+<rect x="835" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="850" y="1247.25">14</text>
+</g>
+<g><title>15 gpio[9]</title>
+<rect x="891" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="906" y="1247.25">15</text>
+</g>
+<g><title>16 gpio[10]</title>
+<rect x="947" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="962" y="1247.25">16</text>
+</g>
+<g><title>17 gpio[11]</title>
+<rect x="1003" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="1018" y="1247.25">17</text>
+</g>
+<g><title>18 gpio[12]</title>
+<rect x="1059" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="1074" y="1247.25">18</text>
+</g>
+<g><title>19 gpio[13]</title>
+<rect x="1115" y="1180.5" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="1130" y="1247.25">19</text>
+</g>
+<g><title>22 gpio[14]</title>
+<rect x="1180.5" y="1111" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="1133">22</text>
+</g>
+<g><title>23 gpio[15]</title>
+<rect x="1180.5" y="1055" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="1077">23</text>
+</g>
+<g><title>24 gpio[16]</title>
+<rect x="1180.5" y="999" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="1021">24</text>
+</g>
+<g><title>25 gpio[17]</title>
+<rect x="1180.5" y="943" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="965">25</text>
+</g>
+<g><title>26 gpio[18]</title>
+<rect x="1180.5" y="887" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="909">26</text>
+</g>
+<g><title>27 gpio[19]</title>
+<rect x="1180.5" y="831" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="853">27</text>
+</g>
+<g><title>28 gpio[20]</title>
+<rect x="1180.5" y="775" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="797">28</text>
+</g>
+<g><title>29 VDDIO</title>
+<rect x="1180.5" y="719" width="119.5" height="30" fill="#253b53"/>
+<text class="" x="1240.25" y="741">29</text>
+</g>
+<g><title>30 VSSIO</title>
+<rect x="1180.5" y="663" width="119.5" height="30" fill="#253b53"/>
+<text class="" x="1240.25" y="685">30</text>
+</g>
+<g><title>31 VSS</title>
+<rect x="1180.5" y="607" width="119.5" height="30" fill="#253b53"/>
+<text class="" x="1240.25" y="629">31</text>
+</g>
+<g><title>32 VDD</title>
+<rect x="1180.5" y="551" width="119.5" height="30" fill="#253b53"/>
+<text class="" x="1240.25" y="573">32</text>
+</g>
+<g><title>33 gpio[21]</title>
+<rect x="1180.5" y="495" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="517">33</text>
+</g>
+<g><title>34 gpio[22]</title>
+<rect x="1180.5" y="439" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="461">34</text>
+</g>
+<g><title>35 gpio[23]</title>
+<rect x="1180.5" y="383" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="405">35</text>
+</g>
+<g><title>36 gpio[24]</title>
+<rect x="1180.5" y="327" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="349">36</text>
+</g>
+<g><title>37 gpio[25]</title>
+<rect x="1180.5" y="271" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="293">37</text>
+</g>
+<g><title>38 gpio[26]</title>
+<rect x="1180.5" y="215" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="237">38</text>
+</g>
+<g><title>39 gpio[27]</title>
+<rect x="1180.5" y="159" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="1240.25" y="181">39</text>
+</g>
+<g><title>42 gpio[28]</title>
+<rect x="1111" y="0" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="1126" y="66.75">42</text>
+</g>
+<g><title>43 gpio[29]</title>
+<rect x="1055" y="0" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="1070" y="66.75">43</text>
+</g>
+<g><title>44 gpio[30]</title>
+<rect x="999" y="0" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="1014" y="66.75">44</text>
+</g>
+<g><title>45 gpio[31]</title>
+<rect x="943" y="0" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="958" y="66.75">45</text>
+</g>
+<g><title>46 gpio[32]</title>
+<rect x="887" y="0" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="902" y="66.75">46</text>
+</g>
+<g><title>47 gpio[33]</title>
+<rect x="831" y="0" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="846" y="66.75">47</text>
+</g>
+<g><title>48 gpio[34]</title>
+<rect x="775" y="0" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="790" y="66.75">48</text>
+</g>
+<g><title>49 VDDIO</title>
+<rect x="719" y="0" width="30" height="119.5" fill="#253b53"/>
+<text class="" x="734" y="66.75">49</text>
+</g>
+<g><title>50 VSSIO</title>
+<rect x="663" y="0" width="30" height="119.5" fill="#253b53"/>
+<text class="" x="678" y="66.75">50</text>
+</g>
+<g><title>51 VSS</title>
+<rect x="607" y="0" width="30" height="119.5" fill="#253b53"/>
+<text class="" x="622" y="66.75">51</text>
+</g>
+<g><title>52 VDD</title>
+<rect x="551" y="0" width="30" height="119.5" fill="#253b53"/>
+<text class="" x="566" y="66.75">52</text>
+</g>
+<g><title>53 gpio[35]</title>
+<rect x="495" y="0" width="30" height="119.5" fill="#177f72"/>
+<text class="" x="510" y="66.75">53</text>
+</g>
+<g><title>54 flash_dq[0]</title>
+<rect x="439" y="0" width="30" height="119.5" fill="#e7903e"/>
+<text class="" x="454" y="66.75">54</text>
+</g>
+<g><title>55 flash_dq[1]</title>
+<rect x="383" y="0" width="30" height="119.5" fill="#e7903e"/>
+<text class="" x="398" y="66.75">55</text>
+</g>
+<g><title>56 flash_dq[2]</title>
+<rect x="327" y="0" width="30" height="119.5" fill="#e7903e"/>
+<text class="" x="342" y="66.75">56</text>
+</g>
+<g><title>57 flash_dq[3]</title>
+<rect x="271" y="0" width="30" height="119.5" fill="#e7903e"/>
+<text class="" x="286" y="66.75">57</text>
+</g>
+<g><title>58 flash_sck</title>
+<rect x="215" y="0" width="30" height="119.5" fill="#e7903e"/>
+<text class="" x="230" y="66.75">58</text>
+</g>
+<g><title>59 flash_csn</title>
+<rect x="159" y="0" width="30" height="119.5" fill="#e7903e"/>
+<text class="" x="174" y="66.75">59</text>
+</g>
+<g><title>62 gpio[36]</title>
+<rect x="0" y="159" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="59.75" y="181">62</text>
+</g>
+<g><title>63 gpio[37]</title>
+<rect x="0" y="215" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="59.75" y="237">63</text>
+</g>
+<g><title>64 gpio[38]</title>
+<rect x="0" y="271" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="59.75" y="293">64</text>
+</g>
+<g><title>65 gpio[39]</title>
+<rect x="0" y="327" width="119.5" height="30" fill="#177f72"/>
+<text class="" x="59.75" y="349">65</text>
+</g>
+<g><title>66 spi2_csn</title>
+<rect x="0" y="383" width="119.5" height="30" fill="#6351a3"/>
+<text class="" x="59.75" y="405">66</text>
+</g>
+<g><title>67 spi1_csn</title>
+<rect x="0" y="439" width="119.5" height="30" fill="#6351a3"/>
+<text class="" x="59.75" y="461">67</text>
+</g>
+<g><title>68 bkin</title>
+<rect x="0" y="495" width="119.5" height="30" fill="#6351a3"/>
+<text class="" x="59.75" y="517">68</text>
+</g>
+<g><title>69 VDD</title>
+<rect x="0" y="551" width="119.5" height="30" fill="#253b53"/>
+<text class="" x="59.75" y="573">69</text>
+</g>
+<g><title>70 VSS</title>
+<rect x="0" y="607" width="119.5" height="30" fill="#253b53"/>
+<text class="" x="59.75" y="629">70</text>
+</g>
+<g><title>71 VSSIO</title>
+<rect x="0" y="663" width="119.5" height="30" fill="#253b53"/>
+<text class="" x="59.75" y="685">71</text>
+</g>
+<g><title>72 VDDIO</title>
+<rect x="0" y="719" width="119.5" height="30" fill="#253b53"/>
+<text class="" x="59.75" y="741">72</text>
+</g>
+<g><title>73 tamper</title>
+<rect x="0" y="775" width="119.5" height="30" fill="#6351a3"/>
+<text class="" x="59.75" y="797">73</text>
+</g>
+<g><title>74 boot0</title>
+<rect x="0" y="831" width="119.5" height="30" fill="#6351a3"/>
+<text class="" x="59.75" y="853">74</text>
+</g>
+<g><title>75 pll_mode</title>
+<rect x="0" y="887" width="119.5" height="30" fill="#6351a3"/>
+<text class="" x="59.75" y="909">75</text>
+</g>
+<g><title>76 nrst_n</title>
+<rect x="0" y="943" width="119.5" height="30" fill="#6351a3"/>
+<text class="" x="59.75" y="965">76</text>
+</g>
+<g><title>77 por_n</title>
+<rect x="0" y="999" width="119.5" height="30" fill="#6351a3"/>
+<text class="" x="59.75" y="1021">77</text>
+</g>
+<g><title>78 lsi</title>
+<rect x="0" y="1055" width="119.5" height="30" fill="#6351a3"/>
+<text class="" x="59.75" y="1077">78</text>
+</g>
+<g><title>79 clkin</title>
+<rect x="0" y="1096" width="119.5" height="60" fill="#6351a3"/>
+<text class="" x="59.75" y="1133">79</text>
+</g>
+<g opacity="0.85">
+<rect x="395" y="574" width="510" height="152" fill="#f4f8fa"/>
+</g>
+<text class="label" x="650" y="629">ECOS32V003   /   ICS55</text>
+<text class="label" x="650" y="674">1300 µm × 1300 µm   /   52.3%</text>
+</svg>

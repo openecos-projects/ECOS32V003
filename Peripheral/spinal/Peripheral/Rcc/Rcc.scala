@@ -40,7 +40,9 @@ case class RccDriver() extends BlackBox {
 
 /** Always clocked by the reference clock. resetn is the cold reset input. */
 case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = true,
-                       gateCount: Int = RccMap.count, withIwdg: Boolean = false) extends Component {
+                       gateCount: Int = RccMap.count, withIwdg: Boolean = false,
+                       withStrap: Boolean = false) extends Component {
+  require(!(withStrap && withPllControl))
   import RccMap.{count => _, _}
   private val count = gateCount
   require(count >= 8 && count <= 32)
@@ -54,6 +56,7 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
     val access, keepRunning, resetBlock = in Bits(count bits)
     val dmaActive = in Bool()
     val cpuIdle, wake, pllLock = in Bool()
+    val pllMode = withStrap generate (in Bool())
     val systemResetn, sleepGrant, pllEnable = out Bool()
     val clocks, resetnOut, running = out Bits(count bits)
   }
@@ -206,9 +209,12 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
       is(23) { readValue := B(all,32 bits) }
       is(11) { readValue := B(0x52430100L,32 bits) }
       is(12) { readValue := B(refDomain.frequency.getValue.toLong,32 bits) }
+      // Board strap, never a claim of analog lock. Clock selection is static through POR.
+      if (withStrap) is(13) { readValue := (B(1,1 bits) ## io.pllMode).resized }
     }
     when(a.ar.fire) {
-      val readable = legal(a.ar.addr) || a.ar.addr === base + 0x30 ||
+      val strapRead = if (withStrap) a.ar.addr === base + 0x34 else False
+      val readable = legal(a.ar.addr) || strapRead || a.ar.addr === base + 0x30 ||
         (a.ar.addr >= base+0x40 && a.ar.addr <= base+0x5c && a.ar.addr(1 downto 0) === 0)
       rValid := True; rError := !readable
       rData := Mux(readable, readValue, B(0,32 bits))
