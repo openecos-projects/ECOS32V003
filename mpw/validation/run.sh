@@ -14,7 +14,7 @@ run_test() {
   if ((rc)); then tail -25 "$out/$key.log" >&2; return "$rc"; fi
 }
 (
-  source Peripheral/spinal/target/atim-tools/pr-env
+  source mpw/env.sh
   run_test prepare mpw/prepare.sh
   run_test pll mpw/validation/pll.sh
   run_test sram mpw/validation/sram.sh
@@ -40,7 +40,8 @@ run_test() {
 )
 # Compatibility fixtures from before the MPW top still cover the loader and bus faults.
 (
-  source Peripheral/spinal/target/mpc/env
+  source mpw/env.sh
+  if [[ -f Peripheral/spinal/target/mpc/env ]]; then source Peripheral/spinal/target/mpc/env; fi
   run_test legacy-prepare mpc/prepare.sh
   run_test legacy-check mpc/check.sh
   run_test backup Peripheral/spinal/Soc/test/backup.sh

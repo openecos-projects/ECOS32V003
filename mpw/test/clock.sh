@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eo pipefail
 cd "$(dirname "$0")/../.."
-source Peripheral/spinal/target/atim-tools/pr-env
+source mpw/env.sh
 export TMPDIR="$PWD/Peripheral/spinal/target/mpw/clock"
 mkdir -p "$TMPDIR"
 pll=Peripheral/spinal/target/mpw/pll/verilog/PLL_TOP.behavioral.v

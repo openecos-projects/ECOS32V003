@@ -1,0 +1,16 @@
+# Local STA, Python and RTL generation outputs
+/.history_sta
+/verilog/
+/simWorkspace/
+__pycache__/
+*.pyc
+# Keep physical workspaces and transfer snapshots out of the public repo.
+/ECOS32V003-handoff/
+*.def.gz
+*.v.gz
+*.spef
+*.spef.gz
+*.gds
+*.gds.gz
+*.vcd
+*.fst

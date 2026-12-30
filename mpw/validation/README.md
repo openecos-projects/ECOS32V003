@@ -1,5 +1,7 @@
 # ECOS32V003 数字系统和官方宏验证
 
+换机请先阅读[仓库首页](../../README.md)。已有快照可以从 `preplace` 或 `rcx` 开始。重新生成的 Floorplan 请用 `--fresh` 校验本次输入。
+
 本轮固定已有 MPW 功能和时钟配置。外部提供 POR、NRST、LSI 和参考时钟。保留两块 OpenECOS SRAM、`PLL_V02p2` 以及 ICS55 标准单元和 IO 库。与 [A-IP](aip.md) 的接口只做只读核对。ADC、TouchKey、USB 跑数字对端测试，不将其模拟部分计入本轮通过项。
 
 ## 两种启动配置
@@ -60,8 +62,7 @@ mpw/validation/run.sh
 只验证无 ROM 宏的启动和官方 PLL、SRAM 时，可直接使用以下子集。
 
 ```bash
-source Peripheral/spinal/target/atim-tools/pr-env
-export ECC_PDK_ROOT=$HOME/PDK/icsprout55-pdk
+source mpw/env.sh
 mpw/validation/boot.sh
 mpw/validation/pll.sh
 mpw/validation/sram.sh
@@ -75,16 +76,11 @@ PLL_MODE=1 mpw/test/isp.sh --logic
 使用与 `mpw/reports/die1400.json` 匹配的原始 `post_floorplan` 工作区及其对应的原始 `rtl/` 快照。`continue.py` 核对 DEF、RTL 和时序文件，并给 5 个数字角显式绑定 IO、存储和 PLL 视图。PLL 缺 −40°C 慢角和 125°C 快角专用库，WCL/ML 暂复用 max/min 管脚视图。缺失的 PLL 内部时序弧仍然缺失。工具使用固定的官方发行包和 SHA-256，`tools.sh` 只向本地 `target/` 安装。关闭离线回放数据捕获，保留步骤日志和检查。最初填充阶段附带时钟树可视化的 RCX 进程收到 SIGKILL。复测设置 `geometry.clock_tree=false`，填充、LVS、DRC、天线和 LEC 通过。正式 RCX 单独执行，未以可视化结果代替。
 
 ```bash
-source Peripheral/spinal/target/mpc/env
-root=$PWD
-cd Peripheral/spinal/target/dma/ecc
-source setup
-cd "$root"
-mpw/validation/tools.sh
-source Peripheral/spinal/target/mpw/validation/tools/env
-run=$(mktemp -d "$PWD/Peripheral/spinal/target/validation-XXXXXX")
-fp=$PWD/Peripheral/spinal/target/mpw/work-t37g/a/f1400
-python3 -B mpw/validation/continue.py "$fp" "$run/backend"
+source mpw/env.sh
+# 先加载 ECC 工具链并按首页步骤准备工作区。fp 指向新建工程的 default 目录。
+fp="$run/chip/default"
+python3 -B mpw/validation/continue.py "$fp" "$run/backend" --fresh --to diff_sizing
+python3 -B mpw/validation/checkpoint.py "$run/backend/flow" diff_sizing tree
 ```
 
 如果时序驱动布局的在线图数据超过本机内存，在 `preplace` 状态为 `Success` 后可单独运行下列诊断。该模式以 CPU 做放置，关闭放置过程的时序目标。`checkpoint.py` 要求来源步骤已成功且 DEF 审计通过。直接从放置进入 CTS 的试验未执行 `diff_sizing`，须单列，不能用作完整流程签核。

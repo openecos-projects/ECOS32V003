@@ -1,6 +1,6 @@
 # OpenECOS PLL_TOP 独立验证
 
-在仓库根目录运行 `mpw/validation/pll.sh`。使用已准备好的 `Peripheral/spinal/target/mpw/pll` 中的 `PLL_V02p2`，脚本自行加载 `Peripheral/spinal/target/atim-tools/pr-env`。需要 Python 3、Icarus Verilog 和 GNU coreutils。仿真文件 `pll.vvp` 和日志 `pll.log` 位于 `Peripheral/spinal/target/mpw/validation/pll/`。不调用 `mpw/test/clock.sh`。
+在仓库根目录运行 `mpw/validation/pll.sh`。使用已准备好的 `Peripheral/spinal/target/mpw/pll` 中的 `PLL_V02p2`，脚本自行加载 `mpw/env.sh`。需要 Python 3、Icarus Verilog 和 GNU coreutils。仿真文件 `pll.vvp` 和日志 `pll.log` 位于 `Peripheral/spinal/target/mpw/validation/pll/`。不调用 `mpw/test/clock.sh`。
 
 本次实跑通过。脚本先按 `mpw/pll.sha256` 核验 7 个文件，检查视图，单独编译黑盒，再用原厂行为模型运行 `pll_tb.sv`。成功时可见 `PASS PLL_TOP views`、`PASS PLL_TOP regression` 且脚本退出码为 0。负例会触发厂商的 `[WARNING]` 和 `[ERROR]`，脚本要求恰好 6 次非法启动配置、1 次非法在线重配，其他 `[ERROR]` 会导致失败。仿真时间上限为 200 µs，外部超时为 20 秒。
 

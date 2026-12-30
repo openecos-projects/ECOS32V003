@@ -11,7 +11,7 @@ import sys
 
 cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument('workspace',type=Path)
-cli.add_argument('stage',choices=['placement','cts','legalization','routing','filler'])
+cli.add_argument('stage',choices=['placement','diff_sizing','cts','legalization','routing','filler'])
 cli.add_argument('name')
 args = cli.parse_args()
 ws = args.workspace.resolve()
@@ -28,7 +28,7 @@ lef = Path(os.environ['ECC_PDK_ROOT'])/'IP/IO/lef/IC055L_GPIO3P3V_CDG_6M.lef'
 audit = Path(__file__).resolve().parents[1]/'backend/audit.py'
 report = subprocess.run([sys.executable,'-B',audit,layout,'--bond',bond,'--lef',lef],stdout=subprocess.PIPE,check=True)
 assert json.loads(report.stdout)['ok']
-next_step = {'placement':'cts','cts':'legalization','legalization':'routing','routing':'filler','filler':'lvs'}[args.stage]
+next_step = {'placement':'cts','diff_sizing':'cts','cts':'legalization','legalization':'routing','routing':'filler','filler':'lvs'}[args.stage]
 # Work in a separate project. Never rewrite the source manifest or current workspace.
 target = project.parent/args.name
 target.mkdir(exist_ok=False)
@@ -36,7 +36,7 @@ target.mkdir(exist_ok=False)
 for item in ['rtl','process','io.json','ring.txt','bond.csv']:
     (target/item).symlink_to(project/item)
 timing = (project/'timing.toml').read_text()
-if args.stage == 'placement':
+if args.stage in ('placement','diff_sizing'):
     # The two clock roots stop at the static mux in iCTS. Explicitly start a
     # subtree there and verify all three memory clock sinks in the CTS report.
     with gzip.open(netlist,'rt') as stream:

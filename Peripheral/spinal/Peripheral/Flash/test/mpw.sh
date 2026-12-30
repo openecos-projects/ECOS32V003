@@ -2,7 +2,7 @@
 # Standalone 100 MHz Flash RTL only. Uses the same local environment as MPW builds.
 set -eo pipefail
 cd "$(dirname "$0")/../../../../.."
-source Peripheral/spinal/target/atim-tools/pr-env
+source mpw/env.sh
 set -u
 cd Peripheral/spinal
 out=target/mpw/flash

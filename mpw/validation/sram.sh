@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eo pipefail
 cd "$(dirname "$0")/../.."
-source Peripheral/spinal/target/atim-tools/pr-env
+source mpw/env.sh
 set -u
 base=$PWD/Peripheral/spinal/target/mpw/validation/sram
 mkdir -p "$base"

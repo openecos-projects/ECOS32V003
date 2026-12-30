@@ -6,7 +6,7 @@
 mpw/validation/sram.sh
 ```
 
-脚本加载 `Peripheral/spinal/target/atim-tools/pr-env`，使用 Bash、常用系统命令、Python 3 标准库及 Icarus Verilog 的 `iverilog` 和 `vvp`。需要 `Ecosip/ics55_ecos_sram_{2048,3072}x32_m8` 中已有的 LEF、Liberty 和 Verilog 视图。无需 GDS、联网或重新执行 prepare。每次在 `Peripheral/spinal/target/mpw/validation/sram` 下创建独立临时目录，退出时删除该目录。两个深度并行运行，日志可按深度区分。全部检查通过时返回 0。
+脚本加载 `mpw/env.sh`，使用 Bash、常用系统命令、Python 3 标准库及 Icarus Verilog 的 `iverilog` 和 `vvp`。需要 `Ecosip/ics55_ecos_sram_{2048,3072}x32_m8` 中已有的 LEF、Liberty 和 Verilog 视图。无需 GDS、联网或重新执行 prepare。每次在 `Peripheral/spinal/target/mpw/validation/sram` 下创建独立临时目录，退出时删除该目录。两个深度并行运行，日志可按深度区分。全部检查通过时返回 0。
 
 ## 视图核对
 
