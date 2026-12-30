@@ -93,7 +93,10 @@ task automatic verify_memory;
     load(RAM+'h2000,1,'hffa5ff00,0);
     load(RAM-4,1,0,3); load('h40002000,1,0,3);
     load(RAM,1,'ha5a50000,0); load(RAM+'h4ffc,1,'ha5a54ffc,0);
-    load('h40007000,1,0,3); // SysTick is reserved
+    load('h40007000,1,0,0);load('h40007014,1,0,2);
+    load('h4000b008,1,4095,0);store('h4000b008,1,1,15,2);
+    load('h40017000,1,'h534f4345,0);store('h40017000,1,-1,15,2);
+    load('h40017028,1,0,0);load('h40017034,1,0,2);
     store('h40010000,1,'h01020304,15,0);load('h40010000,1,'h01020304,0);
     store('h40010000,1,0,15,0);
     load('h40010014,1,0,2);store('h40010014,1,0,15,2);

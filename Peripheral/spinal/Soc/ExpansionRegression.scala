@@ -19,6 +19,6 @@ object ExpansionRegression extends App {
     cfg.generateVerilog(DmaController(expanded=true))
     cfg.generateVerilog(AxiLite4Mux(0,Resources.mux(40,expanded=true)))
     cfg.generateVerilog(IrqGroups())
-    cfg.generateVerilog(CPU_TEST.peripheral.Event.AxiLite4Event(expanded=true))
+    cfg.generateVerilog(CPU_TEST.peripheral.Event.AxiLite4Event(expanded=true, withExti=true))
   }
 }

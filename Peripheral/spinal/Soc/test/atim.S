@@ -59,6 +59,7 @@ _start:
   .include "extended.S"
   .include "system.S"
   .include "gpio40.S"
+  .include "sys.S"
 .ifdef DMA_TEST
   .include "multi.S"
 .endif

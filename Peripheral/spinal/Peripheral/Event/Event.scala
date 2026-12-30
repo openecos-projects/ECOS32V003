@@ -25,7 +25,7 @@ case class AxiLite4Event(base: BigInt = EventMap.base, expanded: Boolean = false
     val axi = slave(AxiLite4(PeripheralConfig.Axi4LiteCfg))
     val rise, fall = in Bits(pins bits)
     val trgo, pulseMode = in Bits(timersCount bits)
-    val exti = withExti generate in Bits(16 bits)
+    val exti = withExti generate (in Bits(16 bits))
     val events = out Bits(sinks bits)
   }
   val a = io.axi

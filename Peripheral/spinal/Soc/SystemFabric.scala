@@ -14,7 +14,7 @@ object SystemMap {
   val mmio = SizeMapping(Resources.base, Resources.size)
   val dmaBase = 0x40002000L
   val gtimBase = 0x40004000L
-  val atimBase = 0x40008000L // 0x40007000 reserved for SysTick
+  val atimBase = 0x40008000L
   val regions = Seq(bank0, flash, mmio, bank1)
   // Only CPU traffic is routed here. The bridge rejects holes in this aperture.
   val bootRom = SizeMapping(0x1fff0000L, 4096)

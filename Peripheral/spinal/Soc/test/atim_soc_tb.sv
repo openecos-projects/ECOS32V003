@@ -245,11 +245,11 @@ module atim_soc_tb;
     previous=pads[0];
   end
 `ifndef SECOND_MASTER
-  bit [18:1] realSources;
+  bit [31:1] realSources;
   integer periodicG=0,periodicA=0,periodicD=0;
   always @(posedge clk) begin
     if(dut.rcc_systemResetn===1) begin
-      for(integer source=1;source<=18;source++) if(dut.irq_sources[source]===1) realSources[source]=1;
+      for(integer source=1;source<=31;source++) if(dut.irq_sources[source]===1) realSources[source]=1;
     end
     if(stage===55) begin
       if(dut.gtim_trgo) periodicG++;
@@ -310,8 +310,8 @@ module atim_soc_tb;
 `ifndef SECOND_MASTER
     if(dut.fabric.sram0.ram.mem[1]!==6 || !i2cDone || completions!=64 || !faultsChecked)
       $fatal(1,"DMA test incomplete");
-    if(realSources!==18'h3ffff || periodicD<32) $fatal(1,"missing IRQ sources %h or cascade",~realSources);
-    $display("PASS all 18 real PLIC sources, nested GTIM/UART, eight DMA claims");
+    if(realSources!==31'h7fffffff || periodicD<32) $fatal(1,"missing IRQ sources %h or cascade",~realSources);
+    $display("PASS PLIC IDs 1..31 including groups, EXTI and SysTick, nested GTIM/UART, eight DMA claims");
     $display("PASS HW DMA: SRAM, UART, SPI, I2C, ATIM DMAR, GTIM, XIP and CPU interrupt");
 `endif
     $display("PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=%0.2f cycles=%0d",halfPeriod,cycles);

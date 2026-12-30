@@ -40,7 +40,7 @@ case class RccDriver() extends BlackBox {
 
 /** Always clocked by the reference clock. resetn is the cold reset input. */
 case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = true,
-                       gateCount: Int = RccMap.count) extends Component {
+                       gateCount: Int = RccMap.count, withIwdg: Boolean = false) extends Component {
   import RccMap.{count => _, _}
   private val count = gateCount
   require(count >= 8 && count <= 32)
@@ -50,6 +50,7 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
   val io = new Bundle {
     val axi = slave(AxiLite4(PeripheralConfig.Axi4LiteCfg))
     val externalReset, watchdogReset = in Bool()
+    val iwdgReset = withIwdg generate (in Bool())
     val access, keepRunning, resetBlock = in Bits(count bits)
     val dmaActive = in Bool()
     val cpuIdle, wake, pllLock = in Bool()
@@ -70,10 +71,11 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
   val coldOk = released(refDomain.isResetActive)
   val extOk = released(io.externalReset || refDomain.isResetActive)
   val wdOk = released(io.watchdogReset || refDomain.isResetActive)
+  val independentOk = if (withIwdg) released(io.iwdgReset || refDomain.isResetActive) else True
   val alwaysOn = refDomain.copy(reset = coldOk)
   val softFire, clearCause = Bool()
   val retained = new ClockingArea(alwaysOn) {
-    val cause = Reg(Bits(4 bits)) init 1
+    val cause = Reg(Bits(5 bits)) init 1
     val stretch = Reg(Bits(4 bits)) init 0
     stretch := (stretch |>> 1)
     when(softFire) { stretch := B"1111" }
@@ -81,8 +83,9 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
     when(!extOk) { cause(1) := True }
     when(!wdOk) { cause(2) := True }
     when(softFire) { cause(3) := True }
+    when(!independentOk) { cause(4) := True }
   }
-  val systemOk = released(!coldOk || !extOk || !wdOk || retained.stretch(0))
+  val systemOk = released(!coldOk || !extOk || !wdOk || !independentOk || retained.stretch(0))
   def drive(value: Bool): Bool = {
     val driver = RccDriver()
     driver.io.A := value

@@ -12,6 +12,8 @@ import CPU_TEST.peripheral.Event.{AxiLite4Event, EventMap}
 import CPU_TEST.peripheral.Gtim.AxiLite4Gtim
 import CPU_TEST.peripheral.Exti.AxiLite4Exti
 import CPU_TEST.peripheral.I2c.AxiLite4I2c
+import CPU_TEST.peripheral.Iwdg.{AxiLite4Iwdg, IwdgMap}
+import CPU_TEST.peripheral.SysControl.{AxiLite4SysInfo,AxiLite4SysTick}
 import CPU_TEST.peripheral.Mux.AxiLite4Mux
 import CPU_TEST.peripheral.Spi.AxiLite4Spi
 import CPU_TEST.peripheral.Rcc.{AxiLite4Rcc, RccMap, RccPort}
@@ -24,7 +26,9 @@ import spinal.lib.bus.amba4.axilite.AxiLite4Utils._
 import spinal.lib.bus.misc.SizeMapping
 
 /** The optional second initiator port is only exposed by the integration test top. */
-case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false) extends Component {
+case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
+               externalLsi: Boolean = false, uid: Option[BigInt] = None) extends Component {
+  require(!frameClock || !externalLsi, "MPC only supplies the slot clock")
   val gpioLen = 40
   private val gateCount = 17
   noIoPrefix()
@@ -32,13 +36,15 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false) ext
     val flash = AxiFlashIo()
     val gpio = Dio(gpioLen)
     val boot0 = in Bool()
+    val lsi = externalLsi generate (in Bool())
     val bkin = frameClock generate (in Bool())
     val slaveCsn = frameClock generate (in Bool())
     val slaveCsn2 = frameClock generate (in Bool())
     val dma = withTestMaster generate slave(Axi4(SystemMap.initiator))
   }
 
-  val rcc = AxiLite4Rcc(withPllControl = !frameClock, gateCount = gateCount)
+  val resetn = ClockDomain.current.readResetWire
+  val rcc = AxiLite4Rcc(withPllControl = !frameClock, gateCount = gateCount, withIwdg=true)
   // The current package supplies one reference clock and a combined POR/reset pin.
   // Cold reset only: the request survives the system reset it causes.
   val watchdogRequest = RegInit(False)
@@ -66,7 +72,12 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false) ext
   val gtimBase = SystemMap.gtimBase
   val spiBase  = 0x40005000L
   val i2cBase  = 0x40006000L
-  // Leave 0x40007000 free for SysTick.
+  val systick = AxiLite4SysTick()
+  val info = AxiLite4SysInfo(uidValid=uid.nonEmpty, uid=uid.getOrElse(BigInt(0)), externalLsi=externalLsi)
+  val iwdg = AxiLite4Iwdg(externalLsi)
+  if (externalLsi) iwdg.io.lsi := io.lsi
+  iwdg.io.coldResetn := resetn
+  rcc.io.iwdgReset := iwdg.io.trip
   val atimBase = SystemMap.atimBase
   val gpioCtrl = domains(RccMap.Gpio)(AxiLite4Gpio(gpioBase, 16, withInterrupt = true, withEvents = true).setDefinitionName("AxiLiteGpio"))
   val gpioB = domains(8)(AxiLite4Gpio(Resources.gpioB, 16, withEvents = true))
@@ -103,7 +114,7 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false) ext
   val legacyIrqs = wwdg.io.irq ## dmaIrqs ## atim.io.irqTriggerCom ## atim.io.irqCC ##
     atim.io.irqUpdate ## atim.io.irqBreak ## i2c.io.irq ## spi.io.irq ##
     gtim.io.irq ## uartCtrl.io.irq ## gpioCtrl.io.irq ## False
-  val highIrqs = gpioC.io.irq ## gpioB.io.irq ## False ## groups.io.irq
+  val highIrqs = gpioC.io.irq ## gpioB.io.irq ## systick.io.irq ## groups.io.irq
   val extraIrqs = gtim3.io.irq ## gtim2.io.irq ## i2c2.io.irq ## spi2.io.irq ## uart3.io.irq ## uart2.io.irq
   irq.io.sources := highIrqs ## extraIrqs ## legacyIrqs
   cpu.io.clint_sip := irq.io.sip
@@ -215,7 +226,8 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false) ext
     base -> guard.bus
   } :+ (RccMap.base -> rcc.io.axi) :+ (WwdgMap.base -> wwdg.io.axi) :+ (CrcMap.base -> crc.io.axi) :+
     (EventMap.base -> matrix.io.axi) :+ (FlashProgram.base -> flashCtrl.io.ctrl) :+
-    (Resources.irqGroup -> groups.io.axi)
+    (Resources.irqGroup -> groups.io.axi) :+ (Resources.page(7) -> systick.io.axi) :+
+    (Resources.info -> info.io.axi) :+ (IwdgMap.base -> iwdg.io.axi)
   require(peripherals.map(_._1).distinct.size == peripherals.size)
   require(peripherals.forall { case (base,_) => base % 4096 == 0 && base >= mmio.base && base <= mmio.end })
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
@@ -309,6 +321,7 @@ object GenerateSocRegression extends App {
       targetDirectory = s"target/atim-soc/$mhz")
     cfg.generateVerilog(Soc())
     cfg.generateVerilog(Soc(withTestMaster = true).setDefinitionName("SocWithMaster"))
+    if (mhz == 100) cfg.generateVerilog(Soc(externalLsi=true).setDefinitionName("SocWithLsi"))
   }
 }
 
