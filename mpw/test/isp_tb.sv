@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module isp_tb;
+module isp_tb #(parameter bit PLL=0);
   localparam realtime BIT_NS = 1.0e9 / 115200;
   localparam integer SIZE = `IMAGE_BYTES;
   reg [7:0] packet [0:SIZE+11];
@@ -8,11 +8,11 @@ module isp_tb;
   wire [3:0] flash_dq;
   wire flash_sck, flash_csn;
   wire tx = gpio[0];
-  always #5 clkin = ~clkin;
+  always #(PLL ? 20 : 5) clkin = ~clkin;
   always #12500 lsi = ~lsi;
 
   ChipTop dut(.clkin(clkin), .lsi(lsi), .por_n(por_n), .nrst_n(nrst_n),
-              .pll_mode(1'b0), .boot0(1'b1), .tamper(1'b0), .bkin(1'b0),
+              .pll_mode(PLL), .boot0(1'b1), .tamper(1'b0), .bkin(1'b0),
               .spi1_csn(1'b1), .spi2_csn(1'b1), .gpio(gpio),
               .flash_dq(flash_dq), .flash_sck(flash_sck), .flash_csn(flash_csn));
 
@@ -85,7 +85,11 @@ module isp_tb;
     receive(8'h52);
     transfer(0);
     receive(8'h4b);
-    $display("PASS MPW UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K");
+`ifdef LOGIC_BOOT
+    $display("PASS logic ROM UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K PLL=%b",PLL);
+`else
+    $display("PASS MPW UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K PLL=%b",PLL);
+`endif
     $finish;
   end
 

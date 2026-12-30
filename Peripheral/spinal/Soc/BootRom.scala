@@ -17,23 +17,37 @@ case class EcosBootRom() extends BlackBox {
 }
 
 /** CPU-only synchronous read port. Preserve ROM output while R is stalled. */
-case class BootRom() extends Component {
+case class BootRom(image: Option[Seq[BigInt]] = None) extends Component {
   noIoPrefix()
   val io = new Bundle { val axi = slave(Axi4(SystemMap.initiator)) }
   val a = io.axi
-  val rom = EcosBootRom()
   val valid, error = RegInit(False)
   val left = Reg(UInt(8 bits)) init 0
   val live = !ClockDomain.current.isResetActive
   val bad = a.ar.len =/= 0 || a.ar.size > 2 || a.ar.burst(1)
   a.ar.ready := live && !valid
-  rom.io.CEB := !(a.ar.fire && !bad)
-  rom.io.MARE := False
-  rom.io.MAR := 0
-  rom.io.A := a.ar.addr(11 downto 2)
+  val read = a.ar.fire && !bad
+  val word = a.ar.addr(11 downto 2)
+  val payload = image match {
+    case None =>
+      val rom = EcosBootRom()
+      rom.io.CEB := !read
+      rom.io.MARE := False
+      rom.io.MAR := 0
+      rom.io.A := word
+      rom.io.Q
+    case Some(words) =>
+      require(words.nonEmpty && words.size <= 1024 && words.forall(w => w >= 0 && w.bitLength <= 32))
+      val decoded = Bits(32 bits)
+      decoded := 0
+      for ((value, index) <- words.zipWithIndex if value != 0) {
+        when(word === index) { decoded := B(value,32 bits) }
+      }
+      RegNextWhen(decoded, read)
+  }
   when(a.ar.fire) { valid := True; error := bad; left := a.ar.len }
   a.r.valid := valid
-  a.r.data := Mux(error, B(0,32 bits), rom.io.Q)
+  a.r.data := Mux(error, B(0,32 bits), payload)
   a.r.last := left === 0
   a.r.resp := error ## False
   when(a.r.fire) {

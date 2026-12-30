@@ -3,7 +3,14 @@ set -eo pipefail
 cd "$(dirname "$0")/../.."
 source Peripheral/spinal/target/atim-tools/pr-env
 set -u
-export SIM_DIR="$PWD/Peripheral/spinal/target/mpw/isp"
+case ${1:-} in
+  '') suite=mpw; expected='PASS MPW UART ISP'; export MPW_LOGIC_BOOT=0 ;;
+  --logic) suite=logic-boot; expected='PASS logic ROM UART ISP'; export MPW_LOGIC_BOOT=1 ;;
+  *) exit 2 ;;
+esac
+mode=${PLL_MODE:-0}
+case $mode in 0|1) ;; *) exit 2 ;; esac
+export SIM_DIR="$PWD/Peripheral/spinal/target/$suite/isp-$mode"
 mkdir -p "$SIM_DIR"
 export TMPDIR="$SIM_DIR"
 prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}
@@ -18,5 +25,5 @@ out = Path(sys.argv[1])
 image = (out / 'payload.bin').read_bytes()
 (out / 'packet.hex').write_text(''.join(f'{b:02x}\n' for b in header(image) + image))
 PY
-bash mpw/sim.sh isp_tb mpw/test/isp_tb.sv "-DIMAGE_BYTES=$(stat -c%s "$SIM_DIR/payload.bin")" | tee "$SIM_DIR/isp.log"
-grep -q '^PASS MPW UART ISP' "$SIM_DIR/isp.log"
+bash mpw/sim.sh isp_tb mpw/test/isp_tb.sv -Pisp_tb.PLL="$mode" "-DIMAGE_BYTES=$(stat -c%s "$SIM_DIR/payload.bin")" | tee "$SIM_DIR/isp.log"
+grep -q "^$expected .* PLL=$mode$" "$SIM_DIR/isp.log"

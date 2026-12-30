@@ -37,6 +37,11 @@ module rom_tb;
       end
       rr=1; step(); rr=0;
     end
-    $display("PASS vendor ROM 1024 words, read stalls and rejected bursts/writes"); $finish;
+`ifdef LOGIC_BOOT
+    $display("PASS logic ROM 1024 words, read stalls and rejected bursts/writes");
+`else
+    $display("PASS vendor ROM 1024 words, read stalls and rejected bursts/writes");
+`endif
+    $finish;
   end
 endmodule

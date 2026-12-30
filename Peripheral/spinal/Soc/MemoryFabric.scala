@@ -7,7 +7,7 @@ import spinal.lib.bus.amba4.axi.Axi4
 import spinal.lib.bus.misc.SizeMapping
 
 /** Shared synthesis boundary for the SoC and standalone memory-path timing checks. */
-case class MemoryFabric(withInterrupts: Boolean = false) extends Component {
+case class MemoryFabric(withInterrupts: Boolean = false, bootImage: Option[Seq[BigInt]] = None) extends Component {
   import SystemMap._
   noIoPrefix()
   private val external = Seq(flash, mmio)
@@ -18,7 +18,7 @@ case class MemoryFabric(withInterrupts: Boolean = false) extends Component {
   }
   def port(region: SizeMapping): Axi4 = io.s(external.indexOf(region))
 
-  val xbar = SystemFabric(withInterrupts)
+  val xbar = SystemFabric(withInterrupts, bootImage)
   if (withInterrupts) xbar.io.irqBus >> io.irqBus
   for (i <- io.m.indices) io.m(i) >> xbar.io.m(i)
   for (region <- external) xbar.port(region) >> port(region)
