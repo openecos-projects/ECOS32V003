@@ -24,18 +24,19 @@ module MacroTb;
   endfunction
   // Read-only flash model, QE already set. Count quad clocks after command 0xEB
   // or at the beginning of a continuous-read frame. No external memory image.
-  integer quads, count;
+  integer quads, count, serialN;
   logic [23:0] address;
   always @(posedge sck or posedge cs or posedge reset) begin
-    if(cs || reset) begin quads=0; count=0; address=0; end
+    if(cs || reset) begin quads=0; count=0; address=0; serialN=0; end
     else if(drive==15) begin
       if(quads<6) address={address[19:0],dq};
       quads++;
     end else if(quads==8) count++;
+    else serialN++;
   end
   wire [31:0] current_word=word_at({10'b0,address[23:2]}+((count-5)/8));
   // Each little-endian byte is shifted high nibble first, lowest address first.
-  wire [3:0] sample=(quads==8 && count>4) ? current_word[4*(((count-5)%8)^1)+:4] : 4'hf;
+  wire [3:0] sample=(quads==8 && count>4) ? current_word[4*(((count-5)%8)^1)+:4] : (serialN==15 ? 4'hf : 4'hd); // SR1.WIP=0, SR2.QE=1
   wire data_phase=!reset && !cs && quads==8 && count>4;
   wire status_phase=!reset && !cs && quads==0 && !drive[1];
   assign test_io_oe={78'b0,3'b111,14'b0,{2{data_phase}},6'b0,data_phase|status_phase,data_phase,4'b0};

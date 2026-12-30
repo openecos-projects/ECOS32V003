@@ -21,6 +21,8 @@ case class FlashDriver(pins: QspiMaster, enabled: Bool) extends Area {
   def dr_read_data(): Bits = { consume := True; phy.dr_wr_rdata() }
 
   private val quad, crm = RegInit(False)
+  private val failed = RegInit(False)
+  def dr_failed(): Bool = failed
   private def serial(bits: Bits, clocks: Int): Unit = phy.dr_wr_req(bits, clocks, QspiMode.Spi, true)
   private def receive(): Unit = {
     when(quad) { phy.dr_wr_req(0,8,QspiMode.Qspi,false) }
@@ -29,25 +31,32 @@ case class FlashDriver(pins: QspiMaster, enabled: Bool) extends Area {
   private val fsm = new StateMachine {
     val ready, header, address, dummy, data, finish, pause = new State
     val init = new State with EntryPoint
-    val stage = Reg(UInt(2 bits)) init 0
+    val stage = Reg(UInt(3 bits)) init 0
+    // At least one second even at the maximum slot frequency (16 clocks/poll).
+    val polls = Reg(UInt(log2Up(hz / 16 + 1) bits)) init 0
     val issued = RegInit(False)
     // A non-writing FF escape releases a possible continuous-read session
     // before reset. Leave SR1/SR2 and the block protection bits untouched.
     init.whenIsActive {
       when(remaining =/= 0) { remaining := remaining - 1 }
-      .elsewhen(enabled && !issued) {
+      .elsewhen(enabled && !issued && !failed) {
         phy.dr_io_cs(False)
         switch(stage) {
           is(0) { phy.dr_wr_req(B(0xffffffffL,32 bits),8,QspiMode.Qspi,true) }
-          is(1) { serial(B(0x66,8 bits),8) }
-          is(2) { serial(B(0x99,8 bits),8) }
-          is(3) { serial(B(0x3500,16 bits),16) }
+          is(1) { serial(B(0xab,8 bits),8) } // release deep power-down
+          is(2) { serial(B(0x0500,16 bits),16) } // never reset a busy NOR
+          is(3) { serial(B(0x66,8 bits),8) }
+          is(4) { serial(B(0x99,8 bits),8) }
+          is(5) { serial(B(0x3500,16 bits),16) }
         }
         issued := True
       }.elsewhen(issued && phy.dr_wr_ready() && !phy.dr_wr_last_fall()) {
         phy.dr_io_cs(True); issued := False
-        remaining := Mux(stage === 2, U(resetWait), U(gap)).resized
-        when(stage === 3) {
+        remaining := Mux(stage === 4, U(resetWait), Mux(stage === 1, U((hz / 200000).toInt), U(gap))).resized
+        when(stage === 2 && phy.dr_wr_rdata()(0)) {
+          polls := polls + 1
+          when(polls.andR) { failed := True }
+        }.elsewhen(stage === 5) {
           quad := phy.dr_wr_rdata()(1)
           goto(pause)
         } otherwise { stage := stage + 1 }

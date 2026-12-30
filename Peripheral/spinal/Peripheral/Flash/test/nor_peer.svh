@@ -33,7 +33,7 @@
           end
           5: if(polls!=0) polls--;
           3: reads++;
-          8'h66,8'h99,8'hff,8'h9f,8'h35,8'h0b: ;
+          8'hab,8'h66,8'h99,8'hff,8'h9f,8'h35,8'h0b: ;
           default: $fatal(1,"unknown command %h",opcode);
         endcase
       end

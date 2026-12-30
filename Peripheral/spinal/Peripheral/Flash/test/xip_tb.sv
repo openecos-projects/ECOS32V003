@@ -3,6 +3,8 @@ module xip_tb;
   bit clk,resetn,ar,rr;
   bit [31:0] addr;
   bit [7:0] len;
+  bit [1:0] burst=1;
+  bit [2:0] size=2;
   wire cs,sck,arr,rv,last,id;
   wire [1:0] resp;
   wire [31:0] rd;
@@ -23,7 +25,7 @@ module xip_tb;
   AxiFlash dut(.clk(clk),.systemResetn(resetn),.isp(1'b0),.dio_sck_i(1'b0),.dio_csn_i(1'b1),
     .dio_dio_i(di),.dio_dio_o(dq),.dio_dio_oen(oe),.dio_csn_o(cs),.dio_sck_o(sck),
     .axi_ar_valid(ar),.axi_ar_ready(arr),.axi_ar_payload_addr(addr),.axi_ar_payload_id(1'b1),
-    .axi_ar_payload_size(3'd2),.axi_ar_payload_len(len),.axi_ar_payload_burst(2'b01),
+    .axi_ar_payload_size(size),.axi_ar_payload_len(len),.axi_ar_payload_burst(burst),
     .axi_r_ready(rr),.axi_r_valid(rv),.axi_r_payload_resp(resp),.axi_r_payload_data(rd),
     .axi_r_payload_id(id),.axi_r_payload_last(last),
     .axi_aw_valid(1'b0),.axi_w_valid(1'b0),.axi_b_ready(1'b1),
@@ -39,13 +41,15 @@ module xip_tb;
       if(oe!==1) $fatal(1,"opcode direction");
       cmd={cmd[6:0],dq[0]};
       if(edges==8) case(frames)
-        2:if(cmd!==8'h66) $fatal(1,"reset enable");
-        3:if(cmd!==8'h99) $fatal(1,"reset");
-        4:if(cmd!==8'h35) $fatal(1,"status");
+        2:if(cmd!==8'hab) $fatal(1,"wake");
+        3:if(cmd!==8'h05) $fatal(1,"busy probe");
+        4:if(cmd!==8'h66) $fatal(1,"reset enable");
+        5:if(cmd!==8'h99) $fatal(1,"reset");
+        6:if(cmd!==8'h35) $fatal(1,"status");
         default:if(cmd!==8'heb) $fatal(1,"unexpected opcode %h",cmd);
       endcase
-    end else if(frames==4) begin
-      if(edges==15) di[1]=1;
+    end else if(frames==3 || frames==6) begin
+      if(frames==6 && edges==15) di[1]=1;
     end else if(quadN<8) begin
       if(oe!==15) $fatal(1,"quad direction");
       header={header[27:0],dq}; quadN++;
@@ -81,13 +85,39 @@ module xip_tb;
     end
     $display("XIP offset=%h beats=%0d stalls=%0d first=%0d total=%0d",offset,beats,stalls,first+1,cycles-start);
   endtask
+  task automatic exercise(input integer offset,beats,width,kind,input bit invalid=0);
+    integer cursor,wrapMask;
+    cursor=offset;wrapMask=(beats<<width)-1;
+    size=width;burst=kind;addr=32'h20000000+offset;len=beats-1;ar=1;
+    do @(posedge clk);while(arr!==1);@(negedge clk);ar=0;
+    for(integer b=0;b<beats;b++) begin
+      while(rv!==1) @(negedge clk);
+      repeat(1+$urandom_range(6)) begin
+        @(posedge clk);
+        if({rv,resp,id,last,rd}!=={1'b1,invalid,1'b0,1'b1,b==beats-1,invalid?32'd0:word_at(cursor&'hfffffc)})
+          $fatal(1,"burst=%d size=%d beat=%d addr=%h data=%h resp=%b",kind,width,b,cursor,rd,resp);
+        @(negedge clk);
+      end
+      rr=1;@(negedge clk);rr=0;
+      if(kind==1) cursor+=1<<width;
+      if(kind==2) cursor=(offset&~wrapMask)|((cursor+(1<<width))&wrapMask);
+    end
+  endtask
   initial begin
     resetn=1; #1 resetn=0; repeat(5) @(negedge clk); resetn=1;
-    repeat(3300) @(negedge clk);
+    repeat(3800) @(negedge clk);
     fetch('h0000f0,16,0); fetch('h00012c,1,0); fetch('h120000,1,0);
     fetch('h00a100,16,13); fetch('hfffffc,1,0); fetch(0,1,0);
     if(reads!=5) $fatal(1,"unexpected read frames %0d",reads);
+    for(integer width=0;width<=2;width++) begin
+      exercise('h2400,16,width,0);
+      exercise('h3000,256,width,1);
+      for(integer beats=2;beats<=16;beats*=2) exercise('h4000+((beats-1)<<width),beats,width,2);
+    end
+    exercise(0,4,2,3,1);exercise(0,4,3,1,1);exercise('h1000000,1,2,1,1);
+    exercise('hffffc0,16,2,1);
+    $display("PASS XIP FIXED, INCR x256, WRAP 2/4/8/16, narrow reads, errors and stalls");
     $display("PASS quad XIP %0d MHz",`MHZ); $finish;
   end
-  initial #200000 $fatal(1,"timeout");
+  initial #1500000 $fatal(1,"timeout");
 endmodule

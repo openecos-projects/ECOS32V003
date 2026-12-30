@@ -29,7 +29,10 @@ module nor_tb;
   reg [7:0] op;
   reg [23:0] addr;
   integer n,frames=0,polls=0,programs=0,erases=0,order=0,k;
-  bit wel,deny,qe,stuck;
+  bit wel,deny,qe,stuck,asleep;
+  integer wakeups=0, probes=0;
+  time woke;
+  localparam [31:0] SFDP=32'h53464450; // bits on wire: 'S','F','D','P'
   time lastEdge,releaseAt;
   always @(negedge cs) if(resetn) begin
     if(isp && frames && $time-releaseAt<100) $fatal(1,"short CS high");
@@ -55,15 +58,19 @@ module nor_tb;
       if(op==8'h9f && n>=8 && n<32) di[1]=(24'hef4018>>(31-n))&1;
       if(op==5 && n>=8 && n<16) di[1]=({wel,polls!=0}>>(15-n))&1;
       if(op==8'h35 && n==14) di[1]=qe;
+      if(op==8'h5a && n>=40 && n<72) di[1]=SFDP[71-n];
       if(op==3 && n>=32 && n<64) di[1]=mem[addr+(n-32)/8][7-(n%8)];
       if(op==11 && n>=40) di[1]=mem[addr+(n-40)/8][7-(n%8)];
     end
   end
   always @(posedge cs) if(resetn) begin
     releaseAt=$time;
+    if(!isp && (polls || asleep) && op!=5 && op!=8'hab && op!=8'hff) $fatal(1,"busy/sleeping NOR command %h",op);
     case(op)
+      8'hab:begin if(n!=8) $fatal(1,"wake frame");asleep=0;woke=$time;wakeups++;end
+      8'h5a:begin if(n!=72 || addr!=0) $fatal(1,"SFDP framing");probes++;end
       6:begin if(n!=8 || !isp) $fatal(1,"unsafe WREN"); wel=!deny; end
-      5:begin if(n!=16) $fatal(1,"bad status"); if(polls && !stuck) polls--; end
+      5:begin if(!isp && $time-woke<5000) $fatal(1,"wake delay");if(n!=16) $fatal(1,"bad status"); if(polls && !stuck) polls--; end
       8'h20:begin
         if(!wel || n!=32 || addr[11:0]!=0 || !isp) $fatal(1,"bad erase");
         for(integer i=0;i<4096;i++) mem[addr+i]=255;
@@ -117,6 +124,8 @@ module nor_tb;
     put(4,252); put(8,5); put(12,1); put(12,2); put(0,KEY); put(20,2,1);
     if(frames) $fatal(1,"unexpected traffic");
     put(20,255);done(); if(op!==8'hff || n!=8) $fatal(1,"CRM escape");
+    put(20,'hab);done();put(4,0);put(20,'h5a);done();get(16,value);
+    if(value!==32'h50444653 || probes!=1) $fatal(1,"SFDP endian %h",value);
     put(20,159); done(); get(16,value); if(value!==24'hef4018) $fatal(1,"JEDEC %h",value);
     put(4,0); deny=1; put(0,KEY);put(20,32);done(1);deny=0;
     put(20,32,1); put(0,KEY);put(20,32);put(4,4096,1);put(20,32,1);done();
@@ -142,8 +151,25 @@ module nor_tb;
     do get(0,value); while(value[0]);
     if(value[4:1]!==5 || !cs) $fatal(1,"timeout status %h",value);
     release dut.`DEADLINE; stuck=0; polls=0;
+    // Reset after the external device accepted PP. Its WIP survives MCU reset.
+    put(4,4096);put(8,4);put(12,32'h13579bdf);put(0,KEY);put(20,2);
+    wait(programs==6);tick();if(!polls) $fatal(1,"missing active PP");
     resetn=0; isp=0; repeat(4) tick();resetn=1;tick();put(0,KEY,1);put(20,159,1);
+    fetch(4096,32'h13579bdf);if(polls!=0) $fatal(1,"PP not drained");
+    resetn=0;isp=1;repeat(4) tick();resetn=1;repeat(20) tick();
+    put(4,4096);put(0,KEY);put(20,32);wait(erases==3);tick();
+    resetn=0;isp=0;repeat(4) tick();resetn=1;fetch(4096,-1);
+    // A missing device reads all ones. Skip only the long poll counter.
+    resetn=0;repeat(4) tick();polls=1;stuck=1;resetn=1;
+    wait(op==5 && n==12);force dut.core_driver_fsm_polls='1;
+    fetch(0,0,2);release dut.core_driver_fsm_polls;
+    k=frames;repeat(64) tick();if(!cs || frames!=k) $fatal(1,"timeout traffic");
+    resetn=0;isp=1;repeat(4) tick();resetn=1;repeat(12) tick();get(0,value);
+    if(value!=64 || !cs) $fatal(1,"ISP isolation after timeout");
+    resetn=0;isp=0;polls=0;stuck=0;asleep=1;repeat(4) tick();resetn=1;
+    $display("PASS MCU reset during PP/erase WIP, bounded busy and BOOT0 recovery");
     fetch(0,32'h11223344);fetch(4,1);fetch(4,1);fetch(252,63);
+    if(asleep || wakeups!=5) $fatal(1,"wake count %d",wakeups);
     $display("PASS NOR %0d MHz: lock, WEL, BUSY, forced deadline, erase, 256+tails, offset readback, QE=0 XIP",`MHZ);$finish;
   end
   initial #2000000 $fatal(1,"timeout");

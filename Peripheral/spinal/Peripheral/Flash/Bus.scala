@@ -69,7 +69,7 @@ case class AxiFlash(FLASH_BASE:BigInt, FLASH_SIZE:BigInt, withIsp: Boolean = fal
     val burst = Reg(cloneOf(ar.burst))
     val left = Reg(cloneOf(ar.len))
     val wrapLen = Reg(UInt(4 bits)) // AXI WRAP 仅允许 2/4/8/16 拍
-    val mapped = mapping.hit(addr) && !isp
+    val mapped = mapping.hit(addr) && !isp && !core.initFailed && size <= 2 && burst =/= 3
     when(valid && mapped) {
       core.cr_read_req(addr - U(FLASH_BASE, 32 bits), size, r.ready)
     }

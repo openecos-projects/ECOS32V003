@@ -27,20 +27,20 @@ module atim_soc_tb;
   initial $readmemh("flash.hex",flashBytes);
   reg [31:0] rom[0:4095];
   reg [23:0] address;
-  integer quads=0, dataN=0, fetches=0;
+  integer quads=0, dataN=0, fetches=0, serialN=0;
   initial $readmemh("firmware.hex",rom);
   always @(posedge cs or posedge sck) begin
-    if(cs) begin quads=0; dataN=0; address=0; end
+    if(cs) begin quads=0; dataN=0; address=0; serialN=0; end
     else if(drive==15) begin
       if(quads<6) address={address[19:0],dq};
       quads++;
     end else if(quads==8) begin
       if(dataN==4) fetches++;
       dataN++;
-    end
+    end else serialN++;
   end
   always @* begin
-    flashIn=4'hf;
+    flashIn=serialN==15 ? 4'hf : 4'hd; // SR1.WIP=0, SR2.QE=1
     // Full-rate PHY samples on the falling edge. dataN includes the current rising edge.
     if(!cs && quads==8 && dataN>4)
       flashIn=flashBytes[address+((dataN-5)/2)] >> (dataN[0] ? 4 : 0);

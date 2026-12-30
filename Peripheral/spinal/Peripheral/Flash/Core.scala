@@ -25,6 +25,7 @@ trait FlashCoreApi {
   */
 case class FlashCore(Qspi: QspiMaster, enabled: Bool) extends Area with FlashCoreApi {
   private val driver = new FlashDriver(Qspi, enabled)
+  def initFailed: Bool = driver.dr_failed()
 
   // Bus -> Core 组合读请求输入；默认无请求。
   private val reqValid = Bool()

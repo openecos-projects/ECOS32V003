@@ -53,10 +53,10 @@ case class FlashProgram(a: AxiLite4, pins: QspiMaster, enabled: Bool) extends Ar
   }
   val op = data(7 downto 0)
   val identify = op === 0x9f || op === 0x35 || op === 0x05 || op === 0xff
-  val read = op === 3 && offset <= 0xfffffc
+  val read = (op === 3 || op === 0x5a) && offset <= 0xfffffc
   val erase = op === 0x20 && offset(11 downto 0) === 0
   val program = op === 2 && length =/= 0 && filled === words && inPage
-  val allowed = data(31 downto 8) === 0 && (identify || read || (unlocked && (erase || program)))
+  val allowed = data(31 downto 8) === 0 && (identify || op === 0xab || read || (unlocked && (erase || program)))
   val write = aw && w && enabled && !busy && mask.andR
   val start = write && addr === base+20 && allowed
   val load = write && addr === base+12 && filled < words
@@ -72,7 +72,7 @@ case class FlashProgram(a: AxiLite4, pins: QspiMaster, enabled: Bool) extends Ar
     }
   }
 
-  object Phase extends SpinalEnum { val idle, issue, waitHeader, push, waitData, closeFrame, gap = newElement() }
+  object Phase extends SpinalEnum { val idle, issue, waitHeader, dummy, push, waitData, closeFrame, gap = newElement() }
   import Phase._
   val phase = Reg(Phase()) init idle
   val command, opcode = Reg(Bits(8 bits)) init 0
@@ -104,20 +104,24 @@ case class FlashProgram(a: AxiLite4, pins: QspiMaster, enabled: Bool) extends Ar
       when(opcode === 0xff) {
         // Explicit all-ones CRM escape. No command is sent on ISP entry.
         phy.dr_wr_req(B(0xffffffffL,32 bits),8,QspiMode.Qspi,true)
-      }.elsewhen(opcode === 2 || opcode === 3 || opcode === 0x20) {
+      }.elsewhen(opcode === 2 || opcode === 3 || opcode === 0x5a || opcode === 0x20) {
         send(opcode ## offset,32)
       } otherwise { send(opcode,8) }
       phase := waitHeader
     }
     is(waitHeader) {
       when(phy.dr_wr_ready()) {
-        when(opcode === 6 || opcode === 0x20 || opcode === 0xff) { phase := closeFrame }
+        when(opcode === 6 || opcode === 0x20 || opcode === 0xff || opcode === 0xab) { phase := closeFrame }
+        .elsewhen(opcode === 0x5a) { send(B(0,8 bits),8); phase := dummy }
         .elsewhen(opcode === 2) { phase := push }
         .otherwise {
           send(B(0,32 bits), Mux(opcode === 3,U(32,8 bits),Mux(opcode === 0x9f,U(24,8 bits),U(8,8 bits))))
           phase := waitData
         }
       }
+    }
+    is(dummy) {
+      when(phy.dr_wr_ready()) { send(B(0,32 bits),32); phase := waitData }
     }
     is(push) {
       // PHY right-aligns variable length segments. Serialize lane 0 first.
@@ -151,7 +155,7 @@ case class FlashProgram(a: AxiLite4, pins: QspiMaster, enabled: Bool) extends Ar
         .elsewhen(deadline === 0) { finish(2) }
         .otherwise { phase := issue }
       }.otherwise {
-        result := Mux(opcode === 3,reverseBytes(rx),rx)
+        result := Mux(opcode === 3 || opcode === 0x5a,reverseBytes(rx),rx)
         finish(0)
       }
     }

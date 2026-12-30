@@ -6,13 +6,16 @@ d=Peripheral/spinal/Peripheral/Flash/test
 b=$PWD/Peripheral/spinal/target/mpc
 out=$PWD/Peripheral/spinal/target/flash-test
 mkdir -p "$out"
-for mhz in 50 100; do
+for mhz in 50 80 100; do
+  rtl=$b/$mhz/rtl/Soc.v
+  if [[ $mhz == 80 ]]; then rtl=$PWD/Peripheral/spinal/target/atim-soc/80/Soc.v; fi
+  test -s "$rtl" || { echo 'Run Soc/test/check-atim.sh and mpc/prepare.sh first' >&2; exit 1; }
   # SpinalHDL may rename the internal timeout register between builds.
-  deadline=$(awk -v hz="$(printf '%x' $((mhz*1000000)))" '$2=="<=" && $3 ~ ("h" hz ";$") {print $1}' "$b/$mhz/rtl/Soc.v")
+  deadline=$(awk -v hz="$(printf '%x' $((mhz*1000000)))" '$2=="<=" && $3 ~ ("h" hz ";$") {print $1}' "$rtl")
   [[ $deadline =~ ^[a-zA-Z0-9_]+$ ]] || { echo 'Check timeout register naming' >&2; exit 1; }
-  iverilog -g2012 -s nor_tb -DMHZ=$mhz -DDEADLINE="$deadline" -o "$out/nor$mhz" "$d/nor_tb.sv" Peripheral/spinal/Peripheral/Rcc/test/icg.v "$b/$mhz/rtl/Soc.v"
+  iverilog -g2012 -s nor_tb -DMHZ=$mhz -DDEADLINE="$deadline" -o "$out/nor$mhz" "$d/nor_tb.sv" Peripheral/spinal/Peripheral/Rcc/test/icg.v "$rtl"
   timeout 20 vvp "$out/nor$mhz"
-  iverilog -g2012 -s xip_tb -DMHZ=$mhz -o "$out/xip$mhz" "$d/xip_tb.sv" Peripheral/spinal/Peripheral/Rcc/test/icg.v "$b/$mhz/rtl/Soc.v"
+  iverilog -g2012 -s xip_tb -DMHZ=$mhz -o "$out/xip$mhz" "$d/xip_tb.sv" Peripheral/spinal/Peripheral/Rcc/test/icg.v "$rtl"
   timeout 20 vvp "$out/xip$mhz"
 done
 prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}
