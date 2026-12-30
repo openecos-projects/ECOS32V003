@@ -6,11 +6,11 @@
   # Extended MMIO page, legacy RCC isolation and grouped IRQs 25..28.
   li a0,0x40010000
   li a1,0x4000d000
-  check s10,0x5c,255
+  check s10,0x5c,0x7ff
   put s10,0x48,16
   check s10,0,239
   put s10,4,16
-  check s10,0x40,255
+  check s10,0x40,0x7ff
   check a0,0,0
   .irp id,25,26,27,28
     put a5,(4*\id),2

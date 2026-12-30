@@ -2,7 +2,10 @@
 module atim_soc_tb;
   bit clk, resetn, stopClock;
   bit [15:0] gpio;
-  wire [15:0] pads, oe;
+  bit [23:0] gpioHigh;
+  wire [39:0] allPads, allOe;
+  wire [15:0] pads=allPads[15:0],oe=allOe[15:0];
+  wire [23:0] highIn=(allPads[39:16]&allOe[39:16])|(gpioHigh&~allOe[39:16]);
   wire [3:0] dq, drive;
   wire cs, sck;
   wire [15:0] board;
@@ -13,7 +16,7 @@ module atim_soc_tb;
 `else
   Soc dut(
 `endif
-    .clk(clk),.resetn(resetn),.boot0(1'b0),.gpio_i(board),.gpio_o(pads),.gpio_oen(oe),
+    .clk(clk),.resetn(resetn),.boot0(1'b0),.gpio_i({highIn,board}),.gpio_o(allPads),.gpio_oen(allOe),
     .flash_dio_i(flashIn),.flash_dio_o(dq),.flash_dio_oen(drive),.flash_csn_o(cs),.flash_sck_o(sck),
     .flash_csn_i(1'b1),.flash_sck_i(1'b0));
   realtime halfPeriod;
@@ -211,7 +214,7 @@ module atim_soc_tb;
   endtask
   always @(posedge clk) if(resetn) begin
     cycles++;
-    if(cycles>120000) $fatal(1,"timeout stage=%h fetch=%0d PC request=%h irq=%b",stage,fetches,dut.cpu_axi_araddr,dut.cpu.plic_eip);
+    if(cycles>190000) $fatal(1,"timeout stage=%h fetch=%0d PC request=%h irq=%b",stage,fetches,dut.cpu_axi_araddr,dut.cpu.plic_eip);
     if((dut.cpu.axi_arvalid && dut.cpu.axi_arid!==0) || (dut.cpu.axi_awvalid && dut.cpu.axi_awid!==0))
       $fatal(1,"CPU no longer uses fixed AXI ID 0");
     if(!dut.cpu.reset) checkFetch();

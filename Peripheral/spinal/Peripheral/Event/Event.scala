@@ -12,11 +12,12 @@ object EventMap {
 }
 
 /** One registered pulse per sink per cycle. No combinational timer feedback. */
-case class AxiLite4Event(base: BigInt = EventMap.base, expanded: Boolean = false) extends Component {
+case class AxiLite4Event(base: BigInt = EventMap.base, expanded: Boolean = false, withExti: Boolean = false) extends Component {
+  require(!withExti || expanded)
   val sinks = if (expanded) 7 else EventMap.sinks
   val pins = if (expanded) 40 else 16
   val timersCount = if (expanded) 4 else 2
-  val lastSource = 2*pins + timersCount + 1
+  val lastSource = 2*pins + timersCount + 1 + (if (withExti) 16 else 0)
   val selectorWidth = log2Up(lastSource+1)
   require(base >= 0 && base < (BigInt(1) << 32) && base % 4096 == 0)
   noIoPrefix()
@@ -24,6 +25,7 @@ case class AxiLite4Event(base: BigInt = EventMap.base, expanded: Boolean = false
     val axi = slave(AxiLite4(PeripheralConfig.Axi4LiteCfg))
     val rise, fall = in Bits(pins bits)
     val trgo, pulseMode = in Bits(timersCount bits)
+    val exti = withExti generate in Bits(16 bits)
     val events = out Bits(sinks bits)
   }
   val a = io.axi
@@ -63,7 +65,8 @@ case class AxiLite4Event(base: BigInt = EventMap.base, expanded: Boolean = false
     // IDs 1..16 rising, 17..32 falling, 33/34 GTIM/ATIM, 35 software.
     val legacy = (softwareFire && data(i)) ## timers(1 downto 0) ## io.fall(15 downto 0) ## io.rise(15 downto 0) ## False
     val sources = if (expanded) timers(3 downto 2) ## io.fall(39 downto 16) ## io.rise(39 downto 16) ## legacy else legacy
-    hit(i) := sources.resize(1 << selectorWidth)(route(i))
+    val all = if (withExti) io.exti ## sources else sources
+    hit(i) := all.resize(1 << selectorWidth)(route(i))
   }
   io.events := RegNext(hit) init 0
   sticky := (sticky & ~clear) | hit

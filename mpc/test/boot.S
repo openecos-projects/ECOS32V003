@@ -141,6 +141,14 @@ recovered:
   and a1, a1, a3
   bnez a1, 2b
   sw zero, 0(a0)
+  li t0, 0x40011000
+  sw t1, 0(t0)
+  li t2, -1
+  sw t2, 8(t0)
+  li t0, 0x40012000
+  li a1, 0x96
+  sw a1, 0(t0)
+  sw t2, 8(t0)
   li t0, 0x40000000
   sw t1, 0(t0)
   li t2, 0xffff
