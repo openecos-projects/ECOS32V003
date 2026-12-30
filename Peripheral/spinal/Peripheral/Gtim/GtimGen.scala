@@ -32,6 +32,14 @@ case class GeneralTimerChainTb(base: BigInt) extends Component {
   slaveTimer.io.itr := B"000" ## masterTimer.io.trgo
 }
 
+object GtimRegression extends App {
+  for (mhz <- Seq(50, 80, 100)) {
+    Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(mhz MHz),
+      targetDirectory = s"target/gtim/$mhz").generateVerilog(
+        AxiLite4Gtim(0, assumeSimultaneousAwW = true, withCascade = true))
+  }
+}
+
 object GtimGen extends App {
   Sys.spinalConfig.generateVerilog(Axi4Gtim(0, PeripheralConfig.Axi4Cfg))
   Sys.spinalConfig.generateVerilog(AxiLite4Gtim(0))

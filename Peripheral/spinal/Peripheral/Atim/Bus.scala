@@ -88,6 +88,13 @@ class AtimBus(a: AxiLite4, base: BigInt) extends Area {
   when(writing(18) && strb(1 downto 0).orR) { index := 0 }
 }
 
+object AtimRegression extends App {
+  for (mhz <- Seq(50, 80, 100)) {
+    Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(mhz MHz),
+      targetDirectory = s"target/atim/$mhz").generateVerilog(AxiLite4Atim(0))
+  }
+}
+
 object AtimGen extends App {
   Sys.spinalConfig.generateVerilog(AxiLite4Atim(0))
 }

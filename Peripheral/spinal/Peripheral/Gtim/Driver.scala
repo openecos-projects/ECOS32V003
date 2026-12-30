@@ -118,8 +118,11 @@ case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg:
   private val down = Mux(encoder, encDown, dir)
   private val sourceTick = Mux(encoder, encStep, Mux(smcr(14), etrPulse, sms =/= 7 || triggerRise))
   private val advance = cen && gate && arrActive =/= 0 && sourceTick
-  private val tick = advance && pscCount === pscActive
-  when(advance) { pscCount := Mux(tick, U(0), pscCount + 1) }
+  // Writing CNT replaces the counter step, without changing prescaler phase.
+  private val writeCount = Bool()
+  private val divided = advance && pscCount === pscActive
+  private val tick = divided && !writeCount
+  when(advance) { pscCount := Mux(divided, U(0), pscCount + 1) }
 
   // 中心对齐只经过每个端点一次，DIR 在到达端点的同一拍翻转。
   private val center = cms =/= 0 && !encoder
@@ -144,10 +147,11 @@ case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg:
     cnt := nextCnt
   }
   private val reinit = egr(0) || slaveReset
-  private val terminalUpdate = overflow && repCount >= rcr
+  private val terminalUpdate = overflow && repCount === 0
   private val update = !cr1(1) && (terminalUpdate || reinit)
-  when(overflow) { repCount := repCount + 1 }
-  when(terminalUpdate || reinit) { repCount := 0 }
+  // Buffer RCR until the next repetition boundary or software/slave restart.
+  when(terminalUpdate || reinit) { repCount := rcr }
+    .elsewhen(overflow) { repCount := repCount - 1 }
   when(reinit) {
     cnt := Mux(!center && !encoder && dir, Mux(cr1(7) && !cr1(1), arr, arrActive), U(0))
     pscCount := 0
@@ -157,7 +161,7 @@ case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg:
   private val captures = Bits(4 bits)
   private val captureData = Vec(UInt(32 bits), 4)
   private val ocRef = Bits(4 bits)
-  private val directionMatch = cms === 0 || cms === 3 || (cms === 1 && dir) || (cms === 2 && !dir)
+  private val directionMatch = !center || cms === 3 || (cms === 1 && dir) || (cms === 2 && !dir)
   for (i <- 0 until 4) {
     val ch = channel(i)
     val mode = ch(6 downto 4).asUInt
@@ -178,14 +182,15 @@ case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg:
     ccEvents(i) := egr(i + 1) || capture || (compare && directionMatch)
 
     val latch = RegNext(ocRef(i)) init False
-    when(compare) {
+    when(compare || (!input && egr(i + 1))) {
       switch(mode) {
         is(1) { latch := True }
         is(2) { latch := False }
         is(3) { latch := !latch }
       }
     }
-    val pwm = Mux(down, cnt <= ccrActive(i), cnt < ccrActive(i))
+    // Quadrature polarity is meaningful only on a transition. Hold DIR in between.
+    val pwm = Mux(dir, cnt <= ccrActive(i), cnt < ccrActive(i))
     ocRef(i) := latch
     switch(mode) {
       is(4) { ocRef(i) := False }
@@ -194,10 +199,10 @@ case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg:
       is(7) { ocRef(i) := !pwm }
     }
     if (cfg.withSlaveModes) {
-      val fast = RegInit(False)
-      when(compare || update || !cen) { fast := False }
-      when(triggerRise && !input && ch(2) && mode >= 6) { fast := True }
-      when(fast && ch(2) && mode >= 6) { ocRef(i) := mode === 7 }
+      // Only the accepted start can force the first PWM sample. Never extend
+      // a zero-duty pulse until overflow or react to a trigger while running.
+      val fast = RegNext(start && !cen && !input && ch(2) && !(cr1(3) && update)) init False
+      when(fast && mode >= 6) { ocRef(i) := mode === 6 }
     }
     val clear = RegInit(False)
     when(update) { clear := False }
@@ -219,13 +224,14 @@ case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg:
   }
 
   def dr_cnt(data: Bits, write: Bool): Bits = {
+    writeCount := write
     when(write) { cnt := data.asUInt }
     cnt.asBits
   }
   def dr_start(): Bool = start
   def dr_dir_auto(): Bool = center || encoder
-  def dr_dir_change(): Bool = (center && overflow) || (encoder && cen && encValid)
-  def dr_direction(): Bool = Mux(encoder, encDown, !dir)
+  def dr_dir_change(): Bool = (center && (overflow || reinit)) || (encoder && tick)
+  def dr_direction(): Bool = Mux(encoder, encDown, !reinit && !dir)
   def dr_update(): Bool = update
   def dr_update_request(): Bool = update && (terminalUpdate || !cr1(2))
   def dr_trigger(): Bool = triggerEvent || egr(6)

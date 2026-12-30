@@ -64,8 +64,6 @@ case class GtimCore(dio: Dio, etr: Bool, itr: Bits, cfg: GtimConfig = GtimConfig
   private val events = driver.dr_cc_events()
   private val captures = driver.dr_captures()
 
-  when(driver.dr_start()) { cr1(0) := True }
-  when(cr1(3) && update) { cr1(0) := False }
   when(update) { pscActive := psc }
   when(!cr1(7) || update) { arrActive := arr }
   for (i <- 0 until 4) {
@@ -86,6 +84,9 @@ case class GtimCore(dio: Dio, etr: Bool, itr: Bits, cfg: GtimConfig = GtimConfig
       cr1 := data.resized
       when(driver.dr_dir_auto()) { cr1(4) := cr1(4) }
     }
+    // A simultaneous configuration write cannot restart a completed one-shot.
+    when(cr1(3) && update) { cr1(0) := False }
+      .elsewhen(driver.dr_start() && !cr1(0)) { cr1(0) := True }
     when(driver.dr_dir_change()) { cr1(4) := driver.dr_direction() }
     cr1
   }
@@ -149,8 +150,11 @@ case class GtimCore(dio: Dio, etr: Bool, itr: Bits, cfg: GtimConfig = GtimConfig
   // DMAR 是间接地址而非数据寄存器，读写共用一个自动回绕索引。
   override def cr_dmar_word(advance: Bool): UInt = {
     if (!cfg.withDmar) U(0, 6 bits) else {
-      when(advance) { dmaIndex := Mux(dmaIndex >= dcr(12 downto 8).asUInt, U(0), dmaIndex + 1) }
-      dcr(4 downto 0).asUInt +^ dmaIndex
+      val first = dcr(4 downto 0).asUInt
+      val last = dcr(12 downto 8).asUInt
+      val legal = (first +^ last) <= 16 // CR1 through CCR4, never DCR or DMAR
+      when(legal && advance) { dmaIndex := Mux(dmaIndex >= last, U(0), dmaIndex + 1) }
+      Mux(legal, first +^ dmaIndex, U(63,6 bits))
     }
   }
   override def cr_irq(): Bool = (sr(6 downto 0) & dier(6 downto 0)).orR

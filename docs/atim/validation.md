@@ -4,7 +4,7 @@
 
 ## 复现
 
-在仓库根目录运行。需要 JDK 17、sbt 1.10.2、Icarus Verilog 12.0 和 Yosys 0.52。Scala 及 SpinalHDL 版本由工程锁定。基础检查包含重新生成 Verilog、死区归纳证明、两档 RTL 仿真和通用综合结构检查。
+在仓库根目录运行。需要 JDK 17、sbt 1.10.2、Icarus Verilog 12.0 和 Yosys 0.52。Scala 及 SpinalHDL 版本由工程锁定。基础检查包含重新生成 Verilog、死区归纳证明、三档 RTL 仿真和通用综合结构检查。
 
 ```bash
 Peripheral/spinal/Peripheral/Atim/test/check.sh
@@ -28,9 +28,9 @@ Peripheral/spinal/Peripheral/Atim/test/check.sh
 | SpinalHDL 1.15.0 | 编译、展开、生成独立顶层，无 GTIM 依赖 | 通过 |
 | 死区参考模型 | 0、1、2、40、255、256、32767、32768、65535 拍，双向切换、短脉冲、取消、运行中改写及随机激励 | 1,852,821 拍通过 |
 | 死区安全属性 | 复位起始，允许任意方向、使能和 16 位延迟。归纳检查主互补互斥、导通方向及非零延迟首拍禁止 | Yosys SAT 归纳通过，精确等待时间由仿真核对 |
-| 外设 RTL | 50 MHz 和 80 MHz，分别运行相同测试 | 每档 69,238 个周期、17,564 项检查通过 |
+| 外设 RTL | 50、80、100 MHz 分别生成 RTL，含两轮六步换相、悬空相与停钟刹车 | 每档 69,323 个周期、17,755 项检查通过 |
 | Yosys | 层级、逻辑一致性、锁存器检查 | 0 个结构问题 |
-| 映射后功能（原 PR 基线） | AXI、32 位 CNT、死区、停钟 BKIN、BIF 中断定向用例，随后随机输入逐拍比对端口 | 2,048 拍一致，无未知输出；修复后未复测 |
+| 100 MHz 映射后功能 | AXI、32 位 CNT、死区、停钟 BKIN、BIF 中断定向用例，随后随机输入逐拍比对端口 | 2,048 拍一致，含 MOE 和过捕获输出，无未知输出 |
 
 ## 回归覆盖
 
@@ -43,18 +43,18 @@ Peripheral/spinal/Peripheral/Atim/test/check.sh
 | [deadtime_safety.v](../../Peripheral/spinal/Peripheral/Atim/test/deadtime_safety.v) | 独立死区模块的安全属性。证明在离散时钟模型中执行，未证明模拟异步路径或整块 ATIM 等价性 |
 | [gate_tb.sv](../../Peripheral/spinal/Peripheral/Atim/test/gate_tb.sv) | 对 RTL 与综合网表重放相同序列，比较有效应答、握手、七路输出与使能、TRGO、IRQ 和 DMA |
 
-## 工艺估算与时序预算（原 PR 基线）
+## 工艺估算与时序预算
 
-以下为合并提交 `dcce792` 所附报告，未对本次修复后的网表重新进行 ICS55 映射或时序分析。
+首次以 10 ns 映射目标运行时建立裕量为 −0.015 ns。将 ABC 优化目标收紧到 8 ns，保持 STA 约束不变，使用同一份 RTL 复测。
 
-Yosys 和 ABC 在 SS 1.08 V、125 °C 映射，统计总标准单元面积 **22,327.20 µm²**，包含输入同步器及映射时增加的输出缓冲。面积不含布线、时钟树、PAD、填充和利用率余量。使用同一网表在 FF 1.32 V、−40 °C 检查保持时间。
+Yosys 和 ABC 在 SS 1.08 V、125 °C 映射，统计总标准单元面积 **22,346.28 µm²**，包含输入同步器及映射时增加的输出缓冲。面积不含布线、时钟树、PAD、填充和利用率余量。使用同一网表在 FF 1.32 V、−40 °C 检查保持时间。
 
-| 80 MHz 预布局检查 | 最差裕量 | 寄存器间裕量 |
+| 100 MHz 预布局检查 | 最差裕量 | 寄存器间裕量 |
 |---|---:|---:|
-| SS 建立 | +1.714 ns | +2.825 ns |
+| SS 建立 | +0.521 ns | +1.516 ns |
 | FF 保持 | +0.010 ns | +0.016 ns |
 
-[时序脚本](../../Peripheral/spinal/Peripheral/Atim/test/timing.tcl) 采用 12.5 ns 理想时钟、建立不确定度 0.25 ns、保持不确定度 0.05 ns、同步输入延迟 1 ns、输出最大延迟 1 ns、最小延迟 −0.1 ns、20 fF 负载。以上为本次独立 IP 检查的假设。最差建立路径从 AXI 读地址到 TRGO，最差保持路径到 `dmaCapture[0]`。保持余量只有 10 ps，接入实际接收寄存器、时钟树和走线后必须重新分析。
+[时序脚本](../../Peripheral/spinal/Peripheral/Atim/test/timing.tcl) 采用 10 ns 理想时钟、建立不确定度 0.25 ns、保持不确定度 0.05 ns、同步输入延迟 1 ns、输出最大延迟 1 ns、最小延迟 −0.1 ns、20 fF 负载。以上为本次独立 IP 检查的假设。最差建立路径从 AXI 读地址到 TRGO，最差保持路径到 `dmaCapture[0]`。保持余量只有 10 ps，接入实际接收寄存器、时钟树和走线后必须重新分析。
 
 ## 回归发现与边界
 

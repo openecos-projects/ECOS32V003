@@ -13,9 +13,10 @@ module gate_tb;
   wire [31:0] result;
   wire [3:0] main,oe;
   wire [2:0] comp,noe;
-  wire bv,rv,irq;
+  wire bv,rv,irq,moe;
+  wire [3:0] over;
   AxiLite4Atim dut(.clk(clk),.resetn(resetn),.bkin(bkin),.ch_i(pins),.itr(itr),.etr(etr),
-    .dmaTrigger(dma[6]),.dmaCom(dma[5]),.dmaCapture(dma[4:1]),.dmaUpdate(dma[0]),
+    .dmaOver(over),.outputsEnabled(moe),.dmaTrigger(dma[6]),.dmaCom(dma[5]),.dmaCapture(dma[4:1]),.dmaUpdate(dma[0]),
     .trgo(other[3]),.irqCC(other[2]),.irqTriggerCom(other[1]),.irqUpdate(other[0]),
     .axi_r_payload_resp(rresp),.axi_b_payload_resp(bresp),.axi_aw_ready(ready[0]),.axi_w_ready(ready[1]),.axi_ar_ready(ready[2]),
     .ch_o(main),.ch_oen(oe),.chN(comp),.chNOe(noe),.irqBreak(irq),
@@ -23,7 +24,7 @@ module gate_tb;
     .axi_w_valid(write),.axi_w_payload_data(data),.axi_w_payload_strb(4'hf),.axi_b_ready(1'b1),.axi_b_valid(bv),
     .axi_ar_valid(read),.axi_ar_payload_addr(addr),.axi_ar_payload_prot(3'b0),
     .axi_r_ready(1'b1),.axi_r_valid(rv),.axi_r_payload_data(result));
-  task tick; begin #6.25 clk=1; #6.25 clk=0; end endtask
+  task tick; begin #5 clk=1; #5 clk=0; end endtask
   task put(input integer a,d);
     begin addr=a; data=d; write=1; tick; write=0; if(bv!==1) $fatal(1,"gate write"); end
   endtask
@@ -44,7 +45,7 @@ module gate_tb;
       pins=$urandom; itr=$urandom; etr=$urandom; bkin=$urandom;
       if(i%128==0) begin resetn=0; tick; resetn=1; end
       tick;
-      $fdisplay(fd,"%b",{ready,rv,bv,rv ? result:32'b0,rv ? rresp:2'b0,bv ? bresp:2'b0,main,comp,oe,noe,irq,other,dma});
+      $fdisplay(fd,"%b",{ready,rv,bv,rv ? result:32'b0,rv ? rresp:2'b0,bv ? bresp:2'b0,main,comp,oe,noe,irq,other,dma,moe,over});
     end
     $fclose(fd); $display("PASS port-level AXI CNT DT BKIN IRQ"); $finish;
   end

@@ -1,6 +1,7 @@
-  bit clk,resetn,aw,w,br,ar,rr;
-  bit [31:0] wa,ra,wd;
-  bit [3:0] mask;
+  bit clk;
+  logic resetn,aw,w,br,ar,rr;
+  logic [31:0] wa,ra,wd;
+  logic [3:0] mask;
   wire awr,wr,bv,arr,rv;
   wire [31:0] rd;
   wire [1:0] bresp,rresp;
@@ -13,20 +14,20 @@
     checks++;
   endtask
   task automatic reset;
-    resetn=1; #1; resetn=0; repeat(3) tick(); resetn=1; repeat(6) tick();
+    resetn=1; #1; resetn=0; aw=0;w=0;br=0;ar=0;rr=0;wa=0;ra=0;wd=0;mask=0; repeat(3) tick(); resetn=1; repeat(6) tick();
   endtask
   task automatic put(input integer offset,data,input [3:0] lanes=15);
     wa=offset;wd=data;mask=lanes;
     fork
-      begin if(order%3==0) repeat(2) tick(); aw=1; do @(posedge clk); while(!awr); #1; aw=0; end
-      begin if(order%3==1) repeat(2) tick(); w=1; do @(posedge clk); while(!wr); #1; w=0; end
+      begin if(order%3==0) repeat(2) tick(); aw=1; do @(posedge clk); while(awr!==1'b1); #1; aw=0; end
+      begin if(order%3==1) repeat(2) tick(); w=1; do @(posedge clk); while(wr!==1'b1); #1; w=0; end
     join
     order++; wait(bv); #1;
     repeat(2) begin eq({bv,bresp},4,"B response"); tick(); end
     br=1;tick();br=0;
   endtask
   task automatic read(input integer offset,output reg [31:0] data);
-    ra=offset;ar=1;do @(posedge clk);while(!arr);#1;ar=0;wait(rv);#1;data=rd;
+    ra=offset;ar=1;do @(posedge clk);while(arr!==1'b1);#1;ar=0;wait(rv);#1;data=rd;
     repeat(2) begin eq({rv,rresp},4,"R response");eq(rd,data,"R stable");tick();end
     rr=1;tick();rr=0;
   endtask
