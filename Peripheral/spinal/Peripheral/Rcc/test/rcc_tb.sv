@@ -1,4 +1,7 @@
 `timescale 1ns/1ps
+`ifndef MHZ
+`define MHZ 50
+`endif
 module rcc_tb;
   localparam BASE=32'h40009000;
   bit clk, resetn, ext, wd, dma, idle, wake, lock, aw, w, br, ar, rr;
@@ -49,7 +52,7 @@ module rcc_tb;
     resetn=1; #1 resetn=0; #2; eq(sysn,0,"cold assertion"); tick; resetn=1;
     repeat(3) begin tick; eq(sysn,0,"cold guard"); end
     tick; eq(sysn,1,"cold release"); get(20,1); get(44,'h52430100);
-    get(48,50000000); put(48,1,15,2); get(52,0,2); get(1,0,2); get(4096,0,2); put(4096,0,15,2);
+    get(48,`MHZ*1000000); put(48,1,15,2); get(52,0,2); get(1,0,2); get(4096,0,2); put(4096,0,15,2);
     put(0,0,0); put(0,0,2); get(0,255);
     for(i=0;i<8;i++) begin
       put(8,1<<i); eq(run,255^(1<<i),"gate off");
@@ -70,7 +73,13 @@ module rcc_tb;
     dma=0; tick; put(16,255); get(16,0);
     // Exercise every gate mask, including full shutdown. A blocked request never queues a reset.
     for(i=0;i<256;i++) begin put(0,i); eq(run,i,"gate bitmap"); eq(rst,255,"no deferred reset"); end
-    put(0,0);
+    // Every combination of protected and available leaves. DMA access blocks all resets.
+    for(i=0;i<256;i++) begin
+      accessMask=i;blockMask=(i<<1)&255;
+      put(12,255);get(16,(i&4)?255:(i|((i<<1)&255)));put(16,255);
+      eq(rst,255,"no deferred local reset");
+    end
+    accessMask=0;blockMask=0;put(0,0);
     put(28,1); eq(pll,1,"PLL request"); lock=1; repeat(4) tick; get(28,3);
     lock=0; repeat(4) tick; get(28,5); put(28,5); get(28,1);
     put(32,1); eq(sleeping,0,"idle required"); idle=1; #1; eq(sleeping,1,"sleep grant");

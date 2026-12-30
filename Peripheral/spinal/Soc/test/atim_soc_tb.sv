@@ -47,6 +47,12 @@ module atim_soc_tb;
   end
   wire [31:0] stage=dut.fabric.sram0.ram.mem[0];
   integer cycles=0, highs=0, lows=0, lastRise=0;
+  integer deadlines=0;
+  time lastDeadline;
+  always @(posedge dut.cpu.clint_tip) if(stage===1) begin
+    if(deadlines && $time-lastDeadline!=12000) $fatal(1,"MTIP interval %0t",$time-lastDeadline);
+    lastDeadline=$time;deadlines++;
+  end
   bit previous, checkedPWM;
   // Count the master's wire before the link register, not a DUT-internal event flag.
   task automatic checkCascade(input integer id);
@@ -120,11 +126,20 @@ module atim_soc_tb;
   initial begin
     wait(stage===50);
     if({oe[0],pads[0]}!==2'b11) $fatal(1,"GPIO not driven before watchdog reset");
-    force dut.gpioCtrl_axi_r_valid=0;
-    wait(dut.gpioCtrl_axi_ar_valid && dut.gpioCtrl_axi_ar_ready);
-    @(negedge dut.rcc_systemResetn);
-    if(!dut.watchdogRequest) $fatal(1,"stalled read reset source");
-    #1 release dut.gpioCtrl_axi_r_valid;
+    if($test$plusargs("stallB")) begin
+      force dut.gpioCtrl_axi_b_valid=0;
+      do @(posedge clk); while(!(dut.gpioCtrl_axi_aw_valid && dut.gpioCtrl_axi_aw_ready));
+      @(negedge clk);if({oe[0],pads[0]}!==2'b10) $fatal(1,"GPIO write not committed");
+      @(negedge dut.rcc_systemResetn);
+      if(!dut.watchdogRequest) $fatal(1,"stalled write reset source");
+      #1 release dut.gpioCtrl_axi_b_valid;
+    end else begin
+      force dut.gpioCtrl_axi_r_valid=0;
+      wait(dut.gpioCtrl_axi_ar_valid && dut.gpioCtrl_axi_ar_ready);
+      @(negedge dut.rcc_systemResetn);
+      if(!dut.watchdogRequest) $fatal(1,"stalled read reset source");
+      #1 release dut.gpioCtrl_axi_r_valid;
+    end
     stalledReset=1;
     wait(stage===51); wait(dut.wwdg.active); armedAt=cycles;
     @(negedge dut.rcc_systemResetn);
@@ -225,6 +240,26 @@ module atim_soc_tb;
     end
     previous=pads[0];
   end
+`ifndef SECOND_MASTER
+  bit [18:1] realSources;
+  integer periodicG=0,periodicA=0,periodicD=0;
+  always @(posedge clk) begin
+    if(dut.rcc_systemResetn===1) begin
+      for(integer source=1;source<=18;source++) if(dut.irq_sources[source]===1) realSources[source]=1;
+    end
+    if(stage===55) begin
+      if(dut.gtim_trgo) periodicG++;
+      if(dut.atim_trgo) periodicA++;
+      if(dut.matrix_events[3]) periodicD++;
+    end
+  end
+  initial begin
+    wait(stage===56);
+    if(periodicD<32 || periodicA!=periodicD || periodicG/2!=periodicA)
+      $fatal(1,"cascade counts %d %d %d",periodicG,periodicA,periodicD);
+    $display("PASS periodic GTIM %0d -> ATIM %0d -> Event 21 %0d, 32 DMA words",periodicG,periodicA,periodicD);
+  end
+`endif
   always @(stage) begin
     if(stage==='1) $fatal(1,"firmware failure got=%h expected=%h",dut.fabric.sram0.ram.mem[2],dut.fabric.sram0.ram.mem[3]);
     if(stage>0 && stage<=19) $display("stage %0d cycle %0d",stage,cycles);
@@ -237,7 +272,7 @@ module atim_soc_tb;
     if(frozenCycles<8) $fatal(1,"ATIM gate test not reached");
 `ifndef SECOND_MASTER
     if(warmResets!=3 || watchdogResets!=2 || !stalledReset || !earlyReset) $fatal(1,"reset count=%d",warmResets);
-    $display("PASS WWDG DMA rejection, IRQ refresh, stalled read timeout, early reset and recovery");
+    $display("PASS WWDG DMA rejection, IRQ refresh, stalled %s timeout, early reset and recovery",$test$plusargs("stallB")?"write":"read");
 `endif
     $display("PASS RCC boot, clock gate, MMIO wake, isolated reset, warm resets=%0d",warmResets);
     if(oe!==0 || dut.uartCtrl_dio_rx_i!==1) $fatal(1,"reset GPIO and UART idle");
@@ -263,13 +298,16 @@ module atim_soc_tb;
     if(seen!==15 || claimed!==15 || !gotSip || !gotTip || fetches==0 ||
        {dut.cpu.plic_eip,dut.cpu.clint_tip,dut.cpu.clint_sip}!==0)
       $fatal(1,"IRQ coverage=%h claims=%h sip=%b tip=%b",seen,claimed,gotSip,gotTip);
-    $display("PASS CLINT MSIP/MTIP, PLIC ATIM claim/complete IDs 6..9");
+    if(deadlines!=4) $fatal(1,"expected four CLINT deadlines, got %0d",deadlines);
+    $display("PASS CLINT MSIP/MTIP x4 at 12 us, PLIC ATIM claim/complete IDs 6..9");
     if(!refetches || !drops) $fatal(1,"missing repeated fetch or in-flight flush");
     $display("PASS uncached XIP: AR=%0d repeated=%0d discarded=%0d AR-to-R=%0d..%0d cycles",
       ifReads,refetches,drops,minWait,maxWait);
 `ifndef SECOND_MASTER
     if(dut.fabric.sram0.ram.mem[1]!==6 || !i2cDone || completions!=64 || !faultsChecked)
       $fatal(1,"DMA test incomplete");
+    if(realSources!==18'h3ffff || periodicD<32) $fatal(1,"missing IRQ sources %h or cascade",~realSources);
+    $display("PASS all 18 real PLIC sources, nested GTIM/UART, eight DMA claims");
     $display("PASS HW DMA: SRAM, UART, SPI, I2C, ATIM DMAR, GTIM, XIP and CPU interrupt");
 `endif
     $display("PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=%0.2f cycles=%0d",halfPeriod,cycles);

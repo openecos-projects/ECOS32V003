@@ -91,9 +91,9 @@ Peripheral/spinal/Peripheral/Dma/test/check.sh
 Peripheral/spinal/Soc/test/check-atim.sh
 ```
 
-独立脚本默认生成 Verilog、运行 RTL 回归、综合并检查结构。若提供环境变量 `LIBERTY` 和 `FAST_LIBERTY`，分别指向 ICS55 9T SVT SS 1.08 V 125°C 与 FF 1.32 V −40°C 的绝对路径，还会进行 ABC 映射、OpenSTA 检查和 Liberty 功能网表仿真。脚本使用 20 fF 负载、12.5 ns 理想时钟、建立/保持不确定度 0.25/0.05 ns、输入延迟 1 ns 和输出最大/最小延迟 1/−0.1 ns。输出位于 `Peripheral/spinal/target/dma/`。
+独立脚本默认生成 Verilog、运行 RTL 回归、综合并检查结构。若提供环境变量 `LIBERTY` 和 `FAST_LIBERTY`，分别指向 ICS55 9T SVT SS 1.08 V 125°C 与 FF 1.32 V −40°C 的绝对路径，还会进行 ABC 映射、OpenSTA 检查和 Liberty 功能网表仿真。脚本使用 20 fF 负载、10 ns 理想时钟、建立/保持不确定度 0.25/0.05 ns、输入延迟 1 ns 和输出最大/最小延迟 1/−0.1 ns。输出位于 `Peripheral/spinal/target/dma/`。
 
-- [独立用例](test/dma_tb.sv) 移除 PSRAM 后 RTL 和零延迟映射网表各通过 1,863 次显式值检查及握手稳定性断言。覆盖原 PSRAM 窗口作为读源、写目标、事件请求端点和 UART 接收目标，确认未发出数据访问。新增连续三拍同时触发两个通道及非法端点检查。覆盖 9 种宽度组合、分拍和背压、八通道竞争、优先级、循环、溢出、停止、错误、地址保护、CCR 独占与 SPI 排空。
+- [独立用例](test/dma_tb.sv) 50、80、100 MHz 逐档生成的 RTL 和 100 MHz 零延迟映射网表各通过 2,545 次显式值检查及握手稳定性断言。增加同优先级 8 通道连续 64 轮触发，逐项核对 512 次写入顺序和每通道 16 次地址回绕。覆盖原 PSRAM 窗口作为读源、写目标、事件请求端点和 UART 接收目标，确认未发出数据访问。新增连续三拍同时触发两个通道及非法端点检查。覆盖 9 种宽度组合、分拍和背压、八通道竞争、优先级、循环、溢出、停止、错误、地址保护、CCR 独占与 SPI 排空。
 - [整机固件](test/dma.S) 由真实 Darch CPU 从模拟 Flash 启动，在 50/80/100 MHz 验证跨 Bank 复制和 DMA 中断、UART 引脚回环、SPI 主机 8 位单字和 16 位 FIFO 双向回环、I2C 从机双向收发、ATIM 更新写三个 CCR、GTIM 触发采样及 Flash 读取。另测 SPI 双向联动越界故障、慢速帧中止与重启、ATIM 过捕获、GTIM 重复 CCR 拒绝及读快照前一拍、同拍、后一拍的捕获。增补 I2C 主机 DMA 写、重复 START、读和自动 STOP，外部从机插入拉伸，见 [IO 回归](../../Soc/test/io/README.md)。另用测试主机顶层完成 5,120 字 SRAM 全地址回归。
-- 跨 Bank 复制 64 个 32 位字，从第一笔 AR 握手到最后一个 B 握手共 637 拍（含首尾），折合 50 MHz 下 20.09 MB/s、80 MHz 下 32.15 MB/s。未计 CPU 配置和中断处理。PSRAM 未集成，极限串行吞吐与全芯片物理时序未验证。
+- 跨 Bank 复制 64 个 32 位字，从第一笔 AR 握手到最后一个 B 握手共 637 拍（含首尾），折合 50 MHz 下 20.09 MB/s、80 MHz 下 32.15 MB/s、100 MHz 下 40.19 MB/s。未计 CPU 配置和中断处理。PSRAM 未集成，极限串行吞吐与全芯片物理时序未验证。
 - 历史基线（`8980dd5`，本轮修复前）：独立 DMA 零延迟网表 1,047 项，预布局标准单元面积 32,769.00 µm²，建立裕量 +5.089 ns，保持裕量 +0.013 ns。此处及 `ecc/` 下历史数据不代表修复后结果，需重新映射、仿真及检查时序。无 SDF 或全工艺角签核。

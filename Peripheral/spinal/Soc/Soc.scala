@@ -153,7 +153,18 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   when(shared.ar.fire) { readPending := True }
   if (withTestMaster) rcc.io.access(RccMap.Dma) := False
   val peripherals = leaves.map { case (i,base,leaf) =>
-    val guard = new RccPort(leaf, rcc.io.running(i), rcc.io.resetnOut(i))
+    // Half-open byte ranges. ATIM and DMA implement their own error responses.
+    val ranges = i match {
+      case RccMap.Gpio => Seq(0 -> 0x40)
+      case RccMap.Uart => Seq(0 -> 0x24)
+      case RccMap.Matrix => Seq(0 -> (gpioLen*4), 0x100 -> (0x100+4*(atimSlot+12)),
+        0x500 -> 0x504, 0x508 -> (0x508+4*((atimSlot+43)/32)), 0x528 -> 0x52c)
+      case RccMap.Gtim => Seq(0 -> 0x44, 0x48 -> 0x50)
+      case RccMap.Spi => Seq(0 -> 0x28)
+      case RccMap.I2c => Seq(0 -> 0x18, 0x1c -> 0x30)
+      case _ => Nil
+    }
+    val guard = new RccPort(leaf, rcc.io.running(i), rcc.io.resetnOut(i), ranges)
     val page = (base >> 12) & 15
     rcc.io.access(i) := guard.access || (readPending && readPage === page) ||
       (shared.ar.valid && shared.ar.addr(15 downto 12) === page)

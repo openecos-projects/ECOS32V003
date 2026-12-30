@@ -2,11 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 out=target/event
-rtl=../../verilog/AxiLite4Event.v
 mkdir -p "$out"
-sbt 'runMain CPU_TEST.peripheral.Event.EventGen'
-iverilog -g2012 -s event_tb -o "$out/unit" Peripheral/Event/test/event_tb.sv "$rtl"
-for half in 10 6.25 5; do
+sbt 'runMain CPU_TEST.Soc.SystemRegression event'
+for mhz in 50 80 100; do
+  rtl=$out/$mhz/AxiLite4Event.v
+  half=$(awk -v f="$mhz" 'BEGIN {print 500/f}')
+  iverilog -g2012 -s event_tb -o "$out/unit" Peripheral/Event/test/event_tb.sv "$rtl"
   timeout 60 vvp "$out/unit" +half=$half | tee "$out/$half.log"
   grep -q '^PASS Event Matrix' "$out/$half.log"
 done

@@ -46,8 +46,8 @@ Ecosip/fetch-sram.sh
 Peripheral/spinal/Soc/test/check-atim.sh
 ```
 
-- [独立测试](test/rcc_tb.sv) 覆盖 256 种位图、八路独立复位、门控高相期间使能变化、分拍写、响应背压、无效命令、看门狗停钟脉冲、复位原因、PLL 指示与睡眠握手。新增 CLOCK_HZ 后，50 MHz、80 MHz 激励下各运行 2,240 拍，6,094 次值检查。独立 RTL 按 50 MHz 生成。下方独立 ECC 数据来自增加 CLOCK_HZ 之前的版本。
-- [固件](test/rcc.S) 在真实 Darch RTL 上完成软件复位、重新取指、SRAM 标记保持、计数器冻结、UART 自动唤醒、独立复位。同期验证 MOE 防停钟、MUX 复位拒绝、ATIM 复位释放引脚、DMA 活动保护及 BKIN 异步关断。最新 50、80、100 MHz 的运行周期和并发统计见[整机回归记录](../../../../docs/atim/soc-test.md)。
+- [独立测试](test/rcc_tb.sv) 覆盖 256 种位图、八路独立复位、门控高相期间使能变化、分拍写、响应背压、无效命令、看门狗停钟脉冲、复位原因、PLL 指示与睡眠握手。另用 256 组访问与复位保护组合验证复位拒绝和请求不重放。50、80、100 MHz 分别生成 RTL，每档运行 7,104 拍，19,150 次值检查，逐档检查 CLOCK_HZ。下方独立 ECC 数据来自增加 CLOCK_HZ 之前的版本。
+- [固件](test/rcc.S) 在真实 Darch RTL 上完成软件复位、重新取指、SRAM 标记保持、计数器冻结、UART 自动唤醒、独立复位。同期验证 MOE 防停钟、MUX 复位拒绝、ATIM 复位释放引脚、DMA 活动保护及 BKIN 异步关断。最新 50、80、100 MHz 的运行周期和并发统计见[整机回归记录](../../Soc/test/system.md)。
 - `SocWithMaster` 在三档运行并发突发读写，随后校验 5,120 字。第二端保持 ATIM 读响应不握手，另一通道写 RCC 时钟和复位请求，核对原数据、拒绝标志、排空后停钟及唤醒。两种顶层 100 MHz 版本的 Yosys 结构检查均为 0 个问题。每档固件仿真都使用相应频率生成的 RTL。
 
 ## ECOS Chip Compiler 结果

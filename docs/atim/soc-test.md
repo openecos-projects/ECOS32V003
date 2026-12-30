@@ -35,7 +35,7 @@ MUX 基址为 `0x40003000`。写 `4 × pad` 选择输出功能，写 `0x100 + 4 
 
 ## 无 ICache 取指回归
 
-测试区分取指、CPU 数据访问和 DMA。检查取指使用 ID 0、32 位单拍 AXI 读，背压期间地址稳定，跳转或中断后丢弃失效响应，并逐条比对进入译码的 PC、指令和 ROM 内容。以下保留 `a0cbbff` 的无缓存历史基线，新增串行外设与中断检查后的数据见 [IO 回归](../../Peripheral/spinal/Soc/test/io/README.md)，周期统计截至固件写入成功标记。
+测试区分取指、CPU 数据访问和 DMA。检查取指使用 ID 0、32 位单拍 AXI 读，背压期间地址稳定，跳转或中断后丢弃失效响应，并逐条比对进入译码的 PC、指令和 ROM 内容。以下保留 `a0cbbff` 的无缓存历史基线。第一、二阶段见 [IO 回归](../../Peripheral/spinal/Soc/test/io/README.md)，第三、四阶段见 [定时器和系统回归](../../Peripheral/spinal/Soc/test/system.md)，周期统计截至固件写入成功标记。
 
 | 频率 | Soc 周期 | SocWithMaster 周期 | 并发突发对 | 取指 AR 至 R 间隔（拍） |
 |---|---:|---:|---:|---:|

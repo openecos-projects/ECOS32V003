@@ -1,6 +1,6 @@
 # ECOS32V003 机器模式中断
 
-使用主线 `aa6541d` 的 [PLIC](../../../../core/darch_plic.sv) 和 [CLINT](../../../../core/darch_clint.sv)。CPU 仍只有一个 AXI4 主口。在 `Soc` 和 `SocWithMaster` 内，`SystemFabric` 仅给 CPU 增加一条私有路由。第二主机访问返回 DECERR，不能读取 claim 或清除中断。独立 `SystemFabric()`、`MemoryFabric()` 基准保留原五个共享目标。
+使用主线 `aa6541d` 的 [PLIC](../../../../core/darch_plic.sv) 和 [CLINT](../../../../core/darch_clint.sv)。CPU 仍只有一个 AXI4 主口。在 `Soc` 和 `SocWithMaster` 内，`SystemFabric` 仅给 CPU 增加一条私有路由。第二主机访问返回 DECERR，不能读取 claim 或清除中断。独立 `SystemFabric()`、`MemoryFabric()` 基准使用四个共享目标。
 
 ## 连接与寄存器
 
@@ -38,6 +38,8 @@
 
 [桥接 RTL](../../BlackBox/rtl/darch_irq_flat.sv) 在 `0xE0000000`～`0xE1FFFFFF` 内精确译码，未实现地址返回 DECERR。固定 ID 0 的 CPU 私有分支无需仲裁 ID 恢复。每方向允许一笔在途，写地址先握手，再接收数据。仅接受对齐、单拍、32 位 FIXED 或 INCR 访问，写掩码必须为 `0xF`。错误突发不触发外设，读返回指定拍数，写排空至 WLAST。部分写、只读寄存器写和超出 5 位的完成 ID 返回 SLVERR。假定主机遵守 AXI 的 WLAST 和有效信号稳定性要求。
 
-运行 `Peripheral/spinal/Soc/test/check-atim.sh`。`irq_bus_tb.sv` 在 50、80、100 MHz 检查分频、同级仲裁、阈值、背压、非法访问无副作用、同时读写、复位丢弃在途请求。整机固件用 MSIP 与 MTIMECMP 分别触发真实 CPU 异常入口，检查 `mcause`、清源和 `mret`；另验证 ATIM 四组、DMA0 与 WWDG 的 claim/complete，第二主机检查私有窗口拒绝访问。仿真 Flash 镜像为 16 KiB。未逐一激励全部 18 个外设源。
+运行 `Peripheral/spinal/Soc/test/check-atim.sh`。`irq_bus_tb.sv` 在 50、80、100 MHz 检查分频、同级仲裁、阈值、背压、非法访问无副作用、同时读写、复位丢弃在途请求。整机固件用 MSIP 与 MTIMECMP 分别触发真实 CPU 异常入口，检查 `mcause`、清源和 `mret`；另验证 ATIM 四组、DMA0 与 WWDG 的 claim/complete，第二主机检查私有窗口拒绝访问。仿真 Flash 镜像为 16 KiB。[系统固件](system.S) 与 [IO 用例](io/extended.S) 补齐 GTIM 和串行外设、GPIO 及八个 DMA 通道。测试台累计检查 18 个实际外设源全部拉高过，包括 WWDG 触发复位前的请求。GTIM 处理程序保存 MEPC 和 MSTATUS，设置阈值 2，重新开中断，由优先级 6 的 UART 抢占，再完成两层返回。八路 DMA 使用同优先级，在所有通道同时挂起后按 ID 10～17 领取。部分源通过轮询领取，并未逐路测试嵌套。
+
+CLINT 桥测试只在仿真中将 MTIME 预置到 `0xFFFFFFFF`，随后使用真实分频器跨低字回卷，检查比较器与高字更新。RV32 [固件](atim.S) 采用高低高快照和低字全 1 的三步比较值写入，以前一次绝对期限为基准重装，测量四次连续 MTIP 上升沿间隔。这是 RTOS 时基测试，未运行内核调度器。
 
 `mpc/prepare.sh` 和整机回归共用 `BlackBox/rtl/irq-flat.sh`，针对 sv2v 0.0.13 的固定 32 槽展开消除多余的截位临时变量。改变槽位数、基址或工具版本后需复核。MPC 启动固件以轮询方式领取 WWDG ID 18，复位后从 SRAM 读取标记并检查 PLIC 使能清零和 CLINT 读写；真实中断入口由上述整机回归覆盖。

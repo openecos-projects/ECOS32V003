@@ -37,6 +37,8 @@ def load(project):
 def performance(path):
     rows = {}
     for line in path.read_text().splitlines():
+        if line.startswith('Running SocWriteStall '):
+            break  # Supplemental watchdog fault injection follows the six baseline runs.
         if line.startswith('Running Soc'):
             key = line.split(' (')[0]
             rows[key] = []

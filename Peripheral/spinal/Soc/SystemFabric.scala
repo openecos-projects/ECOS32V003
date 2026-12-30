@@ -51,6 +51,10 @@ case class SystemFabric(withInterrupts: Boolean = false) extends Component {
       write.io.outputs.last >> rom.get.io.axi
     }
     host >> read.io.input
+    // The decoder's synthetic DECERR data is don't-care and can follow a
+    // different host's live target during a stall. Define it at our boundary.
+    host.r.data.allowOverride
+    when(read.io.input.r.resp === B"11") { host.r.data := 0 }
     host >> write.io.input
     (read.io.outputs, write.io.outputs)
   }

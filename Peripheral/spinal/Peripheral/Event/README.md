@@ -36,4 +36,4 @@
 
 [整机固件](test/event.S) 使用一个 GPIO13 上升沿启动 GTIM、ATIM 两个单次计数器。两个定时器均设置 `CR1=8`、`CR2=0x20`、`SMCR=0x16`，ARR 分别为 15、31。矩阵前五个字写入 `14, 14, 33, 34, 33`。DMA 通道 0 和 1 分别选择请求 20 和 21，搬运两个不同的 SRAM 字。GTIM 同时送出预留的 ADC 触发。测试平台检查从矩阵送出 ITR1 到送出两个 DMA 请求分别为 17 和 33 拍，期间不允许 CPU 发起写事务。这些延迟不含 GPIO 同步和 DMA 执行时间。
 
-从仓库根目录运行 `Peripheral/spinal/Peripheral/Event/test/check.sh`，设置 `LIBERTY` 可追加零延迟映射验证。独立测试遍历 35 × 5 种路由、广播、相邻脉冲、保持高电平、同拍清除、背压、配置切换及复位。`Peripheral/spinal/Peripheral/Dma/test/check.sh` 检查连续请求，`Peripheral/spinal/Soc/test/check-atim.sh` 运行真实 CPU 固件。MPC 启动程序另用软件触发 GTIM，更新事件再启动 DMA 跨 Bank 搬运。
+从仓库根目录运行 `Peripheral/spinal/Peripheral/Event/test/check.sh`，设置 `LIBERTY` 可追加零延迟映射验证。独立测试遍历 35 × 5 种路由、广播、相邻脉冲、保持高电平、同拍清除、背压、配置切换及复位，另连续 2,048 拍混合 GPIO 和两路 TRGO，逐拍检查五个输出。50、80、100 MHz 分别生成 RTL，各档及 100 MHz 映射网表各 13,632 项检查。[整机级联](../../Soc/test/system.S) 使用 GTIM 更新作为 ATIM 外部计数时钟，ATIM 每两次计数产生一次 TRGO，触发矩阵请求 21 搬运 32 个字。`Peripheral/spinal/Peripheral/Dma/test/check.sh` 检查连续请求，`Peripheral/spinal/Soc/test/check-atim.sh` 运行真实 CPU 固件。MPC 启动程序另用软件触发 GTIM，更新事件再启动 DMA 跨 Bank 搬运。

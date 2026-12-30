@@ -25,10 +25,19 @@ for mhz in 50 80 100; do
   timeout 10 vvp "$out/irq.run"
 done
 prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}
-for top in Soc SocWithMaster; do
+for variant in Soc SocWithMaster SocWriteStall; do
+  top=$variant
   asmFlags=()
-  if [[ $top == Soc ]]; then asmFlags=(--defsym DMA_TEST=1); fi
-  "${prefix}as" -march=rv32i_zicsr -mabi=ilp32 -I "$rcc" -I "$d/io" -I Peripheral/spinal/Peripheral/Event/test -I Peripheral/spinal/Peripheral/Crc/test -I Peripheral/spinal/Peripheral/Wwdg/test -I Peripheral/spinal/Peripheral/Dma/test "${asmFlags[@]}" "$d/atim.S" -o "$out/firmware.o"
+  simFlags=()
+  frequencies=(50 80 100)
+  if [[ $variant == SocWriteStall ]]; then
+    top=Soc
+    frequencies=(100)
+    simFlags=(+stallB)
+    asmFlags=(--defsym STALL_B=1)
+  fi
+  if [[ $top == Soc ]]; then asmFlags+=(--defsym DMA_TEST=1); fi
+  "${prefix}as" -march=rv32i_zicsr -mabi=ilp32 -I "$rcc" -I "$d" -I "$d/io" -I Peripheral/spinal/Peripheral/Event/test -I Peripheral/spinal/Peripheral/Crc/test -I Peripheral/spinal/Peripheral/Wwdg/test -I Peripheral/spinal/Peripheral/Dma/test "${asmFlags[@]}" "$d/atim.S" -o "$out/firmware.o"
   "${prefix}ld" -m elf32lriscv --no-relax -Ttext=0x20000000 "$out/firmware.o" -o "$out/firmware.elf"
   "${prefix}objcopy" -O binary --gap-fill 0 --pad-to 0x20004000 "$out/firmware.elf" "$out/firmware.bin"
   test "$(stat -c%s "$out/firmware.bin")" = 16384
@@ -36,10 +45,10 @@ for top in Soc SocWithMaster; do
   od -An -v -t x1 "$out/firmware.bin" > "$out/flash.hex"
   flags=()
   if [[ $top == SocWithMaster ]]; then flags=(-DSECOND_MASTER); fi
-  for mhz in 50 80 100; do
+  for mhz in "${frequencies[@]}"; do
     half=$(awk -v mhz="$mhz" 'BEGIN {print 500/mhz}')
-    echo "Running $top at $mhz MHz (half period $half ns)"
+    echo "Running $variant at $mhz MHz (half period $half ns)"
     iverilog -g2012 -I"$d" -I"$rcc" -IPeripheral/spinal/Peripheral/Dma/test "${flags[@]}" -s atim_soc_tb -o "$out/$mhz/$top.run" "$d/atim_soc_tb.sv" "$rcc/icg.v" Peripheral/spinal/target/boot/rom.v "$sram0.v" "$sram1.v" "$out/$mhz/$top.v" "$out/cpu.v"
-    (cd "$out" && timeout 120 vvp "$mhz/$top.run" +half=$half)
+    (cd "$out" && timeout 120 vvp "$mhz/$top.run" +half=$half "${simFlags[@]}")
   done
 done

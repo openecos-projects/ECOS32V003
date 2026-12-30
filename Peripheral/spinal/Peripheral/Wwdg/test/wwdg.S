@@ -56,7 +56,11 @@ wd_handler:
   put a0,0,1
   put a0,8,1
   put s3,0,50
+.ifdef STALL_B
+  sw zero,0(a0)  # commit the write, then suppress its response until reset
+.else
   lw t1,0(a0)  # bench suppresses the GPIO read response until watchdog reset
+.endif
   j failed
 wd_reboot:
   check s10,20,13
