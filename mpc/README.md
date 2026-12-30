@@ -24,6 +24,23 @@
 
 外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，SPI 从机 CS_n 空闲保持高。两者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41 和 23 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28–108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
 
+## 100 MHz 启动与存储完善
+
+`8e591cd`、`69275bd`、`78fb4e4` 保留原 CPU、20 KiB SRAM、4 KiB Boot ROM 和 16 GPIO，仍采用无 PSRAM 实验配置。相对 `a6b9ad3` 使用相同 CPU 网表输入、MacroTop、ECC DELAY 4、ICS55 和 10 ns 约束，SHA-256 `205ac14a9f4577e867822424cd4b334ace6a90c6335a986cabc703d252d67cd5`。详见 [Flash](../Peripheral/spinal/Peripheral/Flash/README.md)、[烧录实测](../boot/flash/results.txt)、[SRAM](../Peripheral/spinal/Peripheral/Sram/README.md) 和[功能记录](reports/storage-functional.rpt)。
+
+| 指标 | 上版修复后 | 本版直接综合 | 本版修复后 |
+|---|---:|---:|---:|
+| 含三个存储宏的面积（µm²） | 393011.97 | 373430.13 | 392507.25 |
+| 标准单元数 | 73283 | 70220 | 73638 |
+| ECC 功耗估算（mW） | 1.5916 | 1.1369 | 1.5689 |
+| 建立裕量（ns） | +0.172 | +0.135 | +0.230 |
+| 保持裕量（ns） | +0.115 | −0.419 | +0.120 |
+| 电气违例 | 0 | 4858 | 0 |
+
+[直接综合](reports/storage-base.rpt) 需要网表修复。[修复后](reports/storage-fixed.rpt) 面积变化 −0.13%，单元数 +0.48%，含重新映射影响。功耗估算未导入固件波形或物理寄生。MacroTop、FrameTop、BOOT0 UART 就绪的零延迟门级测试通过。七组 CPU 仿真通过。增加唤醒与忙查询后，100 MHz 默认顶层取指 AR 到 R 最大间隔从 3,098 增至 3,633 拍。初始化后的四线连续读仍为 150 拍/64 字节。50/80/100 MHz 默认固件分别运行 95,169、101,476、105,856 拍，双主机分别为 29,808、32,560、34,529 拍。
+
+[独立 OpenSTA](reports/storage-corners.rpt) 最小 FF 保持裕量为 +0.0154 ns。ECC `timing_max_in2out.rpt` 仍为 `No constrained paths.`。BKIN 通用同步预算的 SS/FF 裕量为 −4.2221/−2.9233 ns，`corners.sh` 返回 1。[逐引脚实测](reports/storage-bkin.rpt) 数据端最慢为 2.0221/0.7233 ns，OE 最慢为 1.6634/0.5863 ns。仍需系统关断指标和实际 PAD、布线验证。没有更改时序例外。
+
 ## 100 MHz 定时器和系统基础设施
 
 `bc2b2b9` 和 `ce5d396` 基于 `0acc2a3`，使用同一 CPU、MacroTop、存储宏、DELAY 4 和 10 ns 约束（SHA-256 `205ac14a9f4577e867822424cd4b334ace6a90c6335a986cabc703d252d67cd5`）。参见[系统验收](../Peripheral/spinal/Soc/test/system.md)、[功能记录](reports/system-functional.rpt)、[原始 ECC](reports/system-base.rpt)、[修复 ECC](reports/system-fixed.rpt)。
