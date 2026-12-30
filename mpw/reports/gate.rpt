@@ -1,0 +1,5 @@
+PASS mapped ChipTop PLL=0 GPIO40 SRAM0/1 XIP 13ns 25/50MHz and NRST isolation
+mpw/test/board_tb.sv:124: $finish called at 168458000 (1ps)
+       VCO=800.000MHz, CKOUT=100.000MHz, CKTST=12.500MHz
+PASS mapped ChipTop PLL=1 GPIO40 SRAM0/1 XIP 13ns 25/50MHz and NRST isolation
+mpw/test/board_tb.sv:124: $finish called at 191183000 (1ps)
