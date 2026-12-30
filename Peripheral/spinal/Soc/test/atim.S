@@ -59,6 +59,9 @@ _start:
   .include "extended.S"
   .include "system.S"
   .include "gpio40.S"
+.ifdef DMA_TEST
+  .include "multi.S"
+.endif
   put s3,0,1
   put s3,4,0
   # Local interrupts must reach the CPU independently of PLIC.

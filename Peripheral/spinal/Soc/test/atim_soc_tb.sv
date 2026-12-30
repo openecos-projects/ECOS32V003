@@ -82,6 +82,7 @@ module atim_soc_tb;
   integer mode;
   integer warmResets=0, frozenCycles=0;
 `ifndef SECOND_MASTER
+  `include "multi.svh"
   bit stalledReset, earlyReset;
   integer launchCycle, gUpdate, aUpdate, eventWrites;
   initial begin
