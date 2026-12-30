@@ -34,7 +34,9 @@ import spinal.lib.bus.misc.SizeMapping
 /** The optional second initiator port is only exposed by the integration test top. */
 case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
                externalLsi: Boolean = false, uid: Option[BigInt] = None,
-               withFrontends: Boolean = false) extends Component {
+               withFrontends: Boolean = false, standalone: Boolean = false) extends Component {
+  require(!standalone || (!frameClock && !withTestMaster && externalLsi))
+  private val dedicatedInputs = frameClock || standalone
   require(!withFrontends || (!frameClock && !withTestMaster), "Analog/PHY adapters require the full DMA verification top")
   require(!frameClock || !externalLsi, "MPC only supplies the slot clock")
   val gpioLen = 40
@@ -57,19 +59,24 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
       val rxData = in Bits(8 bits)
       val txData = out Bits(8 bits)
     }
-    val bkin = frameClock generate (in Bool())
-    val slaveCsn = frameClock generate (in Bool())
-    val slaveCsn2 = frameClock generate (in Bool())
+    val bkin = dedicatedInputs generate (in Bool())
+    val slaveCsn = dedicatedInputs generate (in Bool())
+    val slaveCsn2 = dedicatedInputs generate (in Bool())
+    val nrstn, pllMode = standalone generate (in Bool())
+    val padActive = standalone generate (out Bool())
     val dma = withTestMaster generate slave(Axi4(SystemMap.initiator))
   }
 
   val resetn = ClockDomain.current.readResetWire
-  val rcc = AxiLite4Rcc(withPllControl = !frameClock, gateCount = gateCount, withIwdg=true)
-  // The current package supplies one reference clock and a combined POR/reset pin.
+  val rcc = AxiLite4Rcc(withPllControl = !dedicatedInputs, gateCount = gateCount, withIwdg=true, withStrap=standalone)
+  if (standalone) {
+    rcc.io.pllMode := io.pllMode
+    io.padActive := rcc.io.systemResetn
+  }
   // Cold reset only: the request survives the system reset it causes.
   val watchdogRequest = RegInit(False)
   rcc.io.watchdogReset := watchdogRequest
-  rcc.io.externalReset := False
+  rcc.io.externalReset := (if (standalone) !io.nrstn else False)
   rcc.io.pllLock := False
   rcc.io.cpuIdle := False
   // Sample during the RCC release guard. Freeze before the first CPU request.
@@ -82,7 +89,7 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   }
   for (i <- domains.indices; j <- 0 until i) domains(i).setSynchronousWith(domains(j))
   import SystemMap.{flash, mmio}
-  val flashCtrl = AxiFlash(flash.base, flash.size, withIsp = true)
+  val flashCtrl = AxiFlash(flash.base, flash.size, withIsp = true, safeXip = standalone)
   flashCtrl.io.isp := bootRom
   io.flash <> flashCtrl.io.dio
 
@@ -333,8 +340,8 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
     f.o(0) := pins.o(bit)
     f.oen(0) := pins.oen(bit)
     // Slave CS releases MISO asynchronously. Keep CS off the MISO readback path.
-    pins.i(bit) := (if (frameClock && slot == spiCsnSlot) io.slaveCsn
-                    else if (frameClock && slot == Resources.spi2.slot+1) io.slaveCsn2 else f.i(0))
+    pins.i(bit) := (if (dedicatedInputs && slot == spiCsnSlot) io.slaveCsn
+                    else if (dedicatedInputs && slot == Resources.spi2.slot+1) io.slaveCsn2 else f.i(0))
   }
   private def release(slot: Int): Unit = {
     ioMux.io.function(slot).o := 0
@@ -365,7 +372,7 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   release(atimSlot + 8)
   atim.io.etr := ioMux.io.function(atimSlot + 7).i(0)
   // A dedicated input breaks the possible pad -> BKIN -> PWM -> same pad loop.
-  atim.io.bkin := (if (frameClock) io.bkin else ioMux.io.function(atimSlot + 8).i(0))
+  atim.io.bkin := (if (dedicatedInputs) io.bkin else ioMux.io.function(atimSlot + 8).i(0))
 
   for ((timer,leaf) <- extraTimers) {
     for (i <- 0 until 4) route(leaf.slot+i,timer.io.dio,i)
@@ -393,6 +400,11 @@ object GenerateSoc extends App {
 }
 
 // Flash initialization delays and programming dividers depend on the actual slot clock.
+object GenerateMpw extends App {
+  Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(100 MHz),
+    targetDirectory = "target/mpw/rtl").generateVerilog(Soc(externalLsi = true, standalone = true))
+}
+
 object GenerateMpc extends App {
   for (mhz <- Seq(50, 100)) {
     Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(mhz MHz),
