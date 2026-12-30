@@ -6,7 +6,7 @@
 
 - 默认 [Soc](../../Soc/Soc.scala) 增加 `boot0` 启动选择输入，`resetn` 是合并的冷复位。CPU 保持同步复位接口，外围逻辑异步断言、同步释放。上电后各路时钟默认开，老固件可以直接运行。
 - 独立 IP 提供异步 `externalReset` 和 `watchdogReset` 高有效输入，可在主时钟停止时使系统进入复位。主时钟恢复后才释放，复位原因保留到软件清除或冷复位。SoC 的 `watchdogReset` 接[窗口看门狗](../Wwdg/README.md)的冷复位域请求寄存器，依赖槽时钟运行。独立外部复位和本地 PLL 锁定输入接低。`pllEnable` 是请求输出，`pllLock` 经过同步和资格判断。没有切换主时钟、调频或自动失锁切源逻辑。
-- `sleepGrant` 要求软件睡眠请求和 CPU 安全空闲指示都有效，`wake` 优先并取消请求。SoC 将 PLIC 外部中断及 CLINT 软件、定时器中断接入 wake，`cpuIdle` 固定为低，CPU 暂不停钟。接入实际休眠需要 CPU 团队提供安全握手和唤醒验证。
+- `sleepGrant` 要求软件睡眠请求和 CPU 安全空闲指示都有效，`wake` 优先并取消请求。SoC 将 PLIC 外部中断、CLINT 软件与定时器中断、EXTI 和 PWR 唤醒请求接入 wake，`cpuIdle` 固定为低，CPU 暂不停钟。接入实际休眠需要 CPU 团队提供安全握手和唤醒验证。
 
 ## 寄存器
 
@@ -31,7 +31,7 @@
 | `4C` / `50` | RESET_ALL / REJECT_ALL | RW / W1C | 复位脉冲、拒绝位图，按 WSTRB 选通 |
 | `54` / `58` / `5C` | RUN_ALL / BLOCK_ALL / PRESENT | RO | 运行、禁止复位、实例化位图。写入返回 SLVERR |
 
-`gateCount` 允许 8～32，当前 SoC 为 17，PRESENT=`0x1ffff`。位 8～16 依次为 GPIO B、GPIO C、EXTI、USART2、USART3、SPI2、I²C2、GTIM2、GTIM3。SysTick 和 SYSINFO 使用系统时钟，IWDG 通过独立复位输入锁存原因，计时来源见 [IWDG](../Iwdg/README.md)。完整位图的 bit 0～7 与旧寄存器共享状态。即使旧地址整字写也不改变扩展位。新地址中未实现位读零、写无效，复位后已实现门均开启。详见[扩展回归](../../Soc/test/expansion/README.md)。
+`gateCount` 允许 8～32，默认 SoC 为 17，PRESENT=`0x1ffff`。[前端验证版](../../Soc/test/backup.md) 为 20，PRESENT=`0xfffff`，位 17～19 依次为 ADC、TouchKey 和 USB。忙状态保持开钟，局部复位会同时复位对应的外部适配器。位 8～16 依次为 GPIO B、GPIO C、EXTI、USART2、USART3、SPI2、I²C2、GTIM2、GTIM3。SysTick 和 SYSINFO 使用系统时钟，IWDG 通过独立复位输入锁存原因，计时来源见 [IWDG](../Iwdg/README.md)。完整位图的 bit 0～7 与旧寄存器共享状态。即使旧地址整字写也不改变扩展位。新地址中未实现位读零、写无效，复位后已实现门均开启。详见[扩展回归](../../Soc/test/expansion/README.md)。
 
 ## 时序与软件约定
 
@@ -39,7 +39,7 @@
 
 [总线保护](Port.scala) 在常开侧保留读写进度，含只到达一个写通道的情况。首笔访问等待门控开启，局部复位期间不握手。共享桥另跟踪读地址至上游 RLAST。复位按位接受或拒绝，软件应清除旧 REJECT、发命令再读 REJECT。复位会主动丢弃外设内部运行状态，不能用作无损暂停。ATIM 复位释放七路驱动，实际电平由 PAD 和板级偏置决定。MOE 或串口忙时禁止复位 MUX，防止意外改路由。
 
-任一 DMA 通道使能或排空期间保守地强制八个外设时钟运行，并禁止局部复位。访问 DMA 配置窗口期间也禁止局部复位。软件系统复位在 B 响应握手、已接受的 RCC 读响应和外设访问排空后触发，冷复位以外的原因位可累积。若从设备永久不响应，软件请求可能无法完成。已启动的 WWDG 在槽时钟仍运行时可超时复位。独立复位输入不依赖 AXI 进展。
+任一 DMA 通道使能或排空期间保守地强制所有已实例化的门控外设时钟运行，并禁止局部复位。访问 DMA 配置窗口期间也禁止局部复位。软件系统复位在 B 响应握手、已接受的 RCC 读响应和外设访问排空后触发，冷复位以外的原因位可累积。若从设备永久不响应，软件请求可能无法完成。已启动的 WWDG 在槽时钟仍运行时可超时复位。独立复位输入不依赖 AXI 进展。
 
 ## 验证与复现
 

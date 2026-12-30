@@ -24,7 +24,7 @@
 | 29 | SysTick |
 | 30～31 | GPIO B、GPIO C |
 
-`0x40010000` 分组控制器输入 0～6 接矩阵事件，8～23 接 EXTI0～15，7 和 24～31 硬件输入接低，所有组可通过 SWSET 触发。EXTI IRQ 需要同时配置 EXTI IMR、对应组 ENABLE 和 PLIC。清除时先写 EXTI PR，再清分组 PENDING，最后写 PLIC 完成。EXTI0～7 对应 ID 26，EXTI8～15 对应 ID 27。
+`0x40010000` 分组控制器输入 0～6 接矩阵事件，8～23 接 EXTI0～15，24～27 分别接 RTC 中断、RTC 闹钟、BKP 入侵、PWR 低压中断。`SocWithFrontends` 的 28～30 接 ADC、TouchKey、USB。7 和 31 接低，所有组可通过 SWSET 触发。上述 24～31 位均归 PLIC 28，处理程序应读取 ACTIVE 位图，逐源清设备标志、分组 PENDING，最后完成 PLIC。RTC 跨域清标志后先等忙位解除并确认 IRQ 已释放。EXTI IRQ 需要同时配置 EXTI IMR、对应组 ENABLE 和 PLIC。清除时先写 EXTI PR，再清分组 PENDING，最后写 PLIC 完成。EXTI0～7 对应 ID 26，EXTI8～15 对应 ID 27。
 
 | 地址 | 功能 |
 |---|---|

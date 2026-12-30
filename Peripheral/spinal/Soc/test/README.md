@@ -12,7 +12,7 @@
 | 预留 | `0x30000000`～`0x307fffff` | 未接入 PSRAM，互联访问返回 DECERR，DMA 配置错误码为 3 |
 | CLINT | `0xE0001000`～`0xE0001010` | CPU 私有，MTIME、MTIMECMP、MSIP |
 | PLIC | `0xE1000000`～`0xE1200004` | CPU 私有，离散寄存器之间的空洞返回 DECERR |
-| MMIO | `0x40000000`～`0x4003ffff` | 共享 ID 移除、突发拆分及二级译码，ATIM 位于 `0x40008000`，RCC 位于 `0x40009000`，[WWDG](../../Peripheral/Wwdg/README.md) 位于 `0x4000A000`，[CRC](../../Peripheral/Crc/README.md) 位于 `0x4000C000`，[事件矩阵](../../Peripheral/Event/README.md) 位于 `0x4000D000`，SysTick `0x40007000`，IWDG `0x4000B000`，SYSINFO `0x40017000` |
+| MMIO | `0x40000000`～`0x4003ffff` | 共享 ID 移除、突发拆分及二级译码，ATIM 位于 `0x40008000`，RCC 位于 `0x40009000`，[WWDG](../../Peripheral/Wwdg/README.md) 位于 `0x4000A000`，[CRC](../../Peripheral/Crc/README.md) 位于 `0x4000C000`，[事件矩阵](../../Peripheral/Event/README.md) 位于 `0x4000D000`，SysTick `0x40007000`，IWDG `0x4000B000`，RTC、BKP、PWR 依次位于 `0x40014000`、`0x40015000`、`0x40016000`，SYSINFO `0x40017000` |
 
 SRAM1 的地址先检查范围再减去基址，避免把容量向上取整为 16 KiB。两组 SRAM 都保留单端口读写调度、寄存命令与寄存返回值。发起端须遵守 AXI 4 KiB 边界规则。当前边界均按 4 KiB 对齐，互联不拆分违例突发。旧 2 KiB 宏仅用于历史对照实验。
 
@@ -21,6 +21,8 @@ SRAM1 的地址先检查范围再减去基址，避免把容量向上取整为 1
 [RCC](../../Peripheral/Rcc/README.md) 为 17 个外设提供门控时钟和单独复位。系统复位后先同步释放，再启动 CPU。整机脚本包含门控和缓冲单元的仿真模型，生产综合使用 ICS55 标准单元库。默认固件另检查软件重启、隔离复位及 DMA 保护。测试主机还检查 MMIO 读响应背压期间复位拒绝和时钟保持。
 
 ## 回归
+
+[第十、十一阶段](backup.md) 记录 RTC、BKP、PWR 和可选 ADC、TouchKey、USB 数字接口配置。当前默认 MPC 配置为 40 GPIO、99 槽 MUX、17 路门控，备份域使用逻辑保持，外部参考时钟和模拟适配器另行验证。
 
 [第六阶段资源扩展](expansion/README.md) 说明 256 KiB MMIO、分组中断和多实例预留。当前已接入 GPIO B/C、EXTI、SYSINFO 和全部六个增量通信及定时器实例，参见[第七至九阶段验收](c8.md)。未实现页保持 DECERR。
 
@@ -37,7 +39,7 @@ Peripheral/spinal/Soc/test/check-atim.sh
 
 - 生成 `Soc`、`SocWithMaster`、`SystemFabric` 和 `MemoryFabric`。用宏桩和真实 CPU 检查两个 SoC 层级，仿真使用 `Ecosip` 的两份厂商行为模型。
 - `bench/xbar/sim.py --production` 对生成的互联检查读写轮询、4,096 笔随机等待事务及响应保持、突发、DECERR、SLVERR、阻塞 Flash 与独立访问。对含 SRAM 的系统测试交换主机读回、Bank 竞争与并行、原 2 KiB 分界及新 Bank 边界。
-- 默认 `Soc` 先验证 GTIM 停钟期间的矩阵事件不重放，再从 GPIO13 同时启动两只定时器，由两个 TRGO 分别触发 DMA 请求 20、21。第二主机顶层没有 DMA，跳过该用例。ADC 仅预留触发输出。
+- 默认 `Soc` 先验证 GTIM 停钟期间的矩阵事件不重放，再从 GPIO13 同时启动两只定时器，由两个 TRGO 分别触发 DMA 请求 20、21。第二主机顶层没有 DMA，跳过该用例。默认配置预留 ADC 触发输出，`SocWithFrontends` 实际接入 ADC 数字控制器。
 - `irq_bus_tb.sv` 和整机固件验证 [PLIC 和 CLINT](interrupts.md)。外部中断必须先配置 PLIC 优先级和使能。
 - 固件从 16 KiB QSPI Flash 测试镜像启动，CPU 从 XIP 读取标准测试串，以字、半字、字节访问校验两种 CRC 模式，检查 Bank0 末字、Bank1 首尾字并执行 ATIM 回归。默认顶层先检查 WWDG 预警中断、DMA 代喂拒绝、GPIO 读阻塞和过早刷新后的两次复位，再运行 DMA 固件，包含 SPI 越界后停止与恢复、ATIM 过捕获终止测试。两套固件不同，周期不可直接对比。在 `SocWithMaster` 中，另一端在 CPU 运行期间交替读写两组 SRAM，随后检查 CPU 写入的数据。CPU 停在结束循环后，测试覆盖完整 5,120 个字、两个宏物理首尾、字节写掩码、非法区间、MMIO 空洞和设备错误。**全地址写入会覆盖固件邮箱，仅用于仿真。**
 - `target/atim-soc/{50,80,100}/` 分别保存按对应 MHz 生成的两种 SoC，仿真时钟半周期依次为 10、6.25、5 ns。Yosys 层级检查使用 100 MHz 版本。六组常规固件仿真均须通过，其中三组须报告 `PASS dual host`。另在 100 MHz 使用 `SocWriteStall` 固件变体验证 GPIO 写已提交但应答丢失后的 WWDG 恢复。第二主机还检查原 PSRAM 地址窗口首尾和突发访问均返回 DECERR。以上为功能仿真，另需 ECC 静态时序分析。
