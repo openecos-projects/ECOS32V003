@@ -27,7 +27,7 @@ set_timing_derate -early 0.95
 # Optional as-built combinational audit. Preserve all timing constraints and
 # report each pin independently so the worst path cannot hide missing routes.
 if {[info exists ::env(BKIN_AUDIT)]} {
-  foreach pin {0 1 14 15 16 17 18 19 20 21 22 23 24 25 26 27} {
+  foreach pin {0 1 14 15 16 17 18 19 20 21 22 23 24 25 26 27 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54} {
     foreach port {io_out io_oe} {
       set endpoint [format {%s[%d]} $port $pin]
       puts "BKIN $endpoint input_max=$input_max"

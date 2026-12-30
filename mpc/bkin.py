@@ -13,7 +13,8 @@ args = parser.parse_args()
 if args.limit_ns is not None and not 0 < args.limit_ns < float('inf'):
     parser.error('expected a finite positive budget')
 project = args.workspace.resolve()
-expected = {f'{port}[{i}]' for i in (0, 1, *range(14, 28)) for port in ('io_out', 'io_oe')}
+pins = (0, 1, *range(14, 28), *range(31, 55))
+expected = {f'{port}[{i}]' for i in pins for port in ('io_out', 'io_oe')}
 netlist = project / 'corners.v'
 if not netlist.is_file():
     parser.error('run mpc/corners.sh on the repaired workspace first')
@@ -39,7 +40,7 @@ for corner in ('ss', 'ff'):
     if delays.keys() != expected or min(delays.values()) <= 0:
         raise SystemExit(f'incomplete BKIN report, see {log}')
     print(f'{corner} BKIN pin     data_ns    oe_ns')
-    for i in (0, 1, *range(14, 28)):
+    for i in pins:
         print(f"{i:11} {delays[f'io_out[{i}]']:11.4f} {delays[f'io_oe[{i}]']:8.4f}")
     worst = max(worst, max(delays.values()))
 print(f'Worst digital path {worst:.4f} ns, excluding Frame/PAD/board and routed parasitics')
