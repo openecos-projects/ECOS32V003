@@ -7,7 +7,7 @@ sbt 'runMain CPU_TEST.Soc.ExpansionRegression'
 python3 - "$out/routes.svh" <<'PY'
 from pathlib import Path
 import sys
-Path(sys.argv[1]).write_text(',\n'.join(f'.function_{i}_o(sources[{i}]),.function_{i}_oen(en[{i}]),.function_{i}_i(feedback[{i}])' for i in range(98))+'\n')
+Path(sys.argv[1]).write_text(',\n'.join(f'.function_{i}_o(sources[{i}]),.function_{i}_oen(en[{i}]),.function_{i}_i(feedback[{i}])' for i in range(99))+'\n')
 PY
 for pins in 1 8 15 16 17 32 37; do
   iverilog -g2012 -ISoc/test/io -DMHZ=100 -DPINS=$pins -s tb -o "$out/pins" "$d/pins.sv" "$out/pins$pins/AxiLite4Mux.v"

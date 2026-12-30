@@ -14,6 +14,12 @@ import CPU_TEST.peripheral.Exti.AxiLite4Exti
 import CPU_TEST.peripheral.I2c.AxiLite4I2c
 import CPU_TEST.peripheral.Iwdg.{AxiLite4Iwdg, IwdgMap}
 import CPU_TEST.peripheral.SysControl.{AxiLite4SysInfo,AxiLite4SysTick}
+import CPU_TEST.peripheral.Rtc.AxiLite4Rtc
+import CPU_TEST.peripheral.Bkp.AxiLite4Bkp
+import CPU_TEST.peripheral.Pwr.AxiLite4Pwr
+import CPU_TEST.peripheral.Adc.AxiLite4Adc
+import CPU_TEST.peripheral.Touch.AxiLite4Touch
+import CPU_TEST.peripheral.Usb.AxiLite4Usb
 import CPU_TEST.peripheral.Mux.AxiLite4Mux
 import CPU_TEST.peripheral.Spi.AxiLite4Spi
 import CPU_TEST.peripheral.Rcc.{AxiLite4Rcc, RccMap, RccPort}
@@ -27,16 +33,30 @@ import spinal.lib.bus.misc.SizeMapping
 
 /** The optional second initiator port is only exposed by the integration test top. */
 case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
-               externalLsi: Boolean = false, uid: Option[BigInt] = None) extends Component {
+               externalLsi: Boolean = false, uid: Option[BigInt] = None,
+               withFrontends: Boolean = false) extends Component {
+  require(!withFrontends || (!frameClock && !withTestMaster), "Analog/PHY adapters require the full DMA verification top")
   require(!frameClock || !externalLsi, "MPC only supplies the slot clock")
   val gpioLen = 40
-  private val gateCount = 17
+  private val gateCount = if (withFrontends) 20 else 17
   noIoPrefix()
   val io = new Bundle {
     val flash = AxiFlashIo()
     val gpio = Dio(gpioLen)
-    val boot0 = in Bool()
+    val boot0, tamper = in Bool()
     val lsi = externalLsi generate (in Bool())
+    val afe = withFrontends generate new Bundle {
+      val adcStart, touchStart, txValid = out Bool()
+      val adcChannel, touchChannel = out UInt(4 bits)
+      val adcTag, touchTag = out UInt(8 bits)
+      val adcResponseTag, touchResponseTag = in UInt(8 bits)
+      val adcResetn, touchResetn, usbResetn = out Bool()
+      val adcValid, touchValid, rxActive, rxValid, rxError, busReset, txReady = in Bool()
+      val adcSample = in Bits(12 bits)
+      val touchSample = in Bits(16 bits)
+      val rxData = in Bits(8 bits)
+      val txData = out Bits(8 bits)
+    }
     val bkin = frameClock generate (in Bool())
     val slaveCsn = frameClock generate (in Bool())
     val slaveCsn2 = frameClock generate (in Bool())
@@ -73,7 +93,8 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   val spiBase  = 0x40005000L
   val i2cBase  = 0x40006000L
   val systick = AxiLite4SysTick()
-  val info = AxiLite4SysInfo(uidValid=uid.nonEmpty, uid=uid.getOrElse(BigInt(0)), externalLsi=externalLsi)
+  val info = AxiLite4SysInfo(uidValid=uid.nonEmpty, uid=uid.getOrElse(BigInt(0)),
+    externalLsi=externalLsi, withFrontends=withFrontends)
   val iwdg = AxiLite4Iwdg(externalLsi)
   if (externalLsi) iwdg.io.lsi := io.lsi
   iwdg.io.coldResetn := resetn
@@ -102,12 +123,28 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   val i2c2 = domains(Resources.i2c2.gate)(AxiLite4I2c(Resources.i2c2.address))
   val gtim2 = domains(Resources.gtim2.gate)(AxiLite4Gtim(Resources.gtim2.address, assumeSimultaneousAwW=true, withCascade=true))
   val gtim3 = domains(Resources.gtim3.gate)(AxiLite4Gtim(Resources.gtim3.address, assumeSimultaneousAwW=true, withCascade=true))
+  // Keep the MMIO interfaces on the system domain. Only RTC state and
+  // backup data survive warm reset. The Frame provides no VBAT or PVD.
+  val pwr = AxiLite4Pwr()
+  val rtc = AxiLite4Rtc(externalLsi)
+  val bkp = AxiLite4Bkp()
+  if (externalLsi) rtc.io.lsi := io.lsi
+  rtc.io.coldResetn := resetn
+  bkp.io.coldResetn := resetn
+  rtc.io.dbp := pwr.io.dbp
+  bkp.io.dbp := pwr.io.dbp
+  rtc.io.backupReset := pwr.io.backupReset
+  bkp.io.backupReset := pwr.io.backupReset
+  bkp.io.tamper := io.tamper
+  bkp.io.second := rtc.io.second
+  bkp.io.calClock := rtc.io.calClock
+  bkp.io.alarm := rtc.io.alarm
   val wwdg = AxiLite4Wwdg()
   val crc = AxiLite4Crc()
   watchdogRequest := wwdg.io.trip
   val cpu = Ecos32Core()
   val irq = DarchInterrupts()
-  val dma = if (withTestMaster) None else Some(domains(RccMap.Dma)(DmaController(expanded=true)))
+  val dma = if (withTestMaster) None else Some(domains(RccMap.Dma)(DmaController(expanded=true, withAdc=withFrontends)))
   val dmaIrqs = dma.map(_.io.irq).getOrElse(B(0,8 bits))
   // IDs 1..5 serial/GPIO/timer, 6..9 ATIM, 10..17 DMA, 18 WWDG. ID 0 is reserved.
   val groups = IrqGroups()
@@ -120,26 +157,68 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   cpu.io.clint_sip := irq.io.sip
   cpu.io.clint_tip := irq.io.tip
   cpu.io.plic_eip := irq.io.eip
-  rcc.io.wake := irq.io.eip || irq.io.sip || irq.io.tip || exti.io.wake
+  pwr.io.wakeSources := systick.io.irq ## irq.io.tip ## irq.io.sip ## irq.io.eip ##
+    bkp.io.tamperFlag ## rtc.io.alarm ## rtc.io.irq ## exti.io.wake
+  pwr.io.cpuIdle := False
+  pwr.io.powerGood := True
+  pwr.io.pvdLow := False
+  rcc.io.wake := irq.io.eip || irq.io.sip || irq.io.tip || exti.io.wake || pwr.io.wake
   rcc.io.dmaActive := dma.map(_.io.clockBusy).getOrElse(False)
+  val matrix = AxiLite4Event(expanded=true, withExti=true)
+  val adapters = if (withFrontends) Some(new Area {
+    val adc = domains(17)(AxiLite4Adc())
+    val touch = domains(18)(AxiLite4Touch())
+    val usb = domains(19)(AxiLite4Usb())
+    val pins = io.afe
+    pins.adcResetn := rcc.io.resetnOut(17)
+    pins.touchResetn := rcc.io.resetnOut(18)
+    pins.usbResetn := rcc.io.resetnOut(19)
+    pins.adcTag := adc.io.tag
+    pins.touchTag := touch.io.tag
+    adc.io.responseTag := pins.adcResponseTag
+    touch.io.responseTag := pins.touchResponseTag
+    adc.io.trigger := matrix.io.events(4)
+    adc.io.valid := pins.adcValid
+    adc.io.sample := pins.adcSample
+    pins.adcStart := adc.io.start
+    pins.adcChannel := adc.io.channel
+    touch.io.valid := pins.touchValid
+    touch.io.sample := pins.touchSample
+    pins.touchStart := touch.io.start
+    pins.touchChannel := touch.io.channel
+    usb.io.txReady := pins.txReady
+    usb.io.rxActive := pins.rxActive
+    usb.io.rxValid := pins.rxValid
+    usb.io.rxError := pins.rxError
+    usb.io.busReset := pins.busReset
+    usb.io.rxData := pins.rxData
+    pins.txValid := usb.io.txValid
+    pins.txData := usb.io.txData
+    val busy = usb.io.busy ## touch.io.busy ## adc.io.busy
+    val irqs = False ## usb.io.irq ## touch.io.irq ## adc.io.irq
+  }) else None
   val extraBusy = i2c2.io.clockBusy ## spi2.io.clockBusy ## uart3.io.clockBusy ## uart2.io.clockBusy
   val serialBusy = uartCtrl.io.clockBusy || spi.io.clockBusy || i2c.io.clockBusy || extraBusy.orR
+  pwr.io.dmaBusy := rcc.io.dmaActive
+  pwr.io.serialBusy := adapters.map(a => serialBusy || a.busy.orR).getOrElse(serialBusy)
+  pwr.io.outputsEnabled := atim.io.outputsEnabled
   val keepLow = atim.io.outputsEnabled ## i2c.io.clockBusy ## spi.io.clockBusy ## False ## False ##
     rcc.io.dmaActive ## uartCtrl.io.clockBusy ## False
-  rcc.io.keepRunning := B"00" ## extraBusy ## B"000" ## keepLow
+  val keepDigital = B"00" ## extraBusy ## B"000" ## keepLow
+  rcc.io.keepRunning := adapters.map(a => a.busy ## keepDigital).getOrElse(keepDigital)
   rcc.io.resetBlock := ((atim.io.outputsEnabled || serialBusy) ## B(0,3 bits)).resized
   // Register both directions so even reciprocal trigger configurations have no combinational loop.
   // A frozen pulse must not turn into an event on every reference-clock edge.
   val fromAtim = atim.io.trgo && (!atim.io.cascade.trgoIsPulse || rcc.io.running(RccMap.Atim))
   val fromGtim = gtim.io.trgo && (!gtim.io.cascade.trgoIsPulse || rcc.io.running(RccMap.Gtim))
-  val matrix = AxiLite4Event(expanded=true, withExti=true)
   def running(i: Int) = rcc.io.running(i) && rcc.io.resetnOut(i)
   val banks = Seq((gpioCtrl,0),(gpioB,8),(gpioC,9))
   val rises = Cat(banks.map { case (bank,i) => bank.io.rise.andMask(running(i)) })
   val falls = Cat(banks.map { case (bank,i) => bank.io.fall.andMask(running(i)) })
   exti.io.rise := rises
   exti.io.fall := falls
-  groups.io.sources := B(0,8 bits) ## exti.io.irq ## False ## matrix.io.events
+  groups.io.sources := adapters.map(_.irqs).getOrElse(B(0,4 bits)) ## pwr.io.irq ## bkp.io.irq ## rtc.io.alarm ## rtc.io.irq ##
+    exti.io.irq ## False ## matrix.io.events
   matrix.io.exti := exti.io.events.andMask(RegNext(running(10)) init False)
   matrix.io.rise := rises
   matrix.io.fall := falls
@@ -185,7 +264,8 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
       ((timer.io.dmaTrigger ## timer.io.dmaCapture ## timer.io.dmaUpdate).andMask(valid), timer.io.dmaOver.andMask(valid))
     }
     d.io.captureLost := Cat(extraEvents.map(_._2)) ## atim.io.dmaOver.andMask(aTick) ## gtim.io.dmaOver.andMask(gTick)
-    d.io.requests := B(0,12 bits) ## Cat(extraEvents.map(_._1)) ## highSerial ##
+    val reserved = adapters.map(a => B(0,11 bits) ## a.adc.io.dma).getOrElse(B(0,12 bits))
+    d.io.requests := reserved ## Cat(extraEvents.map(_._1)) ## highSerial ##
       B(0,10 bits) ## matrix.io.events(3 downto 2) ## aEvents.andMask(aTick) ## gEvents.andMask(gTick) ##
       i2c.io.dmaTx ## i2c.io.dmaRx ## spiTx ## spi.io.dmaRx ## uartCtrl.io.dmaTx ## uartCtrl.io.dmaRx ## False
   }
@@ -198,7 +278,9 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
     (RccMap.Matrix,muxBase,ioMux.io.axi), (RccMap.Gtim,gtimBase,gtim.io.axi),
     (RccMap.Spi,spiBase,spi.io.axi), (RccMap.I2c,i2cBase,i2c.io.axi), (RccMap.Atim,atimBase,atim.io.axi),
     (8,Resources.gpioB,gpioB.io.axi), (9,Resources.gpioC,gpioC.io.axi), (10,Resources.exti,exti.io.axi)) ++
-    extraLeaves ++ dma.map(d => (RccMap.Dma,SystemMap.dmaBase,d.io.axi))
+    extraLeaves ++ dma.map(d => (RccMap.Dma,SystemMap.dmaBase,d.io.axi)) ++
+    adapters.toSeq.flatMap(a => Seq((17,Resources.adc,a.adc.io.axi), (18,Resources.touch,a.touch.io.axi),
+      (19,Resources.usb,a.usb.io.axi)))
   // The unburster can consume a leaf response before the initiator accepts it.
   // Retain the addressed window through the upstream RLAST handshake as well.
   val shared = fabric.port(mmio)
@@ -227,7 +309,8 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   } :+ (RccMap.base -> rcc.io.axi) :+ (WwdgMap.base -> wwdg.io.axi) :+ (CrcMap.base -> crc.io.axi) :+
     (EventMap.base -> matrix.io.axi) :+ (FlashProgram.base -> flashCtrl.io.ctrl) :+
     (Resources.irqGroup -> groups.io.axi) :+ (Resources.page(7) -> systick.io.axi) :+
-    (Resources.info -> info.io.axi) :+ (IwdgMap.base -> iwdg.io.axi)
+    (Resources.info -> info.io.axi) :+ (IwdgMap.base -> iwdg.io.axi) :+
+    (Resources.rtc -> rtc.io.axi) :+ (Resources.bkp -> bkp.io.axi) :+ (Resources.pwr -> pwr.io.axi)
   require(peripherals.map(_._1).distinct.size == peripherals.size)
   require(peripherals.forall { case (base,_) => base % 4096 == 0 && base >= mmio.base && base <= mmio.end })
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
@@ -298,6 +381,9 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   for (i <- 0 until 3) route(Resources.spi2.slot+4+i,s.extraCs,i)
   route(Resources.i2c2.slot,i2c2.io.i2c.scl)
   route(Resources.i2c2.slot+1,i2c2.io.i2c.sda)
+  val rtcPin = ioMux.io.function(Resources.rtcOutput)
+  rtcPin.o(0) := bkp.io.rtcOut
+  rtcPin.oen(0) := bkp.io.rtcOe
   io.gpio <> ioMux.io.pad
   context.restore()
 }
@@ -322,6 +408,14 @@ object GenerateSocRegression extends App {
     cfg.generateVerilog(Soc())
     cfg.generateVerilog(Soc(withTestMaster = true).setDefinitionName("SocWithMaster"))
     if (mhz == 100) cfg.generateVerilog(Soc(externalLsi=true).setDefinitionName("SocWithLsi"))
+  }
+}
+
+object GenerateFrontendTest extends App {
+  for (mhz <- Seq(50,80,100)) {
+    val cfg = Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(mhz MHz),
+      targetDirectory = s"target/frontend/$mhz")
+    cfg.generateVerilog(Soc(withFrontends=true).setDefinitionName("SocWithFrontends"))
   }
 }
 

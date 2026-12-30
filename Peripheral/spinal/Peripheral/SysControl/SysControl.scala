@@ -82,8 +82,8 @@ case class AxiLite4SysTick() extends Component {
 }
 
 case class AxiLite4SysInfo(uidValid: Boolean = false, uid: BigInt = 0,
-                           buildVersion: BigInt = 0x00090000L,
-                           externalLsi: Boolean = false) extends Component {
+                           buildVersion: BigInt = 0x000a0000L,
+                           externalLsi: Boolean = false, withFrontends: Boolean = false) extends Component {
   require(uid >= 0 && uid.bitLength <= 96)
   require(buildVersion >= 0 && buildVersion.bitLength <= 32)
   noIoPrefix()
@@ -100,6 +100,9 @@ case class AxiLite4SysInfo(uidValid: Boolean = false, uid: BigInt = 0,
   word(28, 0x03010328) // USART, ATIM, GTIM, GPIO
   word(32, 0x10080202) // EXTI, DMA, I2C, SPI
   word(36, 1 | (if (externalLsi) 2 else 0) | (if (uidValid) 4 else 0))
+  // RTC, BKP, PWR present. No always-on power rail, PVD or CPU stop handshake.
+  word(52, if (withFrontends) 0x3f else 7)
+  word(56, if (externalLsi) 40000 else 32768)
   for (i <- 0 until 3) word(40 + i * 4, if (uidValid) (uid >> (32 * i)) & 0xffffffffL else BigInt(0))
 }
 

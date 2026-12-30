@@ -23,8 +23,30 @@
 | BOOT0 输入（低为 Flash，高为 UART ISP） | 30 | 37 |
 | GPIO16～39（B/C 组） | 31～54 | 38～61 |
 | SPI2 从机 CS_n 输入 | 55 | 62 |
+| BKP TAMPER 输入 | 56 | 63 |
 
 外接 Flash 需要四根数据线，参考板双线位置之外还要接 DQ2 和 DQ3。BKIN 在测试中高有效，空闲保持低，两路 SPI 从机 CS_n 空闲保持高。三者在 MPC 版固定为输入，避免 GPIO 回读经异步保护或 MISO 使能产生组合反馈。MUX 41、23、90 的输入选择分别对它们无效，SPI 主机片选输出仍可复用。逻辑 28～30、55～108 的输出和使能恒为零，复位期间所有输出及使能均为零。实际批次的模板和板级接线仍需确认。
+
+TAMPER 空闲电平应与 BKP 配置的极性匹配。测试固件按高有效接入，空闲拉低。RTC 闹钟、秒脉冲或参考频率 /64 可通过 MUX 槽 98 输出，启用入侵检测时释放该输出。`backup.sh` 使用 GPIO39，即逻辑位 54（`user_io[61]`）检查这一路。
+
+## 100 MHz 第十阶段整机与第十一阶段验证版
+
+`26e7829` 接入 [RTC、BKP 和 PWR](../Peripheral/spinal/Soc/test/backup.md)。保留 20 KiB SRAM、4 KiB ROM、40 路 GPIO 和 17 路外设门控。Frame 槽时钟产生平均 32768 Hz 使能，停钟后 RTC 暂停。备份数据可跨软件及看门狗复位保持，冷复位会清除。MPC 没有接入 VBAT、电压检测和独立低速振荡器。`1cceb06` 提供单独的 `SocWithFrontends` 顶层，以同步采样和包字节接口验证 ADC、TouchKey、USB。下表不含这三项、共享 PLL、Frame、PAD 或任何模拟前端。
+
+| 指标 | 第九阶段修复后 | 本版直接综合 | 本版修复后 |
+|---|---:|---:|---:|
+| 映射面积，含三块存储宏（µm²） | 559152.69 | 540993.93 | 572275.05 |
+| 标准单元数 | 121808 | 119524 | 124693 |
+| ECC 功耗估算（mW） | 2.2759 | 1.8258 | 2.4494 |
+| 建立裕量（ns） | +0.141 | −0.306 | +0.091 |
+| 保持裕量（ns） | +0.126 | −0.419 | +0.120 |
+| 电气违例 | 0 | 7754 | 0 |
+
+与 `f656b90` 使用相同的 CPU 输入、ECC 配置和 10 ns 约束。对照两版修复后网表，映射面积增加 13122.36 µm²（2.35%），标准单元增加 2885 个（2.37%），估算功耗增加 7.62%。功耗未导入固件活动波形。面积未预留布局、布线和时钟树开销。见[直接综合](reports/backup-base.rpt)、[网表修复](reports/backup-fixed.rpt)、[整机 RTL](reports/backup-rtl.rpt)、[门级功能](reports/backup-gates.rpt)和[前端验证](reports/frontend-functional.rpt)。
+
+本轮适配冷复位网名变化，单独缓冲 Flash 的 SCK、CS_n 输出使能。在备份复位请求分叉前插入一个 DEL2，再按快角报告补偿 1394 个短路径端点。修复后最紧的同步建立路径从 ATIM 死区计数器到 `io_out[16]`。[独立 OpenSTA](reports/backup-corners.rpt) 的最小 FF 保持裕量 +0.0155 ns，移除裕量 +0.0294 ns。RTL 重新综合后须重新执行修复并复核。
+
+ECC `timing_max_in2out.rpt` 仍显示 `No constrained paths.`。独立检查中，BKIN 至 `io_out[16]` 的 SS/FF 同步预算裕量为 −4.3620/−2.9670 ns，`corners.sh` 返回 1。[逐引脚测量](reports/backup-bkin.rpt) 覆盖 40 个 GPIO 的数据与 OE，两个角共 160 条路径，SS/FF 数据最慢 2.1620/0.7670 ns，OE 最慢 1.9732/0.6731 ns。尚无系统关断预算，保留失败结果，后续还需计入布线、PAD 与外部功率级。以上均为布局前检查。
 
 ## 100 MHz 第七至九阶段整机
 
@@ -243,7 +265,13 @@ mpc/ecc.sh 100 "$work/base"
 mpc/ecc.sh 100 "$work/fixed" "$work/base"
 mpc/gate.sh 100 "$work/fixed"
 mpc/frame.sh "$work/fixed"
-mpc/corners.sh "$work/fixed"
+boot/test/gate.sh "$work/fixed"
+MODES=100gate NETLIST_DIR="$work/fixed" Peripheral/spinal/Soc/test/backup.sh
+# 保留 BKIN 通用预算检查的失败状态，再逐引脚测量组合延迟。
+corner_rc=0
+mpc/corners.sh "$work/fixed" || corner_rc=$?
+python3 mpc/bkin.py "$work/fixed"
+test "$corner_rc" -eq 0
 ```
 
 - `prepare.sh` 下载并校验 SRAM，编译启动程序，将程序字嵌入测试。仅在生成目录处理 sv2v 的扩位和作用域告警、RCC 复位状态同步采样告警、DMA 右移后的位宽和 SRAM 隐式线网。保留逐引脚反馈检查。复位跨域仍需独立审查。

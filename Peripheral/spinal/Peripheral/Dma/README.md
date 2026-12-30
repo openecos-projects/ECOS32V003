@@ -68,7 +68,8 @@ PL=3 最高，持续高优先级请求可延迟低优先级通道。每个优先
 | 31 | 软件 | 每次 SWREQ 加一个事件 |
 | 32～39 | 扩展电平 | USART2、USART3、SPI2、I²C2 各自先 RX 后 TX，按实例和方向检查端点，SPI 两组独立联动 |
 | 40～51 | 扩展脉冲 | GTIM2、GTIM3 每组依次为更新、CC1～4、触发 |
-| 52～63 | 扩展保留 | 启用时报错 |
+| 52 | ADC 规则组 | 仅 `SocWithFrontends` 可用，电平请求，只能固定地址 `0x40030010` 32 位读，禁止 PINC；MPC 请求 52 仍报错 |
+| 53～63 | 扩展保留 | 启用时报错 |
 
 整机使用 `DmaController(expanded=true)` 提供高半部，详见[扩展资源](../../Soc/test/expansion/README.md)。软件必须先核对 CAPABILITY。旧版 CMUX 写 bit 5 被忽略，误写 32 会选到请求 0。禁止用试写启动探测能力。
 

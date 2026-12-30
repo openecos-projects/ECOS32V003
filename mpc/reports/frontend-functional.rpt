@@ -1,0 +1,39 @@
+--- Adc
+PASS ADC 50 MHz 402 checks 22 requests
+PASS ADC 80 MHz 402 checks 22 requests
+PASS ADC 100 MHz 402 checks 22 requests
+   Chip area for module '\AxiLite4Adc': 5494.320000
+            6.517   slack (MET)
+            7.062   slack (MET)
+            0.013   slack (MET)
+            0.057   slack (MET)
+PASS ADC 100 MHz 402 checks 22 requests
+--- Touch
+PASS Touch 50 MHz checks=498 requests=53
+PASS Touch 80 MHz checks=498 requests=53
+PASS Touch 100 MHz checks=498 requests=53
+   Chip area for module '\AxiLite4Touch': 12790.440000
+PASS Touch 100 MHz checks=498 requests=53
+             3.4305   slack (MET)
+             3.4305   slack (MET)
+             0.0560   slack (MET)
+             0.0567   slack (MET)
+--- Usb
+PASS USB half=10.000 ns
+PASS USB half=6.250 ns
+PASS USB half=5.000 ns
+   Chip area for module '\AxiLite4Usb': 28670.760000
+            8.809   slack (MET)
+            4.888   slack (MET)
+            4.888   slack (MET)
+            0.898   slack (MET)
+            0.008   slack (MET)
+            0.047   slack (MET)
+PASS USB half=5.000 ns
+--- frontends
+PASS 50 MHz concurrent ADC/Touch/USB stall, busy clocks, individual adapter resets and USB timeout
+PASS 50 MHz ATIM->ADC10->DMA52 SRAM, injected conversion, Touch10 press/release, USB host OUT/IN and EP0 GET_DESCRIPTOR including status, IRQ28
+PASS 80 MHz concurrent ADC/Touch/USB stall, busy clocks, individual adapter resets and USB timeout
+PASS 80 MHz ATIM->ADC10->DMA52 SRAM, injected conversion, Touch10 press/release, USB host OUT/IN and EP0 GET_DESCRIPTOR including status, IRQ28
+PASS 100 MHz concurrent ADC/Touch/USB stall, busy clocks, individual adapter resets and USB timeout
+PASS 100 MHz ATIM->ADC10->DMA52 SRAM, injected conversion, Touch10 press/release, USB host OUT/IN and EP0 GET_DESCRIPTOR including status, IRQ28

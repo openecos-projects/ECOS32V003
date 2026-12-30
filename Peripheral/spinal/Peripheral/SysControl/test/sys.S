@@ -7,7 +7,9 @@
   check a1,0,0x534f4345
   check a1,4,0x30563233
   check a1,8,0x3330
-  check a1,12,0x00090000
+  check a1,12,0x000a0000
+  check a1,52,7
+  check a1,56,32768
   lw t3,16(a1)
   lw t4,16(a0)
   bne t3,t4,failed

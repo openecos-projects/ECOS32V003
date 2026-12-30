@@ -12,7 +12,7 @@ module watchdog_soc_tb;
 `else
   Soc dut(
 `endif
-    .clk(clk),.resetn(resetn),.boot0(1'b0),.gpio_i(40'b0),.gpio_o(pads),.gpio_oen(oe),
+    .clk(clk),.resetn(resetn),.boot0(1'b0),.tamper(1'b0),.gpio_i(40'b0),.gpio_o(pads),.gpio_oen(oe),
     .flash_dio_i(di),.flash_dio_o(dq),.flash_dio_oen(drive),.flash_csn_o(cs),.flash_sck_o(sck),
     .flash_csn_i(1'b1),.flash_sck_i(1'b0));
   reg [7:0] image[0:4095];

@@ -1,0 +1,9 @@
+--- gate
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+--- frame
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+--- ready
+PASS BOOT0=1 UART ready at 100 MHz with no Flash model
+--- t100gate
+MacroTop 100 MHz
+PASS 100 MHz mapped MacroTop RTC/BKP retention, DBP, alarm on IO54, TAMPER on IO56, PLIC28, BDRST

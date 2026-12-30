@@ -40,7 +40,7 @@ top = top.replace('assign { io_out[6], io_out[2] } = { psck, fsck };',
 top = top.replace(r'assign { io_oe[7:6], io_oe[3:2] } = { \soc.rcc.resetn , \soc.rcc.resetn , \soc.rcc.resetn , \soc.rcc.resetn  };',
                   '\n  '.join(f'BUFX16_9TLVT oe_drv_{i} (\n    .A(\\soc.rcc.resetn ),\n    .Y(io_oe[{i}])\n  );' for i in (7, 6, 3, 2)))
 # Flash-only assembly has exactly two enables on the same cold-reset net.
-for cold in (r'\soc.rcc.resetn', r'\soc.iwdg.coldResetn'):
+for cold in (r'\soc.rcc.resetn', r'\soc.iwdg.coldResetn', r'\soc.bkp.coldResetn', r'\soc.rtc.coldResetn'):
     top = top.replace(f'assign io_oe[3:2] = {{ {cold} , {cold}  }};',
                       '\n  '.join(f'BUFX16_9TLVT oe_drv_{i} (\n    .A({cold} ),\n    .Y(io_oe[{i}])\n  );' for i in (3, 2)))
 cell = re.compile(r'^  (\S+) +(\S+) +\(\n((?:    \.\w+\(.*\),?\n)+)  \);', re.M)
@@ -126,6 +126,10 @@ def repair(m):
         if net.strip() == r'\soc.iwdg.slow_pulse':
             net = buffer(net, 'DEL2X1_9TSVT')
             changes['iwdg_delay'] += 1
+        # Keep the common backup reset pulse intact across both domains.
+        if net.strip() == r'\soc.bkp.backupReset':
+            net = buffer(net, 'DEL2X1_9TSVT')
+            changes['backup_delay'] += 1
         if kind == 'ics55_ecos_rom_1024x32_m8_b1' and port == 'CEB':
             net = buffer(net, 'DEL2X1_9TSVT')
         if kind == 'ics55_ecos_rom_1024x32_m8_b1' and port == 'A':
@@ -154,6 +158,9 @@ assert all(used[n] == loads[n] for n in branches)
 assert changes['watchdog_delay'] == 1, 'Review WWDG reset mapping'
 if r'\soc.iwdg.' in top:
     assert changes['iwdg_delay'] == 1, 'Review MPC IWDG reset mapping'
+if r'\soc.bkp.' in top:
+    assert changes['backup_delay'] == 1, 'Review backup reset distribution'
+    assert 'oe_drv_3' in top and 'oe_drv_2' in top, 'Review flash enable aliases'
 # Declare the ECO wires before first use, including under default_nettype none.
 first = cell.search(top).start()
 top = top[:first] + '\n'.join(extra) + '\n' + top[first:]

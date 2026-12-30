@@ -24,6 +24,10 @@ _start:
   beq t0,t1,reboot
   li t1,1
   bne t0,t1,fail
+  li a0,0x40016000
+  li a1,0x40015000
+  put 0,1,a0
+  put 40,0xb00b,a1
   # DMA cannot spoof the feed key even when the peripheral is unlocked.
   put 4,0xaaaa,s3
   put 0,0x5555,s1
@@ -51,6 +55,13 @@ _start:
   put 0,71,s3
 1:j 1b
 reboot:
+  li a0,0x40016000
+  li a1,0x40015000
+  lw t0,0(a0)
+  bnez t0,fail
+  lw t0,40(a1)
+  li t1,0xb00b
+  bne t0,t1,fail
   lw t0,0(s3)
   li t1,71
   bne t0,t1,fail

@@ -1,6 +1,6 @@
 # ECOS32V003 与 CH32V103C8T6 对标差异
 
-ECOS 数字基线为 `525fca3`，使用 40 GPIO、20 KiB SRAM、无 PSRAM 的 ICS55 MPC 实验配置。WCH 侧按 [CH32V103 数据手册](https://www.wch.cn/downloads/CH32V103DS0_PDF.html) 表 1-1 的 C8T6 列及第 2 章引脚表、[系列规格](https://github.com/openwch/ch32v103/blob/ff367d8fec5c9f40029355b2806cd059d9508e4e/README_zh.md) 和 [EVT 软件包](https://github.com/openwch/ch32v103/tree/ff367d8fec5c9f40029355b2806cd059d9508e4e/EVT/EXAM) 核对。主对标型号为 LQFP48 的 C8T6。R8T6 仅作扩展参考。下表比较产品能力和已接入的实例，未计入预留地址、独立源码或未验证实验。
+ECOS MPC 数字基线为 `26e7829`，使用 40 GPIO、20 KiB SRAM、无 PSRAM 的 ICS55 MPC 实验配置。WCH 侧按 [CH32V103 数据手册](https://www.wch.cn/downloads/CH32V103DS0_PDF.html) 表 1-1 的 C8T6 列及第 2 章引脚表、[系列规格](https://github.com/openwch/ch32v103/blob/ff367d8fec5c9f40029355b2806cd059d9508e4e/README_zh.md) 和 [EVT 软件包](https://github.com/openwch/ch32v103/tree/ff367d8fec5c9f40029355b2806cd059d9508e4e/EVT/EXAM) 核对。主对标型号为 LQFP48 的 C8T6。R8T6 仅作扩展参考。下表比较产品能力和已接入的实例，未计入预留地址、独立源码或未验证实验。
 
 CPU 团队正在将 Darch 从 RV32IM 扩展到 RV32IMA。A 原子指令扩展尚未计入本版验证结果，C 压缩指令扩展暂不纳入开发和验收计划。
 
@@ -17,12 +17,13 @@ CPU 团队正在将 Darch 从 RV32IM 扩展到 RV32IMA。A 原子指令扩展尚
 | 通用定时器 | 3 | 3 × 32 位 GTIM，各 4 通道 | 已验证三组独立 PWM 时基和全部新增请求线 |
 | 系统节拍 | 1 × SysTick | 32 位 SysTick 与 64 位 CLINT | SysTick 接 PLIC 29，CLINT 的 1 MHz 时基保持独立 |
 | 看门狗 | WWDG、IWDG | WWDG、IWDG 数字控制器 | 外接 LSI 版本已验证停钟复位。MPC 同源分频无法覆盖槽时钟停振 |
-| RTC / 备份 | RTC、BKP | 未集成 | 缺少常开计时、掉电保持与相应时钟资源 |
+| RTC / 备份 | RTC、BKP | 32 位 RTC、10 × 16 位 BKP、入侵清除 | 普通复位保持。MPC 依赖槽时钟，无 VBAT 掉电保持 |
+| PWR | 睡眠、停止、待机及电压检测 | 三种请求、唤醒原因、DBP、备份域复位 | 缺 CPU 安全空闲握手、物理电源域及模拟 PVD |
 | USART | 3 | 3，7/8/9 位、硬件流控、同步主机、半双工、DMA | 三路并发已测，缺智能卡、IrDA 等高级模式。UART ISP 共用首路 |
 | SPI | 2 | 2 路通用主从 SPI，另有独立启动 Flash 接口 | 已测 SPI1 主机与 SPI2 从机互传。4 个片选共享同一条总线。100 MHz 数字模型中从机 16.67 MHz 通过、25 MHz 失败 |
 | I²C | 2，含 SMBus/PMBus 支持 | 2，7/10 位寻址、拉伸、仲裁丢失、总线恢复、PEC | 已测一路拉伸时另一路继续传输。完整多主机、SMBus/PMBus 仍未验证 |
-| ADC / 触摸 | 12 位 ADC 10 通道、10 路 TouchKey | 无 ADC、无触摸检测，预留 ADC 触发 | 采样和触摸应用需要外置器件或后续模拟 IP |
-| USB | 1 路 USB 2.0 主机/设备，全速与低速 | 无控制器和 PHY | 当前使用 UART 下载，不支持片上 USB 通信 |
+| ADC / 触摸 | 12 位 ADC 10 通道、10 路 TouchKey | 可选验证顶层有 10 通道 ADC 数字控制和 10 通道 TouchKey 控制 | 真实模拟采样、电容检测和 PAD 未接入 MPC |
+| USB | 1 路 USB 2.0 主机/设备，全速与低速 | 可选验证顶层带主机/设备包事务引擎 | 缺 PHY、线速和完整协议栈验证，MPC 仍使用 UART 下载 |
 | CRC / 标识 | CRC、96 位唯一 ID | CRC-32/ISO-HDLC、MPEG-2、96 位 UID 接口 | 默认 UID 无效且全零，尚无每颗芯片独立的个性化存储 |
 | 中断和事件 | PFIC、EXTI、SysTick | PLIC、CLINT、EXTI、101 源 7 目的事件矩阵 | 已激励 PLIC 1～31（含分组）、嵌套和定时器硬件级联，软件模型不同 |
 | 时钟、电源 | 时钟安全机制、睡眠/停止/待机、POR/PDR、PVD | Frame 提供槽时钟和复位，共享 PLL、17 路外设门控 | CPU idle 未接入。没有独立常开时钟或已验证的电压监测、低功耗模式 |
@@ -37,6 +38,12 @@ C8T6 的 7 个定时器包括 1 个高级、3 个通用、1 个 SysTick 和 2 �
 - [外部 Flash](../../Peripheral/spinal/Peripheral/Flash/README.md) 四线 64 B 顺序读 150 拍，100 MHz 折合 42.67 MB/s。冷访问、分支及中断可能打断预取。建议对两端跑同一控制循环和中断延迟测试，ECOS 再对比 XIP 与 SRAM 执行。
 - [启动与烧录](../../boot/flash/README.md) 在模型上验证了 4/8/16 MiB 三种匹配 JEDEC 和 SFDP 的配置。100 MHz、10 Mbaud 传输 20,739 B 后成功启动。入口字最后提交可缩短风险窗口，仍需 BOOT0 人工恢复，不具备双镜像原子回滚。
 - [通信](../../Peripheral/spinal/Soc/test/io/README.md) 和 [系统回归](../../Peripheral/spinal/Soc/test/system.md) 已覆盖丰富的单实例功能。增加通道数时还要同步评估引脚、DMA 请求编号、中断、门控、地址分配及软件兼容。
+
+## 第十、十一阶段进展
+
+[本轮数字验收](../../Peripheral/spinal/Soc/test/backup.md) 覆盖备份域、时钟中断、唤醒、入侵清零和三种模拟或 PHY 适配器的数字协议。默认 SoC、MPC 和外接 LSI 版本均不实例化 ADC、TouchKey 或 USB，三者只在 `SocWithFrontends` 验证。
+
+MPC 的 MUX 增至 40 × 99，槽 98 用于 RTC 输出。TAMPER 使用单独输入 56。100 MHz [整机 ECC](../../mpc/README.md) 修复后映射面积 0.572275 mm²，建立和保持裕量 +0.091/+0.120 ns，电气违例为零。BKIN 异步关断仍缺独立预算和物理签核。
 
 ## 第七至九阶段进展
 
