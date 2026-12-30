@@ -10,9 +10,21 @@ module nor_tb;
   wire [31:0] rd,xrd;
   wire [3:0] dq,oe;
   bit [3:0] di;
+`ifdef RT_PS
+  wire [3:0] delayed;
+  assign #(`RT_PS/1000.0) delayed=di;
+`else
+  wire [3:0] delayed=di;
+`endif
   always #(500.0/`MHZ) clk=!clk;
-  AxiFlash dut(.clk(clk),.systemResetn(resetn),.isp(isp),.dio_sck_i(1'b0),.dio_csn_i(1'b1),
-    .dio_dio_i(di),.dio_dio_o(dq),.dio_dio_oen(oe),.dio_csn_o(cs),.dio_sck_o(sck),
+  AxiFlash dut(.clk(clk),
+`ifdef FLASH_STANDALONE
+    .resetn(resetn),
+`else
+    .systemResetn(resetn),
+`endif
+    .isp(isp),.dio_sck_i(1'b0),.dio_csn_i(1'b1),
+    .dio_dio_i(delayed),.dio_dio_o(dq),.dio_dio_oen(oe),.dio_csn_o(cs),.dio_sck_o(sck),
     .axi_ar_valid(xar),.axi_ar_ready(xarr),.axi_ar_payload_addr(xa),.axi_ar_payload_id(1'b0),
     .axi_ar_payload_size(3'd2),.axi_ar_payload_len(8'b0),.axi_ar_payload_burst(2'b01),
     .axi_r_ready(xrr),.axi_r_valid(xrv),.axi_r_payload_resp(xresp),.axi_r_payload_data(xrd),
@@ -117,6 +129,7 @@ module nor_tb;
     for(k=0;k<8192;k++) mem[k]=0;
     resetn=1; #1 resetn=0; repeat(4) tick(); resetn=1; repeat(3200) tick();
     fetch(0,0,2);
+    put(32,256,1); // ISP must never change XIP timing.
     put(20,2,1); put(0,KEY,1,1); put(4,1); put(0,KEY); put(20,32,1);
     put(4,32'h01000000,1); put(8,257,1); put(8,0); put(12,1,1);
     put(0,KEY); put(20,2,1); put(4,32'hfffffd); put(20,3,1);

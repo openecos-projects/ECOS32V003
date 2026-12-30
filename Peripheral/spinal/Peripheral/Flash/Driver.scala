@@ -5,8 +5,20 @@ import spinal.core._
 import spinal.lib.fsm._
 
 /** Read-only SPI NOR front end. A strapped ISP boot never selects this PHY. */
-case class FlashDriver(pins: QspiMaster, enabled: Bool) extends Area {
-  private val phy = QspiDriver(pins, QspiDriverCfg(withDivider = false))
+case class FlashDriver(pins: QspiMaster, enabled: Bool, timing: Option[Bits] = None) extends Area {
+  private val initialized = timing.map(_ => RegInit(False))
+  private val frame = timing.map(_ => Reg(Bits(9 bits)) init 1)
+  private val phy = QspiDriver(pins, QspiDriverCfg(withDivider = timing.isDefined), frame.map(_(8)))
+  // Track only while deselected, including the edge asserting CS. A stopped
+  // prefetch may restart the PHY from idle with CS still low.
+  timing.foreach { cfg =>
+    val next = Mux(initialized.get, cfg, B(1, 9 bits))
+    when(pins.csn) {
+      frame.get := next
+      phy.dr_cfg_div(next(7 downto 0).asUInt)
+    }
+  }
+  private val changed = timing.map(_ =/= frame.get).getOrElse(False)
   private val hz = ClockDomain.current.frequency.getValue.toLong
   private val resetWait = ((hz * 30 + 999999) / 1000000).toInt
   private val gap = ((hz + 19999999) / 20000000).toInt
@@ -58,6 +70,7 @@ case class FlashDriver(pins: QspiMaster, enabled: Bool) extends Area {
           when(polls.andR) { failed := True }
         }.elsewhen(stage === 5) {
           quad := phy.dr_wr_rdata()(1)
+          initialized.foreach(_ := True)
           goto(pause)
         } otherwise { stage := stage + 1 }
       }
@@ -97,7 +110,7 @@ case class FlashDriver(pins: QspiMaster, enabled: Bool) extends Area {
     data.whenIsActive {
       active := True
       when(phy.dr_wr_ready()) {
-        when(request) {
+        when(request || changed) {
           when(phy.dr_wr_last_fall()) { goto(finish) } otherwise { close() }
         }.elsewhen(consume) { receive() }
       }

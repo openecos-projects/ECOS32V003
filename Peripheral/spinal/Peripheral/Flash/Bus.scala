@@ -22,7 +22,7 @@ case class FlashClockMux() extends BlackBox {
   }
 }
 
-case class AxiFlash(FLASH_BASE:BigInt, FLASH_SIZE:BigInt, withIsp: Boolean = false) extends Component{
+case class AxiFlash(FLASH_BASE:BigInt, FLASH_SIZE:BigInt, withIsp: Boolean = false, safeXip: Boolean = false) extends Component{
   noIoPrefix()
   val io = new Bundle{
     val axi =slave(Axi4(config = PeripheralConfig.Axi4Cfg))
@@ -36,10 +36,11 @@ case class AxiFlash(FLASH_BASE:BigInt, FLASH_SIZE:BigInt, withIsp: Boolean = fal
   io.dio.csn.oen:=1
   io.dio.sck.oen:=1
   qspi.io_i:=io.dio.dio.i
+  val timing = if (!safeXip) None else Some(if (withIsp) Reg(Bits(9 bits)) init 1 else B(1, 9 bits))
   if (withIsp) {
     val service = new QspiMaster()
     service.io_i := io.dio.dio.i
-    val programmer = FlashProgram(io.ctrl, service, isp)
+    val programmer = FlashProgram(io.ctrl, service, isp, timing)
     val selectClock = FlashClockMux()
     selectClock.io.A := qspi.sclk
     selectClock.io.B := service.sclk
@@ -56,7 +57,7 @@ case class AxiFlash(FLASH_BASE:BigInt, FLASH_SIZE:BigInt, withIsp: Boolean = fal
   }
 
   val mapping = SizeMapping(FLASH_BASE, FLASH_SIZE)
-  val core = new FlashCore(qspi, !isp)
+  val core = new FlashCore(qspi, !isp, timing)
 
   val read = new Area {
     // 同一份 AR 状态既展开突发，又保持当前读拍直到 R 握手。

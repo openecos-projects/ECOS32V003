@@ -22,7 +22,17 @@ module xip_tb;
   function automatic [31:0] word_at(input [23:0] a);
     word_at={octet(a+3),octet(a+2),octet(a+1),octet(a)};
   endfunction
-  AxiFlash dut(.clk(clk),.systemResetn(resetn),.isp(1'b0),.dio_sck_i(1'b0),.dio_csn_i(1'b1),
+`ifdef RT_PS
+  `include "mpw_peer.svh"
+`else
+  localparam integer word_cycles=8;
+  AxiFlash dut(.clk(clk),
+`ifdef FLASH_STANDALONE
+    .resetn(resetn),
+`else
+    .systemResetn(resetn),
+`endif
+    .isp(1'b0),.dio_sck_i(1'b0),.dio_csn_i(1'b1),
     .dio_dio_i(di),.dio_dio_o(dq),.dio_dio_oen(oe),.dio_csn_o(cs),.dio_sck_o(sck),
     .axi_ar_valid(ar),.axi_ar_ready(arr),.axi_ar_payload_addr(addr),.axi_ar_payload_id(1'b1),
     .axi_ar_payload_size(size),.axi_ar_payload_len(len),.axi_ar_payload_burst(burst),
@@ -63,6 +73,7 @@ module xip_tb;
       if(dummyN>4) di=octet(header[31:8]+(dummyN-5)/2) >> (dummyN[0]?4:0);
     end
   end
+`endif
   task automatic fetch(input [23:0] offset,input integer beats,stalls);
     integer start,prev,first;
     @(negedge clk);addr=32'h20000000+offset; len=beats-1; ar=1;
@@ -71,7 +82,7 @@ module xip_tb;
     for(integer i=0;i<beats;i++) begin
       rr=0; while(!rv) @(negedge clk);
       if(i==0) first=cycles-start;
-      if(i!=0 && !stalls && cycles-prev!=8) $fatal(1,"sequential interval=%d",cycles-prev);
+      if(i!=0 && !stalls && cycles-prev!=word_cycles) $fatal(1,"sequential interval=%d",cycles-prev);
       prev=cycles;
       repeat(stalls) begin
         // The peer drives the final nibble at negedge clk. Check on AXI's sampling edge.
@@ -103,6 +114,9 @@ module xip_tb;
       if(kind==2) cursor=(offset&~wrapMask)|((cursor+(1<<width))&wrapMask);
     end
   endtask
+`ifdef RT_PS
+  `include "mpw_cases.svh"
+`else
   initial begin
     resetn=1; #1 resetn=0; repeat(5) @(negedge clk); resetn=1;
     repeat(3800) @(negedge clk);
@@ -120,4 +134,5 @@ module xip_tb;
     $display("PASS quad XIP %0d MHz",`MHZ); $finish;
   end
   initial #1500000 $fatal(1,"timeout");
+`endif
 endmodule
