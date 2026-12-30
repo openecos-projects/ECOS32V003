@@ -12,7 +12,18 @@ module board_tb;
   pulldown(sck);
   ChipTop chip(.clkin(clk),.lsi(lsi),.por_n(por_n),.nrst_n(nrst_n),.pll_mode(PLL!=0),
                .boot0(1'b0),.tamper(tamper),.bkin(1'b0),.spi1_csn(1'b1),.spi2_csn(1'b1),
-               .gpio(gpio),.flash_dq(dq),.flash_sck(sck),.flash_csn(cs));
+`ifdef FLAT_IO
+`define PIN(i) .gpio_``i(gpio[i])
+               `PIN(0),`PIN(1),`PIN(2),`PIN(3),`PIN(4),`PIN(5),`PIN(6),`PIN(7),`PIN(8),`PIN(9),
+               `PIN(10),`PIN(11),`PIN(12),`PIN(13),`PIN(14),`PIN(15),`PIN(16),`PIN(17),`PIN(18),`PIN(19),
+               `PIN(20),`PIN(21),`PIN(22),`PIN(23),`PIN(24),`PIN(25),`PIN(26),`PIN(27),`PIN(28),`PIN(29),
+               `PIN(30),`PIN(31),`PIN(32),`PIN(33),`PIN(34),`PIN(35),`PIN(36),`PIN(37),`PIN(38),`PIN(39),
+`undef PIN
+               .flash_dq_0(dq[0]),.flash_dq_1(dq[1]),.flash_dq_2(dq[2]),.flash_dq_3(dq[3]),
+`else
+               .gpio(gpio),.flash_dq(dq),
+`endif
+               .flash_sck(sck),.flash_csn(cs));
   wire [7:0] stage=gpio[39:32];
   reg [7:0] image[0:4095];
   reg [31:0] header;
@@ -97,6 +108,13 @@ module board_tb;
     repeat(10) @(negedge clk);isolated();
     nrst_n=1;repeat(3) @(negedge clk);por_n=1;
     wait(cs===0);if(PLL && $time<21000) $fatal(1,"early PLL release");
+`ifdef CPU_MARCH
+    wait(stage===8'h61);
+    wait(stage===8'h62);
+    wait(stage===8'h63);
+    if(fast || !safe || boots!=1) $fatal(1,"invalid boot trace");
+    $display("PASS ChipTop PLL=%0d Darch March C- SRAM0=2048 SRAM1=3072 words, byte/halfword masks at bank boundary",PLL);
+`else
     wait(stage===8'h81);#2;
     if(corrupt || gpio!==40'h815aa5a55a || !fast || !safe) $fatal(1,"GPIO or XIP timing %h %d",gpio,fast);
     @(posedge clk);#1;nrst_n=0;isolated();
@@ -121,7 +139,12 @@ module board_tb;
     end
     $display("PASS MPW PLL=%0d 100MHz boots=%0d GPIO40 SRAM0/1 XIP 13ns 25/50MHz safe=%0d fast=%0d NRST TAMPER IWDG isolation",PLL,boots,safe,fast);
 `endif
+`endif
     $finish;
   end
+`ifdef CPU_MARCH
+  initial #30000000 $fatal(1,"CPU March timeout stage=%h",stage);
+`else
   initial #2400000 $fatal(1,"timeout mode=%b stage=%h boots=%d frame=%d addr=%h",PLL,stage,boots,frame,header);
+`endif
 endmodule

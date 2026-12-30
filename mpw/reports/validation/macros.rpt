@@ -1,0 +1,119 @@
+--- pll-final
+Verilog: 15 ports, 23 bits, same positional order=False
+PASS PLL_TOP views
+OBS first CKOUT1 rise after EN: 64999 ps
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+PASS rail[5] fault and recovery
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+PASS rail[4] fault and recovery
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+PASS rail[3] fault and recovery
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+PASS rail[2] fault and recovery
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+PASS rail[1] fault and recovery
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+PASS rail[0] fault and recovery
+OBS EN=0 BP deassertion truncates REFCLK high after 2 ns
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+PASS bypass EN=0/1 and return
+PASS VCO=500.000 MHz N=100 SELECT=0 OD=0 main/test half=1000/64000 ps
+PASS VCO=1200.000 MHz N=30 SELECT=0 OD=1 main/test half=833/26667 ps
+PASS VCO=680.000 MHz N=17 SELECT=1 OD=2 main/test half=2941/47059 ps
+PASS VCO=680.000 MHz N=17 SELECT=1 OD=3 main/test half=5882/47059 ps
+PASS VCO=1000.000 MHz N=25 SELECT=1 OD=3 main/test half=4000/32000 ps
+PASS VCO=500.000 MHz N=25 SELECT=0 OD=3 main/test half=8000/64000 ps
+PASS rejected ref_half=12500 N=16 SELECT=0
+PASS rejected ref_half=125000 N=150 SELECT=0
+PASS rejected ref_half=10000 N=20 SELECT=0
+PASS rejected ref_half=20000 N=19 SELECT=0
+PASS rejected ref_half=20000 N=49 SELECT=0
+PASS rejected ref_half=100000 N=255 SELECT=0
+PASS VCO=1200.000 MHz N=240 SELECT=0 OD=3 main/test half=3333/26667 ps
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+OBS invalid live config stays silent after N restored
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+OBS PLL continues with REFCLK stopped
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+OBS PLL retains 25 MHz measurement at 20 MHz input
+PASS VCO=640.000 MHz N=32 SELECT=0 OD=3 main/test half=6250/50000 ps
+PASS VCO=800.000 MHz N=32 SELECT=0 OD=3 main/test half=5000/40000 ps
+PASS PLL_TOP regression
+--- sram-final
+ics55_ecos_sram_2048x32_m8 Verilog/LEF PASS pins including supplies: 117
+  PASS ff1p32v0ccmin
+  PASS ff1p32v125ccmin
+  PASS ff1p32vm40ccmin
+  PASS ss1p08v0ccmax
+  PASS ss1p08v125ccmax
+  PASS ss1p08vm40ccmax
+  PASS tt1p2v25cctyp
+  PASS tt1p2v85cctyp
+ics55_ecos_sram_3072x32_m8 Verilog/LEF PASS pins including supplies: 118
+  PASS ff1p32v0ccmin
+  PASS ff1p32v125ccmin
+  PASS ff1p32vm40ccmin
+  PASS ss1p08v0ccmax
+  PASS ss1p08v125ccmax
+  PASS ss1p08vm40ccmax
+  PASS tt1p2v25cctyp
+  PASS tt1p2v85cctyp
+March C- PASS ops=20480
+Burst/hold PASS depth=2048
+PASS depth=2048 cycles=296960 reads=147456 masks=131072
+Detected depth=2048 fault=1 phase=march addr=2047 cycle=6143
+Detected depth=2048 fault=2 phase=mask addr=1 cycle=33022
+Detected depth=2048 fault=3 phase=march addr=0 cycle=6145
+Detected depth=2048 fault=4 phase=mask addr=0 cycle=32770
+March C- PASS ops=30720
+Burst/hold PASS depth=3072
+PASS depth=3072 cycles=445440 reads=221184 masks=196608
+Detected depth=3072 fault=1 phase=march addr=3071 cycle=9215
+Detected depth=3072 fault=2 phase=mask addr=1 cycle=49406
+Detected depth=3072 fault=3 phase=march addr=0 cycle=9217
+Detected depth=3072 fault=4 phase=mask addr=0 cycle=49154
+--- clock
+PASS bypass, delayed startup, reset, missing/stuck clocks, slow/fast and POR recovery
+PASS official PLL_TOP startup, power loss and POR recovery
+--- pads
+PASS CDG PDBSDU signals=46 checks=322 input/output/OE, open drain, contention
+--- march0
+PASS ChipTop PLL=0 Darch March C- SRAM0=2048 SRAM1=3072 words, byte/halfword masks at bank boundary
+--- march1
+PASS ChipTop PLL=1 Darch March C- SRAM0=2048 SRAM1=3072 words, byte/halfword masks at bank boundary
+--- logic-final
+Logic Boot ROM image: 420 / 4096 bytes
+PASS logic ROM 1024 words, read stalls and rejected bursts/writes
+PASS logic ROM 1024 words, read stalls and rejected bursts/writes
+PASS MPW PLL=0 100MHz boots=3 GPIO40 SRAM0/1 XIP 13ns 25/50MHz safe=5558 fast=302 NRST TAMPER IWDG isolation
+PASS SRAM probe detected wrong NOR data, restored 25 MHz before returning to XIP
+PASS MPW PLL=1 100MHz boots=3 GPIO40 SRAM0/1 XIP 13ns 25/50MHz safe=10305 fast=303 NRST TAMPER IWDG isolation
+PASS SRAM probe detected wrong NOR data, restored 25 MHz before returning to XIP
+UART 52 at 83850000
+UART 47 at 1204310000
+UART 15 at 2675690000
+UART 52 at 2762850000
+UART 47 at 3883310000
+UART 06 at 5354690000
+UART 4b at 5441940000
+PASS logic ROM UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K
+--- uart-0
+UART 52 at 83850000
+UART 47 at 1204310000
+UART 15 at 2675690000
+UART 52 at 2762850000
+UART 47 at 3883310000
+UART 06 at 5354690000
+UART 4b at 5441940000
+PASS logic ROM UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K PLL=0
+--- uart-1
+UART 52 at 106610000
+UART 47 at 1227070000
+UART 15 at 2698450000
+UART 52 at 2785610000
+UART 47 at 3906070000
+UART 06 at 5377450000
+UART 4b at 5464700000
+PASS logic ROM UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K PLL=1
