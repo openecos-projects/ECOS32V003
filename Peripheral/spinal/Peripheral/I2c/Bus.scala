@@ -42,6 +42,10 @@ case class I2cBus(ADDR_BASE: BigInt, driverCfg: I2cDriverConfig, withInterrupt: 
   reg.rw(0x1c, core.cr_irq_en)
   reg.w1c(0x20, core.cr_irq_pending)
   reg.rw(0x24, core.cr_ownaddr)
+  reg.wo(0x28, core.cr_stream)
+  reg.read(0x28, core.streamStatus)
+  reg.read(0x2c, core.pec)
+  reg.wo(0x2c, core.clearPec)
 }
 
 case class AxiLite4I2c(ADDR_BASE: BigInt, driverCfg: I2cDriverConfig = I2cDriverConfig(),

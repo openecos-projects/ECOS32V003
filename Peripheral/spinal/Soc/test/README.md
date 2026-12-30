@@ -22,6 +22,8 @@ SRAM1 的地址先检查范围再减去基址，避免把容量向上取整为 1
 
 ## 回归
 
+[GPIO、MUX、USART、SPI 和 I2C 专项回归](io/README.md) 记录寄存器、外部对端、三档 RTL 和单独映射时序。整机固件另包含 [IO 与 PLIC 检查](io/extended.S)，在开启全局中断前依次检查 ID 1、2、4、5 的领取、清源、完成和 RCC 局部复位。
+
 从仓库根目录运行。工具为 JDK 17、sbt 1.10.2、Python 3、sv2v、GNU RISC-V binutils、Icarus Verilog 和 Yosys。可通过 `RISCV_PREFIX` 指定交叉工具前缀。
 
 ```bash

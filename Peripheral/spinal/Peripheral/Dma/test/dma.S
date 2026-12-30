@@ -66,6 +66,22 @@
   check s7,68,0xaa55ff00
   check s7,72,0xdeadbeef
   check s7,76,0x43210fed
+  # Mode 3, LSB first, 16-bit DMA, queued master, continuous automatic CS.
+  # Use a separate destination so a dropped burst cannot pass on stale bytes.
+  put s8,0,0x410fa
+  put s8,4,2
+  setup 3,0x40005008,0x10002080,8,3,0x581
+  setup 4,0x40005008,0x10000040,8,4,0x4591
+  wait_dma 3
+  wait_dma 4
+  check s7,128,0x12345678
+  check s7,132,0xaa55ff00
+  check s7,136,0xdeadbeef
+  check s7,140,0x43210fed
+  check s8,28,0x40
+  check s8,12,2
+  put s8,0,3
+  put s8,4,0
   # A single ATIM update writes CCR1..3 via DMAR. Reset DCR's shared index first.
   put s3,0,14
   put s0,24,0
@@ -108,6 +124,40 @@
   wait_dma 0
   check s7,112,0x3ca5
   wait_dma 1
+  # Wait for the slave STOP before handing both lines to the local master.
+1:lw t0,16(s9)
+  andi t0,t0,0x200
+  bnez t0,1b
+  put s9,0,0
+  put s9,16,4
+  put s9,4,20
+  put s9,0,9
+  put s3,0,54
+  put s9,12,1
+  put s9,8,0xa0
+  put s9,12,2
+1:lw t0,16(s9)
+  andi t0,t0,1
+  bnez t0,1b
+  setup 1,0x40006008,0x10000040,2,6,0x91
+  put s9,40,2
+  wait_dma 1
+  put s9,12,1
+  put s9,8,0xa1
+  put s9,12,2
+1:lw t0,16(s9)
+  andi t0,t0,1
+  bnez t0,1b
+  put s7,116,0
+  setup 0,0x40006014,0x10002074,2,5,0x81
+  put s9,40,0x30002
+  wait_dma 0
+  check s7,116,0x69c3
+1:lw t0,16(s9)
+  andi t1,t0,4
+  bnez t1,failed
+  andi t0,t0,1
+  bnez t0,1b
   # Run a 64-word cross-bank copy alongside the CPU. Timer-free polling checks completion.
   li t0,0x10000100
   li t1,64

@@ -28,7 +28,7 @@ prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}
 for top in Soc SocWithMaster; do
   asmFlags=()
   if [[ $top == Soc ]]; then asmFlags=(--defsym DMA_TEST=1); fi
-  "${prefix}as" -march=rv32i_zicsr -mabi=ilp32 -I "$rcc" -I Peripheral/spinal/Peripheral/Event/test -I Peripheral/spinal/Peripheral/Crc/test -I Peripheral/spinal/Peripheral/Wwdg/test -I Peripheral/spinal/Peripheral/Dma/test "${asmFlags[@]}" "$d/atim.S" -o "$out/firmware.o"
+  "${prefix}as" -march=rv32i_zicsr -mabi=ilp32 -I "$rcc" -I "$d/io" -I Peripheral/spinal/Peripheral/Event/test -I Peripheral/spinal/Peripheral/Crc/test -I Peripheral/spinal/Peripheral/Wwdg/test -I Peripheral/spinal/Peripheral/Dma/test "${asmFlags[@]}" "$d/atim.S" -o "$out/firmware.o"
   "${prefix}ld" -m elf32lriscv --no-relax -Ttext=0x20000000 "$out/firmware.o" -o "$out/firmware.elf"
   "${prefix}objcopy" -O binary --gap-fill 0 --pad-to 0x20004000 "$out/firmware.elf" "$out/firmware.bin"
   test "$(stat -c%s "$out/firmware.bin")" = 16384

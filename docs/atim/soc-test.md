@@ -15,7 +15,7 @@ MUX 基址为 `0x40003000`。写 `4 × pad` 选择输出功能，写 `0x100 + 4 
 | ETR | 40 | GPIO7 输入 |
 | BKIN | 41 | GPIO8 输入 |
 
-默认共 42 个槽，29～32 不驱动引脚。旧输出断开码为 `D = max(32, gpioLen + 13)`，写 `D` 或 `0xff` 均释放输出并读回 `D`（默认 32）。ATIM 从 `D + 1` 起连续分配九个槽，原 UART、GTIM、SPI 和 I²C 编号不变。输入断开仍读回 `gpioLen`。UART RX 和 SPI CSN 未路由时为高。
+当前 16 路 GPIO 的 [MUX](../../Peripheral/spinal/Peripheral/Mux/README.md) 共 45 个槽，29～31 为 RTS_n、CTS_n 和 CK，32 断开，42～44 为 SPI 额外片选。输出断开码为 `D = max(32, gpioLen + 16)`，写 `D` 或 `0xff` 均释放输出并读回 `D`（默认 32）。ATIM 从 `D + 1` 起连续分配九个槽，原 UART、GTIM、SPI 和 I²C 编号不变。输入断开仍读回 `gpioLen`。UART RX、CTS_n 和 SPI CSN 未路由时为高。
 
 先路由 BKIN 并确认无故障，再配置 BKE、BKP 和 MOE。未路由的 BKIN 默认为低，低有效时会触发刹车。
 
@@ -35,7 +35,7 @@ MUX 基址为 `0x40003000`。写 `4 × pad` 选择输出功能，写 `0x100 + 4 
 
 ## 无 ICache 取指回归
 
-测试区分取指、CPU 数据访问和 DMA。检查取指使用 ID 0、32 位单拍 AXI 读，背压期间地址稳定，跳转或中断后丢弃失效响应，并逐条比对进入译码的 PC、指令和 ROM 内容。含 RCC、WWDG、中断控制器、[CRC](../../Peripheral/spinal/Peripheral/Crc/README.md) 和事件矩阵测试的无缓存版本实测如下，周期统计截至固件写入成功标记。
+测试区分取指、CPU 数据访问和 DMA。检查取指使用 ID 0、32 位单拍 AXI 读，背压期间地址稳定，跳转或中断后丢弃失效响应，并逐条比对进入译码的 PC、指令和 ROM 内容。以下保留 `a0cbbff` 的无缓存历史基线，新增串行外设与中断检查后的数据见 [IO 回归](../../Peripheral/spinal/Soc/test/io/README.md)，周期统计截至固件写入成功标记。
 
 | 频率 | Soc 周期 | SocWithMaster 周期 | 并发突发对 | 取指 AR 至 R 间隔（拍） |
 |---|---:|---:|---:|---:|

@@ -56,6 +56,7 @@ _start:
 .ifdef DMA_TEST
   .include "event.S"
 .endif
+  .include "extended.S"
   put s3,0,1
   put s3,4,0
   # Local interrupts must reach the CPU independently of PLIC.

@@ -72,10 +72,10 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   private val uartRxSlot = gpioLen + 12
   // Unrouted UART RX and active-low SPI slave CSN must both idle high.
   private val spiCsnSlot = gpioLen + 7
-  private val legacyDisconnect = 32.max(uartRxSlot + 1)
+  private val legacyDisconnect = 32.max(uartRxSlot + 4)
   private val atimSlot = legacyDisconnect + 1
   val ioMux = domains(RccMap.Matrix)(AxiLite4Mux(muxBase, MuxConfig(pinCount = gpioLen,
-    functionCount = atimSlot + 9, disconnectedHigh = Set(uartRxSlot, spiCsnSlot),
+    functionCount = atimSlot + 12, disconnectedHigh = Set(uartRxSlot, spiCsnSlot, uartRxSlot + 2),
     reservedOutput = Some(legacyDisconnect))))
   val gtim = domains(RccMap.Gtim)(AxiLite4Gtim(gtimBase, assumeSimultaneousAwW = true, withCascade = true))
   val atim = domains(RccMap.Atim)(AxiLite4Atim(atimBase, withCascade = true))
@@ -195,13 +195,17 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   val serial = Seq(spi.io.spi.sck, spi.io.spi.csn, spi.io.spi.mosi, spi.io.spi.miso,
                    i2c.io.i2c.scl, i2c.io.i2c.sda)
   for ((pins, i) <- serial.zipWithIndex) route(gpioLen + 6 + i, pins)
-  for (i <- uartRxSlot + 1 until atimSlot) release(i)
+  route(uartRxSlot + 1, uartCtrl.io.dio.rts)
+  route(uartRxSlot + 2, uartCtrl.io.dio.cts)
+  route(uartRxSlot + 3, uartCtrl.io.dio.ck)
+  for (i <- uartRxSlot + 4 until atimSlot) release(i)
   for (i <- 0 until 4) route(atimSlot + i, atim.io.ch, i)
   for (i <- 0 until 3) {
     val f = ioMux.io.function(atimSlot + 4 + i)
     f.o(0) := atim.io.chN(i)
     f.oen(0) := atim.io.chNOe(i)
   }
+  for (i <- 0 until 3) route(atimSlot + 9 + i, spi.io.spi.extraCs, i)
   release(atimSlot + 7)
   release(atimSlot + 8)
   atim.io.etr := ioMux.io.function(atimSlot + 7).i(0)

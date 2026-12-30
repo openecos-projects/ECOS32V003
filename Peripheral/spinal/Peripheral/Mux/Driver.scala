@@ -15,9 +15,9 @@ case class MuxDriver(pad: Dio, function: Vec[Dio], cfg: MuxConfig) extends Area 
   }
 
   // 断开时选择最高位：输出释放，输入取该功能的静态空闲电平。
-  def dr_output(pin: Int, sel: Bits): Unit = {
-    padOut(pin) := (False ## data)(sel.asUInt)
-    padOen(pin) := (False ## enable)(sel.asUInt)
+  def dr_output(pin: Int, sel: Bits, blank: Bool): Unit = {
+    padOut(pin) := !blank && (False ## data)(sel.asUInt)
+    padOen(pin) := !blank && (False ## enable)(sel.asUInt)
   }
 
   def dr_input(slot: Int, sel: Bits): Unit = {

@@ -37,20 +37,40 @@ case class MuxCore(pad: Dio, function: Vec[Dio], cfg: MuxConfig) extends Area wi
     val pin = slots.indexOf(f)
     Reg(Bits(cfg.inputWidth bits)) init (if (pin < 0) cfg.pinCount else pin)
   }
-  for (p <- outputs.indices) driver.dr_output(p, outputs(p))
+  val outLocks = Reg(Bits(cfg.pinCount bits)) init 0
+  val inLocks = Reg(Bits(cfg.functionCount bits)) init 0
+  val invalid = RegInit(False)
+  private val bad = False
+  private val clear = Bool()
+  invalid := (invalid && !clear) || bad
+  def clearFault(data: Bits, write: Bool): Unit = clear := (write && data(0))
+  private val blank = Reg(Bits(cfg.pinCount bits)) init 0
+  blank := 0
+  // Disable before changing the physical select, and keep the pad released
+  // through the following edge. Register readback tracks the requested route.
+  val settling = RegNext(blank) init 0
+  for (p <- outputs.indices) {
+    val initialSlot: Int = slots.lift(p).getOrElse(cfg.outputDisconnect)
+    val physical = RegNextWhen(outputs(p),blank(p)) init B(initialSlot,cfg.outputWidth bits)
+    driver.dr_output(p, physical, blank(p) || settling(p))
+  }
   for (f <- inputs.indices) driver.dr_input(f, inputs(f))
 
   private def select(reg: Bits, count: Int, disconnect: Int, data: Bits, write: Bool): Bits = {
     // 比较完整的低字节，再缩窄存储；源数量为 2 的幂时也能显式断开。
     when(write) {
+      when(data(7 downto 0).asUInt >= count && data(7 downto 0) =/= 255 && data(7 downto 0).asUInt =/= disconnect) { bad := True }
       reg := Mux(data(7 downto 0).asUInt < count, data(reg.getWidth - 1 downto 0), B(disconnect, reg.getWidth bits))
     }
     reg
   }
 
-  override def cr_out_sel(pin: Int)(data: Bits, write: Bool): Bits =
-    select(outputs(pin), cfg.functionCount, cfg.outputDisconnect, data, write)
+  override def cr_out_sel(pin: Int)(data: Bits, write: Bool): Bits = {
+    val update = write && !outLocks(pin)
+    when(update && data(7 downto 0) =/= outputs(pin).resize(8)) { blank(pin) := True }
+    select(outputs(pin), cfg.functionCount, cfg.outputDisconnect, data, update)
+  }
 
   override def cr_in_sel(slot: Int)(data: Bits, write: Bool): Bits =
-    select(inputs(slot), cfg.pinCount, cfg.pinCount, data, write)
+    select(inputs(slot), cfg.pinCount, cfg.pinCount, data, write && !inLocks(slot))
 }
