@@ -7,7 +7,7 @@
 | 0 | 外部 Flash | 默认 XIP |
 | 1 | 片内 Boot ROM 别名 | 串口下载至 SRAM 后执行 |
 
-CPU 在两种模式都可通过 `0x1FFF0000`～`0x1FFF0FFF` 读取 ROM。BOOT0=1 时 Flash 接口等待显式编程命令，不会自动初始化或修改 Flash。DMA 不使用启动别名，此模式下发往 XIP 的访问返回 SLVERR。CPU 私有 ROM 接口接受单拍读，错误突发按 ARLEN 返回 SLVERR，写入排空至 WLAST 后返回 SLVERR。地址按 32 位字选择，窄读由 CPU 选取字节。ROM 仍只接收 SRAM 镜像。下载的程序可通过[自研 Flash 控制口](../Peripheral/spinal/Peripheral/Flash/README.md)访问 NOR，校验完成后拉低 BOOT0 再复位。`upload.py` 本身不擦写 Flash。
+CPU 在两种模式都可通过 `0x1FFF0000`～`0x1FFF0FFF` 读取 ROM。BOOT0=1 时 Flash 接口等待显式编程命令，不会自动初始化或修改 Flash。DMA 不使用启动别名，此模式下发往 XIP 的访问返回 SLVERR。CPU 私有 ROM 接口接受单拍读，错误突发按 ARLEN 返回 SLVERR，写入排空至 WLAST 后返回 SLVERR。地址按 32 位字选择，窄读由 CPU 选取字节。ROM 仍只接收 SRAM 镜像。下载的程序可通过[自研 Flash 控制口](../Peripheral/spinal/Peripheral/Flash/README.md)访问 NOR，校验完成后拉低 BOOT0 再复位。`upload.py` 本身不擦写 Flash。需要将链接到 `0x20000000` 的用户镜像写入外部 NOR 时，使用[高速二级烧录工具](flash/README.md)。该工具保留 115200 的 ROM 恢复入口，并在 SRAM 中切换至 1、5 或 10 Mbaud。
 
 ## 接线与下载
 

@@ -1,0 +1,18 @@
+709dded1a94af17188b163f9ae8995f00b23a87dc6adb66526151a8f05e0e02d  Peripheral/spinal/target/loader/loader.bin
+PASS host framing, 4 B..16 MiB, 1/5/10 Mbaud, retries and failure paths
+PASS pyserial PTY, 5 Mbaud negotiation, 82 pages with retransmit
+PASS pyserial PTY, 10 Mbaud negotiation, 82 pages with retransmit
+latest50
+verified 515 bytes, pages=3 sectors=1 DMA A/B=808/264 concurrent bytes=85
+PASS 50 MHz / 5 Mbaud DMA Flash -> XIP
+latest100
+verified 20739 bytes, pages=82 sectors=6 DMA A/B=11104/10824 concurrent bytes=6879
+PASS 100 MHz / 10 Mbaud DMA Flash -> XIP
+latest-badid
+PASS reject device
+latest-blocked
+PASS reject device
+latest-badheader
+PASS reject header
+latest-corrupt
+PASS reject readback CRC

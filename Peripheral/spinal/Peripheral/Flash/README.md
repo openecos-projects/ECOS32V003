@@ -29,6 +29,6 @@
 
 仓库根目录执行 `mpc/prepare.sh`、`mpc/check.sh`、`Peripheral/spinal/Peripheral/Flash/test/check.sh`、`Peripheral/spinal/Soc/test/check-atim.sh` 及 `boot/test/check.sh`。独立测试用 Icarus 对 50/100 MHz 的生成 RTL 做引脚注入，包括分拍握手、响应背压、空/部分掩码、缺失 WEL、整页与尾字、跨页拒绝、擦除地址锁定、初始无命令、单线 XIP。超时用例将内部计数器强制到期，不模拟完整一秒。整机回归按字节从实际 `.bin` 构造四线 XIP 对端，并独立按 32 位小端字核对 CPU 每条译码指令。`xip_tb.sv` 独立检查 `EB`、模式字节、CRM、跨页突发、16 MiB 窗口首尾和每拍背压 13 周期。100 MHz 初始化结束后，首次 16 字突发首字为 30 拍，后续间隔 8 拍，共 150 拍，折合 42.67 MB/s。相同字再次读取为 1 拍。此处测量从 AR 握手到 R 握手的接口延迟，不代表 CPU 执行速度。
 
-`test/roundtrip.S` 是**仅供仿真**的 SRAM 程序，会擦除模拟扇区 0，禁止拿它测试存有数据的板卡。100 MHz Verilator 测试使用现有 ROM 接收该程序，读 ID，擦除，写 32 字节，按偏移读回 8 个字，复位并从刚写入的单线 Flash 模型启动。没有对物理 NOR 执行擦写。现有 `boot/upload.py` 仍只是 SRAM 下载工具。
+`test/roundtrip.S` 是**仅供仿真**的 SRAM 程序，会擦除模拟扇区 0，禁止拿它测试存有数据的板卡。100 MHz Verilator 测试使用现有 ROM 接收该程序，读 ID，擦除，写 32 字节，按偏移读回 8 个字，复位并从刚写入的单线 Flash 模型启动。没有对物理 NOR 执行擦写。`boot/upload.py` 仍只下载至 SRAM。[二级烧录程序](../../../../boot/flash/README.md) 由 `boot/flash.py` 通过原 ROM 协议装入 SRAM，可在 BOOT0 高时按页烧录外部 NOR。
 
 参考协议为 W25Q 风格，实际物料待确认。服务引擎 SCK 不超过 25 MHz，CS 高间隔至少 100 ns；XIP SCK 等于系统频率。仍需按料号核对上电等待、复位与退出连续读协议、`35` 定义、dummy、WP/HOLD 上拉、器件输出延迟和板级裕量。模型没有模拟全部保护位、真实掉电及模拟电气行为。100 MHz 内部布局前检查不构成外部 SCK 的时序保证。
