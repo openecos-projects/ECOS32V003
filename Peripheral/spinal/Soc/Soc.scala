@@ -14,6 +14,9 @@ import CPU_TEST.peripheral.Exti.AxiLite4Exti
 import CPU_TEST.peripheral.I2c.AxiLite4I2c
 import CPU_TEST.peripheral.Iwdg.{AxiLite4Iwdg, IwdgMap}
 import CPU_TEST.peripheral.SysControl.{AxiLite4SysInfo,AxiLite4SysTick}
+import CPU_TEST.peripheral.Rtc.AxiLite4Rtc
+import CPU_TEST.peripheral.Bkp.AxiLite4Bkp
+import CPU_TEST.peripheral.Pwr.AxiLite4Pwr
 import CPU_TEST.peripheral.Mux.AxiLite4Mux
 import CPU_TEST.peripheral.Spi.AxiLite4Spi
 import CPU_TEST.peripheral.Rcc.{AxiLite4Rcc, RccMap, RccPort}
@@ -35,7 +38,7 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   val io = new Bundle {
     val flash = AxiFlashIo()
     val gpio = Dio(gpioLen)
-    val boot0 = in Bool()
+    val boot0, tamper = in Bool()
     val lsi = externalLsi generate (in Bool())
     val bkin = frameClock generate (in Bool())
     val slaveCsn = frameClock generate (in Bool())
@@ -102,6 +105,22 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   val i2c2 = domains(Resources.i2c2.gate)(AxiLite4I2c(Resources.i2c2.address))
   val gtim2 = domains(Resources.gtim2.gate)(AxiLite4Gtim(Resources.gtim2.address, assumeSimultaneousAwW=true, withCascade=true))
   val gtim3 = domains(Resources.gtim3.gate)(AxiLite4Gtim(Resources.gtim3.address, assumeSimultaneousAwW=true, withCascade=true))
+  // Keep the MMIO interfaces on the system domain. Only RTC state and
+  // backup data survive warm reset. The Frame provides no VBAT or PVD.
+  val pwr = AxiLite4Pwr()
+  val rtc = AxiLite4Rtc(externalLsi)
+  val bkp = AxiLite4Bkp()
+  if (externalLsi) rtc.io.lsi := io.lsi
+  rtc.io.coldResetn := resetn
+  bkp.io.coldResetn := resetn
+  rtc.io.dbp := pwr.io.dbp
+  bkp.io.dbp := pwr.io.dbp
+  rtc.io.backupReset := pwr.io.backupReset
+  bkp.io.backupReset := pwr.io.backupReset
+  bkp.io.tamper := io.tamper
+  bkp.io.second := rtc.io.second
+  bkp.io.calClock := rtc.io.calClock
+  bkp.io.alarm := rtc.io.alarm
   val wwdg = AxiLite4Wwdg()
   val crc = AxiLite4Crc()
   watchdogRequest := wwdg.io.trip
@@ -120,10 +139,18 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   cpu.io.clint_sip := irq.io.sip
   cpu.io.clint_tip := irq.io.tip
   cpu.io.plic_eip := irq.io.eip
-  rcc.io.wake := irq.io.eip || irq.io.sip || irq.io.tip || exti.io.wake
+  pwr.io.wakeSources := systick.io.irq ## irq.io.tip ## irq.io.sip ## irq.io.eip ##
+    bkp.io.tamperFlag ## rtc.io.alarm ## rtc.io.irq ## exti.io.wake
+  pwr.io.cpuIdle := False
+  pwr.io.powerGood := True
+  pwr.io.pvdLow := False
+  rcc.io.wake := irq.io.eip || irq.io.sip || irq.io.tip || exti.io.wake || pwr.io.wake
   rcc.io.dmaActive := dma.map(_.io.clockBusy).getOrElse(False)
   val extraBusy = i2c2.io.clockBusy ## spi2.io.clockBusy ## uart3.io.clockBusy ## uart2.io.clockBusy
   val serialBusy = uartCtrl.io.clockBusy || spi.io.clockBusy || i2c.io.clockBusy || extraBusy.orR
+  pwr.io.dmaBusy := rcc.io.dmaActive
+  pwr.io.serialBusy := serialBusy
+  pwr.io.outputsEnabled := atim.io.outputsEnabled
   val keepLow = atim.io.outputsEnabled ## i2c.io.clockBusy ## spi.io.clockBusy ## False ## False ##
     rcc.io.dmaActive ## uartCtrl.io.clockBusy ## False
   rcc.io.keepRunning := B"00" ## extraBusy ## B"000" ## keepLow
@@ -139,7 +166,8 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   val falls = Cat(banks.map { case (bank,i) => bank.io.fall.andMask(running(i)) })
   exti.io.rise := rises
   exti.io.fall := falls
-  groups.io.sources := B(0,8 bits) ## exti.io.irq ## False ## matrix.io.events
+  groups.io.sources := B(0,4 bits) ## pwr.io.irq ## bkp.io.irq ## rtc.io.alarm ## rtc.io.irq ##
+    exti.io.irq ## False ## matrix.io.events
   matrix.io.exti := exti.io.events.andMask(RegNext(running(10)) init False)
   matrix.io.rise := rises
   matrix.io.fall := falls
@@ -227,7 +255,8 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   } :+ (RccMap.base -> rcc.io.axi) :+ (WwdgMap.base -> wwdg.io.axi) :+ (CrcMap.base -> crc.io.axi) :+
     (EventMap.base -> matrix.io.axi) :+ (FlashProgram.base -> flashCtrl.io.ctrl) :+
     (Resources.irqGroup -> groups.io.axi) :+ (Resources.page(7) -> systick.io.axi) :+
-    (Resources.info -> info.io.axi) :+ (IwdgMap.base -> iwdg.io.axi)
+    (Resources.info -> info.io.axi) :+ (IwdgMap.base -> iwdg.io.axi) :+
+    (Resources.rtc -> rtc.io.axi) :+ (Resources.bkp -> bkp.io.axi) :+ (Resources.pwr -> pwr.io.axi)
   require(peripherals.map(_._1).distinct.size == peripherals.size)
   require(peripherals.forall { case (base,_) => base % 4096 == 0 && base >= mmio.base && base <= mmio.end })
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
@@ -298,6 +327,9 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   for (i <- 0 until 3) route(Resources.spi2.slot+4+i,s.extraCs,i)
   route(Resources.i2c2.slot,i2c2.io.i2c.scl)
   route(Resources.i2c2.slot+1,i2c2.io.i2c.sda)
+  val rtcPin = ioMux.io.function(Resources.rtcOutput)
+  rtcPin.o(0) := bkp.io.rtcOut
+  rtcPin.oen(0) := bkp.io.rtcOe
   io.gpio <> ioMux.io.pad
   context.restore()
 }

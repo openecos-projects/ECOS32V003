@@ -8,6 +8,12 @@ _start:
   beq t2, t1, recovered
   li t1, 1
   bne t2, t1, fail
+  # Commit a backup marker before WWDG. The warm reset must relock DBP.
+  li a6,0x40016000
+  li a7,0x40015000
+  sw t1,0(a6)
+  li t2,0x53ab
+  sw t2,4(a7)
   # Leave a nonempty checksum for the watchdog reset to clear.
   li a5, 0x4000c000
   sw t1, 0(a5)
@@ -44,6 +50,14 @@ _start:
   sw t2, 0(a3)
 3:j 3b
 recovered:
+  li a6,0x40016000
+  li a7,0x40015000
+  lw t2,0(a6)
+  bnez t2,fail
+  sw zero,4(a7)
+  lw t2,4(a7)
+  li t1,0x53ab
+  bne t1,t2,fail
   li a5, 0x4000c000
   lw t2, 0(a5)
   bnez t2, fail

@@ -25,7 +25,8 @@ object Resources {
   val adc = page(48); val touch = page(49); val usb = page(50)
   val groupFirst = 25
   val gateCapacity = 32
-  val slotCount = 98
+  val rtcOutput = 98
+  val slotCount = rtcOutput + 1
   def gpioSlot(i: Int): Int = { require(i >= 0 && i < 40); if (i < 16) i else i + 29 }
   def mux(pins: Int, expanded: Boolean): MuxConfig = {
     require(pins >= 1 && pins <= 40)

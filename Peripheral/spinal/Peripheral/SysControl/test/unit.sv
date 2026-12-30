@@ -61,15 +61,15 @@ module tb;
     put(BASE+12,1);eq(irq,1,"timeout beats clear");
     reset();eq(irq,0,"reset IRQ");get(BASE,0);get(BASE+12,0);
 `else
-    badread(BASE+52);badwrite(BASE,0);badwrite(BASE+40,-1);
+    badread(BASE+60);get(BASE+52,7);badwrite(BASE+52,0);badwrite(BASE,0);badwrite(BASE+40,-1);
     get(BASE,'h534f4345);get(BASE+4,'h30563233);get(BASE+8,'h3330);
     get(BASE+16,`MHZ*1000000);get(BASE+20,'h40001100);get(BASE+24,'h40014);
     get(BASE+28,'h03010328);get(BASE+32,'h10080202);
 `ifdef PERSONAL
-    get(BASE+12,'h89abcdef);get(BASE+36,7);get(BASE+40,'h01234567);
+    get(BASE+56,40000);get(BASE+12,'h89abcdef);get(BASE+36,7);get(BASE+40,'h01234567);
     get(BASE+44,'h76543210);get(BASE+48,'hfedcba98);
 `else
-    get(BASE+12,'h90000);get(BASE+36,1);get(BASE+40,0);get(BASE+44,0);get(BASE+48,0);
+    get(BASE+56,32768);get(BASE+12,'ha0000);get(BASE+36,1);get(BASE+40,0);get(BASE+44,0);get(BASE+48,0);
 `endif
 `endif
     $display("PASS %m %d MHz checks=%0d",`MHZ,checks);$finish;
