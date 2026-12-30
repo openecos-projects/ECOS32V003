@@ -1,0 +1,10 @@
+--- preplace
+PASS mapped ChipTop PLL=0 GPIO40 SRAM0/1 XIP 13ns 25/50MHz and NRST isolation
+mpw/test/board_tb.sv:143: $finish called at 168458000 (1ps)
+PASS mapped ChipTop PLL=1 GPIO40 SRAM0/1 XIP 13ns 25/50MHz and NRST isolation
+mpw/test/board_tb.sv:143: $finish called at 191183000 (1ps)
+--- cts
+PASS mapped ChipTop PLL=0 GPIO40 SRAM0/1 XIP 13ns 25/50MHz and NRST isolation
+mpw/test/board_tb.sv:143: $finish called at 168458000 (1ps)
+PASS mapped ChipTop PLL=1 GPIO40 SRAM0/1 XIP 13ns 25/50MHz and NRST isolation
+mpw/test/board_tb.sv:143: $finish called at 191183000 (1ps)

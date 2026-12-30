@@ -1,0 +1,118 @@
+{
+  "constraints": {
+    "sdc": {
+      "availability": "available",
+      "sha256": "707149ddfd365d9e6e310c42323e13f2839611bb277f2cf48204dd56a8555505",
+      "size_bytes": 3580,
+      "target_frequency_mhz": 100.0
+    }
+  },
+  "def_sha256": "bd62f37136b9d69022801c0084cbbb81ecb63bf87fb263ea8a04d86c100e6c64",
+  "macros": {
+    "soc.fabric.sram0.ram": {
+      "bbox_um": [
+        174.0,
+        802.8,
+        477.415,
+        951.355
+      ],
+      "master": "ics55_ecos_sram_2048x32_m8",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "soc.fabric.sram1.ram": {
+      "bbox_um": [
+        780.0,
+        802.8,
+        1083.415,
+        1016.355
+      ],
+      "master": "ics55_ecos_sram_3072x32_m8",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "soc.fabric.xbar.rom.rom": {
+      "bbox_um": [
+        174.0,
+        324.0,
+        336.68,
+        374.985
+      ],
+      "master": "ics55_ecos_rom_1024x32_m8_b1",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "u_pll": {
+      "bbox_um": [
+        195.8,
+        154.8,
+        395.8,
+        274.8
+      ],
+      "master": "PLL_TOP",
+      "orientation": "FS",
+      "pins": {
+        "AVDD": [
+          "VDD"
+        ],
+        "AVSS": [
+          "VSS"
+        ],
+        "DVDD": [
+          "VDD"
+        ],
+        "DVDD_DRV": [
+          "VDD"
+        ],
+        "DVSS": [
+          "VSS"
+        ],
+        "DVSS_DRV": [
+          "VSS"
+        ]
+      }
+    }
+  },
+  "netlist_sha256": "90c8f2ab5e3ec1605570954a72a5abb3f942dbb534e817e07aacce419578fd38",
+  "physical": {
+    "macro_halo_conflicts": 0,
+    "macro_overlap_pairs": 0,
+    "overlap_excess_area": 0.0,
+    "unplaced_io_pins": 56,
+    "unplaced_macros": 0,
+    "unplaced_std_cells": 0
+  },
+  "ring_contacts": {
+    "POC": 431,
+    "VDD": 431,
+    "VDDIO": 431,
+    "VSS": 431,
+    "VSSIO": 431
+  },
+  "runtime": "0:2:54",
+  "signal_count": 56,
+  "stage": "filler",
+  "state": "Success",
+  "uncompressed_netlist_sha256": "e4828e0d46be6708b360b7fd5eac734adc8401d46918438da2382cb2cc3a178b"
+}
