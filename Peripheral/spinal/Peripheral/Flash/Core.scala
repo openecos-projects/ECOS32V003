@@ -16,15 +16,6 @@ trait FlashCoreApi {
   /** Core -> Bus：32 位对齐读数据。 */
   def cr_read_data(): Bits
 
-  // 写/擦除接口：仅 cfg.withEraseWrite=true 时产生实际逻辑。
-  def cr_write_req(addr: UInt): Unit
-  def cr_write_data(data: Bits): Unit
-  def cr_write_ready(): Bool
-  def cr_write_active(): Bool
-  def cr_erase_req(addr: UInt): Unit
-
-  /** Driver 已处于可接收命令的 ready 状态（Bus 写路径用，不暴露 Driver FSM）。 */
-  def cr_cmd_ready(): Bool
 }
 
 /** Flash 读缓存/预取与 Driver 管理层（Area）。
@@ -32,8 +23,9 @@ trait FlashCoreApi {
   * 读命中路径完全组合直通：地址比较、数据选择均在同一个周期内完成，
   * 不增加 Bus/Driver 之间的额外等待周期。
   */
-case class FlashCore(Qspi: QspiMaster, cfg: FlashCfg = FlashCfg()) extends Area with FlashCoreApi {
-  private val driver = new FlashDriver(Qspi, cfg)
+case class FlashCore(Qspi: QspiMaster, enabled: Bool) extends Area with FlashCoreApi {
+  private val driver = new FlashDriver(Qspi, enabled)
+  def initFailed: Bool = driver.dr_failed()
 
   // Bus -> Core 组合读请求输入；默认无请求。
   private val reqValid = Bool()
@@ -64,7 +56,7 @@ case class FlashCore(Qspi: QspiMaster, cfg: FlashCfg = FlashCfg()) extends Area 
   private val cacheTag = Reg(UInt(22 bits)) init 0
   private val lookup = reqValid && !held
   // 只有当前读帧的首字已返回时，缓存和该帧的顺序预取才有效。
-  // 换帧、写入和擦除都会退出数据阶段，无需另存 cacheValid。
+  // 换帧退出数据阶段，无需另存 cacheValid。
   private val cached = driver.dr_read_active() && !reading && fitsWord
   private val hit = lookup && cached && reqWordTag === cacheTag
   private val next = cached && !cacheTag.andR && reqWordTag === cacheTag + 1
@@ -77,7 +69,9 @@ case class FlashCore(Qspi: QspiMaster, cfg: FlashCfg = FlashCfg()) extends Area 
   }
   when(driver.dr_read_accepted()) { reading := True }
   when(take) {
-    result := driver.dr_read_data()
+    val wireWord = driver.dr_read_data()
+    // SPI sends the byte at the lowest address first. AXI lane 0 is that byte.
+    result := wireWord(7 downto 0) ## wireWord(15 downto 8) ## wireWord(23 downto 16) ## wireWord(31 downto 24)
     cacheWord := result
     cacheTag := reqWordTag
     reading := False
@@ -86,25 +80,4 @@ case class FlashCore(Qspi: QspiMaster, cfg: FlashCfg = FlashCfg()) extends Area 
   held := (held || hit || take) && !rspReady
   override def cr_read_ready(): Bool = reqValid && (held || hit || take)
   override def cr_read_data(): Bits = result
-
-  override def cr_write_req(addr: UInt): Unit = {
-    if (cfg.withEraseWrite) {
-      when(driver.dr_init_done()) { driver.dr_write_req(addr) }
-    }
-  }
-  override def cr_write_data(data: Bits): Unit = {
-    if (cfg.withEraseWrite) {
-      driver.dr_write_data(data)
-    }
-  }
-  override def cr_write_ready(): Bool = {
-    if (cfg.withEraseWrite) driver.dr_write_ready() else False
-  }
-  override def cr_write_active(): Bool = driver.dr_write_active()
-  override def cr_erase_req(addr: UInt): Unit = {
-    if (cfg.withEraseWrite) {
-      driver.dr_erase_req(addr)
-    }
-  }
-  override def cr_cmd_ready(): Bool = driver.dr_cmd_ready()
 }

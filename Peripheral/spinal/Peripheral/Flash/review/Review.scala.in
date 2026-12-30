@@ -1,0 +1,8 @@
+package CPU_TEST
+import CPU_TEST.peripheral.Flash._
+import spinal.core._
+object Review extends App {
+  for (rw <- Seq(false,true); mhz <- Seq(100,50)) {
+    SysConfig.Sys.spinalConfig.copy(defaultClockDomainFrequency=FixedFrequency(mhz MHz),targetDirectory=s"target/flash-review/$rw-$mhz").generateVerilog(AxiFlash(0x20000000L, 1<<24,FlashCfg(withEraseWrite=rw)))
+  }
+}

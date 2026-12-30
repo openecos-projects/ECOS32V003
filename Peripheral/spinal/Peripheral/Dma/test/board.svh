@@ -32,6 +32,32 @@ initial begin
   start_bus; send_byte(8'h65); recv_byte(8'h78,1); recv_byte(8'h56,0); stop_bus;
   i2cDone=1;
 end
+// External target for the master DMA path. Clock stretching is also exercised.
+task automatic target_ack(input [7:0] expected);
+  reg [7:0] got;
+  for(integer k=7;k>=0;k--) begin @(posedge sclBus);got[k]=sdaBus;@(negedge sclBus);end
+  if(got!==expected) $fatal(1,"master sent %h expected %h",got,expected);
+  #1 sdaLow=1; sclLow=1; repeat(64) @(negedge clk); sclLow=0;
+  @(posedge sclBus); @(negedge sclBus); #1 sdaLow=0;
+endtask
+task automatic target_data(input [7:0] data,input bit last);
+  for(integer k=7;k>=0;k--) begin #1 sdaLow=!data[k];@(posedge sclBus);@(negedge sclBus);end
+  #1 sdaLow=0; @(posedge sclBus); if(sdaBus!==last) $fatal(1,"master ACK/NACK"); @(negedge sclBus);
+endtask
+initial begin
+  wait(stage===54);
+  for(integer pass=0;pass<2;pass++) begin
+    @(negedge sdaBus); if(!sclBus) $fatal(1,"missing START"); @(negedge sclBus);
+    if(!i2cDone) $fatal(1,"slave to master switch");
+    if(pass==1) begin
+      target_ack(8'ha1);target_data(8'hc3,0);target_data(8'h69,1);
+    end else begin
+      target_ack(8'ha0);target_ack(8'h78);target_ack(8'h56);
+    end
+  end
+  @(posedge sdaBus); if(!sclBus) $fatal(1,"missing STOP");
+  $display("PASS I2C external peer: master DMA write/repeated START/read/STOP with stretch");
+end
 bit faultsChecked;
 integer frames=0, captures=0;
 always @(posedge clk) begin

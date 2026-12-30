@@ -5,20 +5,21 @@ cd "$(dirname "$0")/../../.."
 testdir=Peripheral/Atim/test
 out=$PWD/target/atim
 mkdir -p "$out"
-rtl=../../verilog/AxiLite4Atim.v
-sbt 'runMain CPU_TEST.peripheral.Atim.AtimGen'
+rtl=$out/100/AxiLite4Atim.v
+sbt 'runMain CPU_TEST.peripheral.Atim.AtimRegression'
 test -s "$rtl"
 if grep -qi gtim "$rtl"; then echo 'Unexpected GTIM dependency' >&2; exit 1; fi
-for bench in deadtime_tb atim_tb; do
-  iverilog -g2012 -I"$testdir" -s "$bench" -o "$out/$bench" "$rtl" "$testdir/$bench.sv"
-done
+iverilog -g2012 -s deadtime_tb -o "$out/deadtime_tb" "$rtl" "$testdir/deadtime_tb.sv"
 yosys -ql "$out/proof.log" -p "read_verilog $rtl $testdir/deadtime_safety.v; prep -top deadtime_safety -flatten; async2sync; opt; sat -verify -seq 1 -set-at 1 resetn 0 -tempinduct -maxsteps 6 -prove safe 1"
 grep 'Induction step proven' "$out/proof.log"
 vvp "$out/deadtime_tb"
-for half in 10 6.25; do vvp "$out/atim_tb" +half=$half; done
+for mhz in 50 80 100; do
+  iverilog -g2012 -I"$testdir" -s atim_tb -o "$out/atim_tb" "$out/$mhz/AxiLite4Atim.v" "$testdir/atim_tb.sv"
+  vvp "$out/atim_tb" +half="$(awk -v f="$mhz" 'BEGIN {print 500/f}')"
+done
 synth="read_verilog $rtl; hierarchy -check -top AxiLite4Atim; synth -flatten -noabc -top AxiLite4Atim; check -assert; select -assert-none t:\$_DLATCH*; stat"
 if [[ -n ${LIBERTY:-} ]]; then
-  synth+="; dfflibmap -liberty $LIBERTY; abc -liberty $LIBERTY -constr $testdir/ics55.constr -D 10000; splitnets; clean; iopadmap -bits -outpad BUFX0P5_9TSVT A:Y AxiLite4Atim/w:axi_* AxiLite4Atim/w:dma* AxiLite4Atim/w:ch* AxiLite4Atim/w:outputsEnabled; stat -liberty $LIBERTY; write_verilog -noattr -noexpr -nodec $out/mapped.v"
+  synth+="; dfflibmap -liberty $LIBERTY; abc -liberty $LIBERTY -constr $testdir/ics55.constr -D 8000; splitnets; clean; iopadmap -bits -outpad BUFX0P5_9TSVT A:Y AxiLite4Atim/w:axi_* AxiLite4Atim/w:dma* AxiLite4Atim/w:ch* AxiLite4Atim/w:outputsEnabled; stat -liberty $LIBERTY; write_verilog -noattr -noexpr -nodec $out/mapped.v"
 fi
 yosys -ql "$out/synth.log" -p "$synth"
 grep -E 'Found and reported|Chip area' "$out/synth.log" | tail -4

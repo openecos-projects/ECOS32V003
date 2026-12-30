@@ -80,6 +80,24 @@ module irq_bus_tb;
       get(CL,id); put(CL,id);
     end
     get(IP,0); get(CL,0); if(eip!==0) $fatal(1,"PLIC did not drain");
+    // Single-hart priority ceiling. Completing the nested source must not
+    // re-enable the outer source while its level remains asserted.
+    put(P+4,2);put(P+8,6);put(P+12,2);put(EN,14);
+    src=2;step();get(CL,1);put(TH,2);src=10;step();
+    if(eip) $fatal(1,"equal priority preempted");
+    src=14;step();if(!eip) $fatal(1,"missed nested IRQ");get(CL,2);
+    src=2;put(CL,2);get(IP,8);put(TH,0);get(CL,3);put(CL,3);
+    get(CL,0);put(CL,1);step();src=0;get(CL,1);put(CL,1);get(CL,0);
+    // Place MTIME just before wrap in simulation. All subsequent increments,
+    // comparison and reads go through the production counter and bridge.
+    put(T+8,1);put(T+12,1);
+    @(negedge clk);dut.clint.mtime=64'h00000000_ffffffff;dut.clint.latency=0;
+    get(T+4,0);get(T,32'hffffffff);if(tip) $fatal(1,"early deadline");
+    wait(dut.clint.mtime==64'h100000000);#1;if(tip) $fatal(1,"early wrap");
+    get(T+4,1);get(T,0);wait(dut.clint.mtime==64'h100000001);#1;
+    if(!tip) $fatal(1,"missed 64-bit deadline");
+    put(T+8,-1);put(T+12,2);put(T+8,0);if(tip) $fatal(1,"unsafe compare update");
+    $display("PASS nested PLIC priority ceiling, level retrigger and CLINT low-word rollover");
     $display("PASS IRQ bridge %0d MHz priority, threshold, claim, completion, illegal accesses, backpressure, reset",`MHZ);
     $finish;
   end

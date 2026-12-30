@@ -56,6 +56,8 @@ _start:
 .ifdef DMA_TEST
   .include "event.S"
 .endif
+  .include "extended.S"
+  .include "system.S"
   put s3,0,1
   put s3,4,0
   # Local interrupts must reach the CPU independently of PLIC.
@@ -76,11 +78,19 @@ _start:
   put a4,16,1
 1:beqz a3,1b
   check a4,16,0
+  # RV32 high-low-high snapshot, then update MTIMECMP without a transient match.
+2:lw t1,4(a4)
   lw t0,0(a4)
+  lw t2,4(a4)
+  bne t1,t2,2b
   addi t0,t0,12
+  sltiu t2,t0,12
+  add t1,t1,t2
+  li t2,-1
+  sw t2,8(a4)
+  sw t1,12(a4)
   sw t0,8(a4)
-  sw zero,12(a4)
-  li t0,2
+  li t0,5
 1:bne a3,t0,1b
   csrci mstatus,8
   csrw mie,zero
@@ -98,11 +108,26 @@ local_handler:
 local_timer:
   li t4,0x80000007
   bne t3,t4,failed
-  li t4,1
-  bne a3,t4,failed
+  beqz a3,failed
+  li t4,4
+  bgtu a3,t4,failed
+  beq a3,t4,stop_tick
+  # Rearm from the previous absolute deadline, avoiding ISR-latency drift.
+  lw t5,8(a4)
+  lw t6,12(a4)
+  addi t5,t5,12
+  sltiu t4,t5,12
+  add t6,t6,t4
+  li t4,-1
+  sw t4,8(a4)
+  sw t6,12(a4)
+  sw t5,8(a4)
+  addi a3,a3,1
+  mret
+stop_tick:
   li t4,-1
   sw t4,12(a4)
-  li a3,2
+  li a3,5
   mret
 local_done:
   .irp id,6,7,8,9,10

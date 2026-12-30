@@ -2,12 +2,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 out=target/crc
-rtl=../../verilog/AxiLite4Crc.v
 mkdir -p "$out"
-sbt 'runMain CPU_TEST.peripheral.Crc.CrcGen'
+sbt 'runMain CPU_TEST.Soc.SystemRegression crc'
 python3 Peripheral/Crc/test/vectors.py > "$out/crc.hex"
-iverilog -g2012 -s crc_tb -o "$out/unit" Peripheral/Crc/test/crc_tb.sv "$rtl"
-for half in 10 6.25 5; do
+for mhz in 50 80 100; do
+  rtl=$out/$mhz/AxiLite4Crc.v
+  half=$(awk -v f="$mhz" 'BEGIN {print 500/f}')
+  iverilog -g2012 -s crc_tb -o "$out/unit" Peripheral/Crc/test/crc_tb.sv "$rtl"
   (cd "$out" && timeout 60 vvp unit +half=$half) | tee "$out/$half.log"
   grep -q '^PASS CRC' "$out/$half.log"
 done

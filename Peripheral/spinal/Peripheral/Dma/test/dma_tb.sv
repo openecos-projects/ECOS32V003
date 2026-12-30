@@ -1,4 +1,7 @@
 `timescale 1ns/1ps
+`ifndef MHZ
+`define MHZ 100
+`endif
 module dma_tb;
   localparam BASE=32'h40002000, RAM=32'h10000000, CH=64;
   bit clk,resetn,aw,w,ar,rr,br;
@@ -21,7 +24,7 @@ module dma_tb;
   wire acceptA=!gotA && !validB && cycles%3!=0;
   wire acceptD=!gotD && !validB && cycles%4==0;
   wire acceptR=!validR && cycles%5!=0;
-  always #5 clk=!clk;
+  always #(500.0/`MHZ) clk=!clk;
   DmaController dut(.clk(clk),.resetn(resetn),.requests(requests),.captureLost(lost),.irq(irq),.spiAbort(spiAbort),
     .axi_aw_valid(aw),.axi_aw_ready(awr),.axi_aw_payload_addr(wa),.axi_aw_payload_prot(3'b0),
     .axi_w_valid(w),.axi_w_ready(wr),.axi_w_payload_data(wd),.axi_w_payload_strb(strb),
@@ -114,6 +117,12 @@ module dma_tb;
     eq(ram[17],ram[1],"byte increment"); put(4,3);
     $display("PASS MMIO stalls, TC/HT, byte lanes and width conversion");
     beforeW=writes; beforeR=reads;
+    // Former PSRAM endpoints must fail before either memory or MMIO is touched.
+    setup(0,1,'h30000000,RAM,0,'ha09); settle; get(CH+24,3);
+    setup(0,1,RAM,'h307ffffc,0,'ha09); settle; get(CH+24,3);
+    setup(0,1,'h30001000,RAM,20,'ha19); settle; get(CH+24,3);
+    setup(0,1,'h40001004,'h30000000,1,9); settle; get(CH+24,3);
+    eq(reads,beforeR,"reserved window read"); eq(writes,beforeW,"reserved window write");
     setup(0,1,RAM,BASE,0,'ha09); settle; get(CH+24,3); eq(irq,1,"self access");
     setup(0,1,RAM+1,RAM+128,0,'ha09); settle; get(CH+24,2);
     setup(0,0,RAM,RAM+128,0,'ha09); settle; get(CH+24,1);
@@ -143,6 +152,18 @@ module dma_tb;
     beforeW=writes; requests[7]=1; @(negedge clk); requests=0; settle;
     eq(history[beforeW],RAM+132,"priority"); eq(history[beforeW+1],RAM+128,"low priority");
     $display("PASS all eight channels, RR and priority");
+    // 64 rounds under independent AR, AW and W stalls. Every channel wraps
+    // a four-word destination 16 times, with a shared periodic trigger.
+    reset;beforeW=writes;
+    for(i=0;i<8;i++) setup(i,4,RAM,RAM+256+16*i,7,'hae3);
+    repeat(64) begin
+      requests[7]=1;@(negedge clk);requests=0;repeat(159) @(negedge clk);
+    end
+    settle;eq(writes-beforeW,512,"circular service count");
+    for(i=0;i<512;i++) eq(history[beforeW+i],RAM+256+16*(i%8)+4*((i/8)%4),"round robin wrap");
+    for(i=0;i<8;i++) begin get(CH+32*i+4,4);get(CH+32*i+24,0);put(CH+32*i,0);end
+    get(0,'h33333333);eq(irq,255,"circular IRQ retention");put(4,-1);eq(irq,0,"circular clear");
+    $display("PASS 512 circular transfers, eight channels, 16 wraps each");
     reset; beforeW=writes; setup(0,2,RAM,RAM+128,31,'hae7);
     put(20,1); settle; get(CH+4,1); get(0,2); put(20,1); settle; get(CH+4,2); get(0,3);
     put(20,1); settle; eq(history[beforeW+2],RAM+128,"circular wrap"); put(CH,0);

@@ -1,0 +1,34 @@
+be456c8be46ddff8208ad5e68d76251f4da08d9a8b219364bd2a16e2a3dc3c16  Peripheral/spinal/target/loader/loader.bin
+PASS host framing, 4 B..16 MiB, 1/5/10 Mbaud, retries and failure paths
+PASS pyserial PTY, 5 Mbaud negotiation, 82 pages with retransmit
+PASS pyserial PTY, 10 Mbaud negotiation, 82 pages with retransmit
+--- minimum
+verified 4 bytes, programs=1 sectors=1 DMA A/B=280/0 concurrent bytes=0 JEDEC=ef4018
+PASS four-byte commit only
+--- tooLarge
+PASS reject header, oversize=1
+--- restart
+PASS reset during WIP before entry commit
+verified 515 bytes, programs=4 sectors=1 DMA A/B=824/264 concurrent bytes=84 JEDEC=ef4016
+PASS 50 MHz / 5 Mbaud DMA Flash -> XIP
+--- profile
+verified 515 bytes, programs=4 sectors=1 DMA A/B=808/264 concurrent bytes=84 JEDEC=ef4018
+PASS 50 MHz / 5 Mbaud DMA Flash -> XIP
+--- profile100
+verified 20739 bytes, programs=83 sectors=6 DMA A/B=11104/10824 concurrent bytes=6803 JEDEC=ef4018
+PASS 100 MHz / 10 Mbaud DMA Flash -> XIP
+--- eightMiB
+verified 515 bytes, pages=4 sectors=1 DMA A/B=544/264 concurrent bytes=84
+PASS 50 MHz / 5 Mbaud DMA Flash -> XIP
+--- badid
+PASS reject device
+--- blocked
+PASS reject device
+--- malformed
+PASS reject device
+--- badheader
+PASS reject header
+--- corrupt
+PASS reject readback CRC or entry
+--- commitFault
+PASS reject readback CRC or entry

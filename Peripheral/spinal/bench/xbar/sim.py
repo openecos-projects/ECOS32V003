@@ -37,7 +37,7 @@ for top in tops:
             declarations[name] = f'{decl} {width or ""} {name} [0:{"M" if side == "m" else "S"}-1];'
         ports.append(f'.{pin}({signal})')
     extra = ['-DCONNECTED', sram] if top.endswith('System') else []
-    count = {'Single4':145, 'Single5':174, 'MemoryFabric':137}.get(top, 50 if extra else 195)
+    count = {'Single4':145, 'Single5':174, 'MemoryFabric':108, 'SystemFabric':166}.get(top, 50 if extra else 195)
     assert len(ports) == count
     if production:
         extra.append('-DPRODUCTION')
@@ -53,5 +53,5 @@ for top in tops:
     (out / 'pins.svh').write_text(adapter)
     print(top, flush=True)
     subprocess.run(['iverilog','-g2012','-I',out,'-s','tb',f'-DHOSTS={1 if top.startswith("Single") else 2}',
-                    f'-DTARGETS={4 if top=="Single4" else 5}','-o',out / 'sim',here / 'test.sv',rtl,*extra],check=True)
+                    f'-DTARGETS={4 if production or top=="Single4" else 5}','-o',out / 'sim',here / 'test.sv',rtl,*extra],check=True)
     subprocess.run(['vvp',out / 'sim'],check=True,timeout=120)

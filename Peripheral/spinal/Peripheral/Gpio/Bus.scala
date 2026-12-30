@@ -11,9 +11,9 @@ import spinal.lib.bus.misc.BusSlaveFactory
 
 case class GpioBus(base: BigInt, pins: Dio, withInterrupt: Boolean)(bus: BusSlaveFactory) extends Area {
   require(pins.len >= 1 && pins.len <= 32)
-  require(base + (if (withInterrupt) 0x24 else 0x14) <= (BigInt(1) << bus.readAddress().getWidth))
+  require(base + 0x40 <= (BigInt(1) << bus.readAddress().getWidth))
   val core = GpioCore(pins, withInterrupt)
-  private val reg = MmioRegs(base, bus, readWidth = pins.len)
+  private val reg = MmioRegs(base, bus, readWidth = pins.len.max(16))
   reg.rw(0x00, core.cr_data_out)
   reg.read(0x04, core.cr_data_in())
   reg.rw(0x08, core.cr_output_enable)
@@ -24,7 +24,15 @@ case class GpioBus(base: BigInt, pins: Dio, withInterrupt: Boolean)(bus: BusSlav
     reg.w1c(0x18, core.cr_fall_flag)
     reg.rw(0x1c, core.cr_int_rise)
     reg.rw(0x20, core.cr_int_fall)
+    reg.rw(0x34, core.highLevel)
+    reg.rw(0x38, core.lowLevel)
   }
+  reg.wo(0x24, core.toggle)
+  reg.rw(0x28, core.openDrain)
+  reg.rw(0x2c, core.debounce)
+  reg.rw(0x30, core.div)
+  reg.wo(0x3c, core.lock)
+  reg.read(0x3c, core.locked)
 }
 
 case class AxiLite4Gpio(addrBase: BigInt, gpioLen: Int, withInterrupt: Boolean = true,

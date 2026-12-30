@@ -77,6 +77,21 @@ module event_tb;
     send(0,0); trgo=1; tick(31); tick(30); trgo=0; resetn=0; #1;
     eq({events,rv,bv},0,"reset"); tick(); resetn=1; #1; get(32,0);
     for(j=0;j<5;j++) get(4*j,0);
+    // Mix adjacent pulses with held levels and simultaneous GPIO edges.
+    put(0,1);put(4,32);put(8,33);put(12,34);put(16,1);
+    begin : concurrent
+      bit [31:0] seed;
+      bit [1:0] prev;
+      bit [4:0] hits;
+      seed='h39ba01ce;prev=0;hits=0;
+      for(i=0;i<2048;i++) begin
+        seed={seed[30:0],seed[31]^seed[21]^seed[1]^seed[0]};
+        rise=seed[15:0];fall=seed[31:16];trgo=seed[9:8];pulseMode=seed[13:12];
+        hits={rise[0],trgo & (~prev|pulseMode),fall[15],rise[0]};
+        tick(hits);prev=trgo;
+      end
+      rise=0;fall=0;trgo=0;tick();get(32,31);put(32,31);get(32,0);
+    end
     $display("PASS Event Matrix half=%0.2f checks=%0d routes=175",halfPeriod,checks); $finish;
   end
   initial #500000 $fatal(1,"timeout");

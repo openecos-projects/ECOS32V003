@@ -1,0 +1,42 @@
+Startpoint: soc.rcc._zz_axi_aw_ready_1_reg_p
+Endpoint: soc.rcc.control_rejected_0__reg_p
+             0.2656   slack (MET)
+Startpoint: soc.ioMux.bus_core_inputs_27_4__reg_p
+Endpoint: soc.i2c.bus_pins_sdaIn_buffercc.buffers_0_reg_p
+             0.1985   slack (MET)
+Startpoint: io_in[28] (input port clocked by sys)
+Endpoint: soc.atim.core_brk_first_reg_p
+             3.5193   slack (MET)
+Startpoint: io_in[28] (input port clocked by sys)
+Endpoint: io_out[26] (output port clocked by sys)
+            -4.1767   slack (VIOLATED)
+Startpoint: soc.atim.deadTime_5.left_0__reg_p
+Endpoint: io_out[26] (output port clocked by sys)
+             0.1716   slack (MET)
+Startpoint: soc.rcc._zz_axi_aw_ready_1_reg_p
+Endpoint: soc.atim._zz_core_nextArr_5__reg_p
+             8.8365   slack (MET)
+Startpoint: soc.cpu.core.exu.alu.div.m_d_shft_29__reg_p
+Endpoint: soc.atim.deadTime_5.left_13__reg_p
+             2.8024   slack (MET)
+Startpoint: soc.rcc.watchdogReset_reg_p
+Endpoint: soc.rcc._zz_when_Rcc_l78_1_reg_p
+             0.0419   slack (MET)
+Startpoint: soc.axi4ReadOnlyUnburster_1.unbursterIDManager_2._zz_io_last_7__reg_p
+Endpoint: soc.axi4ReadOnlyIdRemover_1.io_input_r_payload_last_reg_p
+             0.0157   slack (MET)
+Startpoint: reset (input port clocked by sys)
+Endpoint: soc.rcc._zz_when_Rcc_l78_1_reg_p
+             3.6944   slack (MET)
+Startpoint: io_in[28] (input port clocked by sys)
+Endpoint: io_out[26] (output port clocked by sys)
+            -2.9018   slack (VIOLATED)
+Startpoint: soc.atim.deadTime_5.left_0__reg_p
+Endpoint: io_out[26] (output port clocked by sys)
+             2.6070   slack (MET)
+Startpoint: soc.rcc._zz_axi_aw_ready_1_reg_p
+Endpoint: soc.atim.bufferCC_13.buffers_0_0__reg_p
+             9.4211   slack (MET)
+Startpoint: soc.cpu.core.exu.alu.div.darch_qtab.w_msbs_6__reg_p
+Endpoint: soc.atim.deadTime_4.left_10__reg_p
+             7.3417   slack (MET)

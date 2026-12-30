@@ -13,7 +13,7 @@ module tb;
   integer cycle=0, grants=0, turn=-1, writeGrants=0, wturn=-1;
   always @(posedge clk) begin
     cycle<=cycle+1;
-    if(cycle>20000) $fatal(1,"timeout");
+    if(cycle>80000) $fatal(1,"timeout");
 `ifndef CONNECTED
     if(checkRR && s_ar_valid[0] && s_ar_ready[0]) begin
       if(turn==s_ar_id[0]) $fatal(1,"read order");
@@ -25,10 +25,34 @@ module tb;
     end
 `endif
   end
+`ifdef PRODUCTION
+  // A downstream stall must never expose the next response or switch owners.
+  for(genvar h=0;h<M;h++) begin: response_guard
+    bit heldR,heldB;
+    reg [34:0] rSnapshot;
+    reg [1:0] bSnapshot;
+    integer waitRead=0,waitWrite=0;
+    always @(posedge clk) if(resetn) begin
+      if(heldR && {m_r_valid[h],m_r_data[h],m_r_resp[h],m_r_last[h]}!=={1'b1,rSnapshot}) $fatal(1,"R stalled host %d old=%h/%b/%b now=%b %h/%b/%b",h,rSnapshot[34:3],rSnapshot[2:1],rSnapshot[0],m_r_valid[h],m_r_data[h],m_r_resp[h],m_r_last[h]);
+      if(m_r_valid[h] && m_r_resp[h]==3 && m_r_data[h]!==0) $fatal(1,"DECERR data host %d",h);
+      if(heldB && {m_b_valid[h],m_b_resp[h]}!=={1'b1,bSnapshot}) $fatal(1,"B stalled host %d",h);
+      heldR<=m_r_valid[h]&&!m_r_ready[h];heldB<=m_b_valid[h]&&!m_b_ready[h];
+      rSnapshot<={m_r_data[h],m_r_resp[h],m_r_last[h]};bSnapshot<=m_b_resp[h];
+      waitRead<=m_ar_valid[h]&&!m_ar_ready[h]?waitRead+1:0;
+      waitWrite<=m_aw_valid[h]&&!m_aw_ready[h]?waitWrite+1:0;
+      if(noisy && (waitRead>256 || waitWrite>256)) $fatal(1,"bounded peer starvation host %d",h);
+    end
+  end
+`endif
   function automatic integer region(input [31:0] addr);
     case(addr[31:28])
+`ifdef PRODUCTION
+      1:region=addr>=BANK1?3:0;
+      2:region=1; 4:region=2; default:region=-1;
+`else
       1:region=addr>=BANK1?4:0;
       2:region=1; 3:region=2; 4:region=3; default:region=-1;
+`endif
     endcase
   endfunction
 `ifndef CONNECTED
@@ -125,7 +149,7 @@ module tb;
     integer n,offset;
     reg [31:0] address;
     begin
-      for(n=0;n<160;n++) begin
+      for(n=0;n<1024;n++) begin
         offset=(n%8)*32+256*j;
         case(n%7)
           0:address='h10000000; 1:address='h20000000; 2:address='h30000000;
@@ -218,6 +242,9 @@ module tb;
       join
       noisy=1;
       fork stress(0,0); stress(1,0); stress(0,1); stress(1,1); join
+`ifdef PRODUCTION
+      $display("PASS 4096 read/write bursts, randomized stalls, bounded arbitration and stable responses");
+`endif
     end
 `endif
     $display("PASS"); $finish;

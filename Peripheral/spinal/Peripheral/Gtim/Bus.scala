@@ -63,7 +63,12 @@ case class GtimBus(ADDR_BASE: BigInt, bus: BusSlaveFactory, io: GtimIo, cfg: Gti
     val writeWindow = rawWrite === 0x13 && strb.orR
     // 同时访问同一个自动索引时先读后写，不能吞掉一次推进。
     if (!bus.isInstanceOf[Apb3SlaveFactory]) when(readWindow && writeWindow) { bus.writeHalt() }
-    val target = core.cr_dmar_word(readWindow || (writeFire && writeWindow))
+    val advance = Bool()
+    val target = core.cr_dmar_word(advance)
+    val wide = target === 9 || target === 11 || (target >= 13 && target <= 16)
+    val byteOnly = target === 1 || target === 5 || target === 12
+    val selected = Mux(wide, strb.orR, Mux(byteOnly, strb(0), strb(1 downto 0).orR))
+    advance := readWindow || (writeFire && writeWindow && selected)
     when(rawRead === 0x13) { readWord := target }
     when(rawWrite === 0x13) { writeWord := target }
   }

@@ -24,6 +24,10 @@ case class UartBus(ADDR_BASE: BigInt, dio: AxiUartIo, driverCfg: UartDriverConfi
     reg.onPop(0x04, core.cr_data_valid()) { core.cr_data_pop() }
     reg.rw(0x0c, core.cr_irq_en)
     reg.w1c(0x10, core.cr_irq_pending)
+    reg.rw(0x14, core.cr_format)
+    reg.rw(0x18, core.cr_fraction)
+    reg.rw(0x1c, core.cr_water)
+    reg.wo(0x20, core.requestBreak)
   }
 }
 

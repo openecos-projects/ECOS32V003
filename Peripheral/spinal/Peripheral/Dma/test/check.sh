@@ -3,11 +3,13 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 out=$PWD/target/dma
 d=Peripheral/Dma/test
-rtl=../../verilog/DmaController.v
 mkdir -p "$out"
-sbt 'runMain CPU_TEST.peripheral.Dma.DmaGen'
-iverilog -g2012 -s dma_tb -o "$out/sim" "$d/dma_tb.sv" "$rtl"
-vvp "$out/sim"
+sbt 'runMain CPU_TEST.Soc.SystemRegression dma'
+for mhz in 50 80 100; do
+  rtl=$out/$mhz/DmaController.v
+  iverilog -g2012 -DMHZ=$mhz -s dma_tb -o "$out/sim" "$d/dma_tb.sv" "$rtl"
+  vvp "$out/sim"
+done
 cmd="read_verilog $rtl; synth -top DmaController -flatten -noabc; check -assert; select -assert-none t:\$_DLATCH*; stat"
 if [[ -n ${LIBERTY:-} ]]; then
   export NETLIST=$out/mapped.v
@@ -24,6 +26,6 @@ if [[ -n ${LIBERTY:-} ]]; then
     if grep -E '^Error|^Warning|VIOLATED' "$out/$mode.log"; then exit 1; fi
   done
   yosys -ql "$out/models.log" -p "read_liberty -ignore_miss_func -ignore_miss_dir $LIBERTY; write_verilog -noattr $out/models.v"
-  iverilog -g2012 -s dma_tb -o "$out/gate" "$d/dma_tb.sv" "$out/models.v" "$NETLIST"
+  iverilog -g2012 -DMHZ=100 -s dma_tb -o "$out/gate" "$d/dma_tb.sv" "$out/models.v" "$NETLIST"
   vvp "$out/gate"
 fi

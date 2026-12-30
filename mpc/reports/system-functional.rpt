@@ -1,0 +1,366 @@
+--- Gtim-final
+PASS GTIM 50 MHz checks=10076
+PASS GTIM 80 MHz checks=10076
+PASS GTIM 100 MHz checks=10076
+   Chip area for module '\AxiLite4Gtim': 17446.680000
+   Chip area for module '\BufferCC': 72.000000
+   Chip area for module '\BufferCC_1': 18.000000
+   Chip area for top module '\AxiLite4Gtim': 17536.680000
+PASS GTIM 100 MHz checks=10076
+             4.0008   slack (MET)
+             4.0008   slack (MET)
+             0.0158   slack (MET)
+             0.0158   slack (MET)
+--- Atim
+Induction step proven: SUCCESS!
+PASS DT-01/02 1852821 cycles
+PASS BUS EVT DMA
+PASS CNT PRE T06.1/2/4/6
+PASS I01-I08 T06.3/5 encoder ETR ITR phase scan
+PASS six-step COM, floating phase, asynchronous shutdown
+PASS DT-03 BRK OUT COM LCK PWM T06.7
+PASS simultaneous update/capture/COM/break and WSTRB
+PASS ATIM half=10.00 ns cycles=69323 checks=17755
+PASS BUS EVT DMA
+PASS CNT PRE T06.1/2/4/6
+PASS I01-I08 T06.3/5 encoder ETR ITR phase scan
+PASS six-step COM, floating phase, asynchronous shutdown
+PASS DT-03 BRK OUT COM LCK PWM T06.7
+PASS simultaneous update/capture/COM/break and WSTRB
+PASS ATIM half=6.25 ns cycles=69323 checks=17755
+PASS BUS EVT DMA
+PASS CNT PRE T06.1/2/4/6
+PASS I01-I08 T06.3/5 encoder ETR ITR phase scan
+PASS six-step COM, floating phase, asynchronous shutdown
+PASS DT-03 BRK OUT COM LCK PWM T06.7
+PASS simultaneous update/capture/COM/break and WSTRB
+PASS ATIM half=5.00 ns cycles=69323 checks=17755
+   Chip area for module '\AxiLite4Atim': 22256.280000
+   Chip area for module '\BufferCC': 90.000000
+   Chip area for top module '\AxiLite4Atim': 22346.280000
+            9.284   slack (MET)
+            0.521   slack (MET)
+            9.284   slack (MET)
+            1.516   slack (MET)
+            0.085   slack (MET)
+            0.010   slack (MET)
+            0.085   slack (MET)
+            0.016   slack (MET)
+PASS port-level AXI CNT DT BKIN IRQ
+PASS port-level AXI CNT DT BKIN IRQ
+PASS RTL vs mapped ports (2048 cycles)
+--- Dma
+PASS MMIO stalls, TC/HT, byte lanes and width conversion
+PASS address guard, configuration and AXI faults
+PASS all eight channels, RR and priority
+PASS 512 circular transfers, eight channels, 16 wraps each
+PASS circular SW requests, overflow, drain and duplicate request guard
+PASS SPI abort through drain, CCR exclusion, independent targets and reuse
+PASS paired SPI fault propagation, stop, TX-only, timer loss and SysTick guard
+PASS DMA checks=       2545 cycles=      26472
+PASS MMIO stalls, TC/HT, byte lanes and width conversion
+PASS address guard, configuration and AXI faults
+PASS all eight channels, RR and priority
+PASS 512 circular transfers, eight channels, 16 wraps each
+PASS circular SW requests, overflow, drain and duplicate request guard
+PASS SPI abort through drain, CCR exclusion, independent targets and reuse
+PASS paired SPI fault propagation, stop, TX-only, timer loss and SysTick guard
+PASS DMA checks=       2545 cycles=      26472
+PASS MMIO stalls, TC/HT, byte lanes and width conversion
+PASS address guard, configuration and AXI faults
+PASS all eight channels, RR and priority
+PASS 512 circular transfers, eight channels, 16 wraps each
+PASS circular SW requests, overflow, drain and duplicate request guard
+PASS SPI abort through drain, CCR exclusion, independent targets and reuse
+PASS paired SPI fault propagation, stop, TX-only, timer loss and SysTick guard
+PASS DMA checks=       2545 cycles=      26472
+   Chip area for module '\DmaController': 33609.600000
+            2.442   slack (MET)
+            2.442   slack (MET)
+            0.013   slack (MET)
+            0.034   slack (MET)
+PASS MMIO stalls, TC/HT, byte lanes and width conversion
+PASS address guard, configuration and AXI faults
+PASS all eight channels, RR and priority
+PASS 512 circular transfers, eight channels, 16 wraps each
+PASS circular SW requests, overflow, drain and duplicate request guard
+PASS SPI abort through drain, CCR exclusion, independent targets and reuse
+PASS paired SPI fault propagation, stop, TX-only, timer loss and SysTick guard
+PASS DMA checks=       2545 cycles=      26472
+--- Event2
+PASS Event Matrix half=10.00 checks=13632 routes=175
+PASS Event Matrix half=6.25 checks=13632 routes=175
+PASS Event Matrix half=5.00 checks=13632 routes=175
+   Chip area for module '\AxiLite4Event': 2152.080000
+PASS Event Matrix half=5.00 checks=13632 routes=175
+--- Rcc2
+PASS RCC half=10.00 cycles=7104 checks=19150
+PASS RCC half=6.25 cycles=7104 checks=19150
+PASS RCC half=5.00 cycles=7104 checks=19150
+--- Crc2
+PASS CRC half=10.00 checks=30514 vectors=2048
+PASS CRC half=6.25 checks=30514 vectors=2048
+PASS CRC half=5.00 checks=30514 vectors=2048
+   Chip area for module '\AxiLite4Crc': 2365.200000
+PASS CRC half=5.00 checks=30514 vectors=2048
+--- io
+PASS GPIO checks=383
+PASS GPIO checks=383
+PASS GPIO checks=383
+   Chip area for module '\AxiLite4Gpio': 6429.240000
+   Chip area for module '\BufferCC': 288.000000
+   Chip area for top module '\AxiLite4Gpio': 6717.240000
+PASS GPIO checks=383
+             6.4517   slack (MET)
+             7.1603   slack (MET)
+             0.0158   slack (MET)
+             0.0158   slack (MET)
+PASS MUX checks=5874
+PASS MUX checks=5874
+PASS MUX checks=5874
+   Chip area for module '\AxiLite4Mux': 19410.480000
+PASS MUX checks=5874
+             5.7164   slack (MET)
+             5.7164   slack (MET)
+             0.0188   slack (MET)
+             0.0188   slack (MET)
+PASS UART checks=963
+PASS UART checks=963
+PASS UART checks=963
+   Chip area for module '\AxiLite4Uart': 8411.760000
+   Chip area for module '\BufferCC': 17.280000
+   Chip area for top module '\AxiLite4Uart': 8446.320000
+PASS UART checks=963
+             6.0973   slack (MET)
+             6.2271   slack (MET)
+             0.0186   slack (MET)
+             0.0186   slack (MET)
+PASS SPI checks=1960
+PASS SPI checks=1960
+PASS SPI checks=1960
+   Chip area for module '\AxiLite4Spi': 11199.960000
+   Chip area for module '\BufferCC': 17.280000
+   Chip area for module '\BufferCC_1': 18.000000
+   Chip area for top module '\AxiLite4Spi': 11253.240000
+PASS SPI checks=1960
+             4.8827   slack (MET)
+             5.4826   slack (MET)
+             0.0158   slack (MET)
+             0.0158   slack (MET)
+PASS I2C checks=37291
+PASS I2C checks=54475
+PASS I2C checks=65971
+   Chip area for module '\AxiLite4I2c': 6223.320000
+   Chip area for module '\BufferCC': 17.280000
+   Chip area for top module '\AxiLite4I2c': 6257.880000
+PASS I2C checks=65971
+             6.2393   slack (MET)
+             6.5348   slack (MET)
+             0.0186   slack (MET)
+             0.0186   slack (MET)
+--- fabric
+   Chip area for module '\SystemFabric': 5741.280000
+            5.207   slack (MET)
+            7.442   slack (MET)
+            0.010   slack (MET)
+            0.041   slack (MET)
+            0.204   slack (MET)
+            0.204   slack (MET)
+   Chip area for module '\MemoryFabric': 15589.800000
+            4.695   slack (MET)
+            4.695   slack (MET)
+            0.013   slack (MET)
+            0.013   slack (MET)
+            0.125   slack (MET)
+            0.125   slack (MET)
+PASS 4096 read/write bursts, randomized stalls, bounded arbitration and stable responses
+--- complete
+PASS 4096 read/write bursts, randomized stalls, bounded arbitration and stable responses
+PASS nested PLIC priority ceiling, level retrigger and CLINT low-word rollover
+PASS IRQ bridge 50 MHz priority, threshold, claim, completion, illegal accesses, backpressure, reset
+PASS nested PLIC priority ceiling, level retrigger and CLINT low-word rollover
+PASS IRQ bridge 80 MHz priority, threshold, claim, completion, illegal accesses, backpressure, reset
+PASS nested PLIC priority ceiling, level retrigger and CLINT low-word rollover
+PASS IRQ bridge 100 MHz priority, threshold, claim, completion, illegal accesses, backpressure, reset
+Running Soc at 50 MHz (half period 10 ns)
+PASS GPIO13 -> GTIM/ATIM -> DMA20/21, delays 17/33 cycles
+PASS periodic GTIM 65 -> ATIM 32 -> Event 21 32, 32 DMA words
+PASS WWDG DMA rejection, IRQ refresh, stalled  read timeout, early reset and recovery
+PASS RCC boot, clock gate, MMIO wake, isolated reset, warm resets=3
+PASS cascade stage=20 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=21 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=22 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=23 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=24 TRGO high=160 rises=1 CNT=1
+PASS cascade stage=30 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=31 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=32 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=33 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=34 TRGO high=160 rises=1 CNT=1
+PASS I2C external peer: master DMA write/repeated START/read/STOP with stretch
+M2M first AR to last B inclusive: 637 clocks for 256 bytes
+PASS SPI pair abort + restart and ATIM overcapture abort
+PASS GTIM duplicate CCR rejection, early/same/late capture and SPI in-flight restart
+PASS CLINT MSIP/MTIP x4 at 12 us, PLIC ATIM claim/complete IDs 6..9
+PASS uncached XIP: AR=6938 repeated=2847 discarded=1096 AR-to-R=1..1592 cycles
+PASS all 18 real PLIC sources, nested GTIM/UART, eight DMA claims
+PASS HW DMA: SRAM, UART, SPI, I2C, ATIM DMAR, GTIM, XIP and CPU interrupt
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=94079
+Running Soc at 80 MHz (half period 6.25 ns)
+PASS GPIO13 -> GTIM/ATIM -> DMA20/21, delays 17/33 cycles
+PASS periodic GTIM 65 -> ATIM 32 -> Event 21 32, 32 DMA words
+PASS WWDG DMA rejection, IRQ refresh, stalled  read timeout, early reset and recovery
+PASS RCC boot, clock gate, MMIO wake, isolated reset, warm resets=3
+PASS cascade stage=20 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=21 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=22 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=23 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=24 TRGO high=160 rises=1 CNT=1
+PASS cascade stage=30 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=31 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=32 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=33 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=34 TRGO high=160 rises=1 CNT=1
+PASS I2C external peer: master DMA write/repeated START/read/STOP with stretch
+M2M first AR to last B inclusive: 637 clocks for 256 bytes
+PASS SPI pair abort + restart and ATIM overcapture abort
+PASS GTIM duplicate CCR rejection, early/same/late capture and SPI in-flight restart
+PASS CLINT MSIP/MTIP x4 at 12 us, PLIC ATIM claim/complete IDs 6..9
+PASS uncached XIP: AR=6980 repeated=2863 discarded=1122 AR-to-R=1..2495 cycles
+PASS all 18 real PLIC sources, nested GTIM/UART, eight DMA claims
+PASS HW DMA: SRAM, UART, SPI, I2C, ATIM DMAR, GTIM, XIP and CPU interrupt
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=99740
+Running Soc at 100 MHz (half period 5 ns)
+PASS GPIO13 -> GTIM/ATIM -> DMA20/21, delays 17/33 cycles
+PASS periodic GTIM 65 -> ATIM 32 -> Event 21 32, 32 DMA words
+PASS WWDG DMA rejection, IRQ refresh, stalled  read timeout, early reset and recovery
+PASS RCC boot, clock gate, MMIO wake, isolated reset, warm resets=3
+PASS cascade stage=20 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=21 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=22 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=23 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=24 TRGO high=160 rises=1 CNT=1
+PASS cascade stage=30 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=31 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=32 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=33 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=34 TRGO high=160 rises=1 CNT=1
+PASS I2C external peer: master DMA write/repeated START/read/STOP with stretch
+M2M first AR to last B inclusive: 637 clocks for 256 bytes
+PASS SPI pair abort + restart and ATIM overcapture abort
+PASS GTIM duplicate CCR rejection, early/same/late capture and SPI in-flight restart
+PASS CLINT MSIP/MTIP x4 at 12 us, PLIC ATIM claim/complete IDs 6..9
+PASS uncached XIP: AR=6992 repeated=2863 discarded=1134 AR-to-R=1..3098 cycles
+PASS all 18 real PLIC sources, nested GTIM/UART, eight DMA claims
+PASS HW DMA: SRAM, UART, SPI, I2C, ATIM DMAR, GTIM, XIP and CPU interrupt
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=103628
+Running SocWithMaster at 50 MHz (half period 10 ns)
+PASS RCC boot, clock gate, MMIO wake, isolated reset, warm resets=0
+PASS cascade stage=20 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=21 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=22 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=23 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=24 TRGO high=160 rises=1 CNT=1
+PASS cascade stage=30 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=31 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=32 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=33 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=34 TRGO high=160 rises=1 CNT=1
+PASS CLINT MSIP/MTIP x4 at 12 us, PLIC ATIM claim/complete IDs 6..9
+PASS uncached XIP: AR=2358 repeated=681 discarded=333 AR-to-R=1..1592 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=29564
+PASS reserved PSRAM window: DECERR on first burst and last word
+PASS MMIO holes, mixed legal/error burst, strobes and response drain
+PASS RCC protected outstanding AXI read, rejected reset and gated wake
+PASS dual host: 1095 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 80 MHz (half period 6.25 ns)
+PASS RCC boot, clock gate, MMIO wake, isolated reset, warm resets=0
+PASS cascade stage=20 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=21 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=22 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=23 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=24 TRGO high=160 rises=1 CNT=1
+PASS cascade stage=30 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=31 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=32 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=33 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=34 TRGO high=160 rises=1 CNT=1
+PASS CLINT MSIP/MTIP x4 at 12 us, PLIC ATIM claim/complete IDs 6..9
+PASS uncached XIP: AR=2422 repeated=713 discarded=365 AR-to-R=1..2495 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=32179
+PASS reserved PSRAM window: DECERR on first burst and last word
+PASS MMIO holes, mixed legal/error burst, strobes and response drain
+PASS RCC protected outstanding AXI read, rejected reset and gated wake
+PASS dual host: 1192 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 100 MHz (half period 5 ns)
+PASS RCC boot, clock gate, MMIO wake, isolated reset, warm resets=0
+PASS cascade stage=20 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=21 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=22 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=23 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=24 TRGO high=160 rises=1 CNT=1
+PASS cascade stage=30 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=31 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=32 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=33 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=34 TRGO high=160 rises=1 CNT=1
+PASS CLINT MSIP/MTIP x4 at 12 us, PLIC ATIM claim/complete IDs 6..9
+PASS uncached XIP: AR=2462 repeated=733 discarded=385 AR-to-R=1..3098 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=34010
+PASS reserved PSRAM window: DECERR on first burst and last word
+PASS MMIO holes, mixed legal/error burst, strobes and response drain
+PASS RCC protected outstanding AXI read, rejected reset and gated wake
+PASS dual host: 1260 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWriteStall at 100 MHz (half period 5 ns)
+PASS GPIO13 -> GTIM/ATIM -> DMA20/21, delays 17/33 cycles
+PASS periodic GTIM 65 -> ATIM 32 -> Event 21 32, 32 DMA words
+PASS WWDG DMA rejection, IRQ refresh, stalled write timeout, early reset and recovery
+PASS RCC boot, clock gate, MMIO wake, isolated reset, warm resets=3
+PASS cascade stage=20 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=21 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=22 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=23 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=24 TRGO high=160 rises=1 CNT=1
+PASS cascade stage=30 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=31 TRGO high=72 rises=72 CNT=72
+PASS cascade stage=32 TRGO high=144 rises=1 CNT=1
+PASS cascade stage=33 TRGO high=144 rises=1 CNT=144
+PASS cascade stage=34 TRGO high=160 rises=1 CNT=1
+PASS I2C external peer: master DMA write/repeated START/read/STOP with stretch
+M2M first AR to last B inclusive: 637 clocks for 256 bytes
+PASS SPI pair abort + restart and ATIM overcapture abort
+PASS GTIM duplicate CCR rejection, early/same/late capture and SPI in-flight restart
+PASS CLINT MSIP/MTIP x4 at 12 us, PLIC ATIM claim/complete IDs 6..9
+PASS uncached XIP: AR=6992 repeated=2863 discarded=1134 AR-to-R=1..3098 cycles
+PASS all 18 real PLIC sources, nested GTIM/UART, eight DMA claims
+PASS HW DMA: SRAM, UART, SPI, I2C, ATIM DMAR, GTIM, XIP and CPU interrupt
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=103628
+--- check
+DOCTOR PASS: C++ build, FST waveform and per-pin lint
+PASS FrameTop slot 1, 50 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import 4e026d8789ee48589390a45c785efa6a-74edac2d0ed263cd.tar
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import aae7ce12d3204d42811c8ba1087d6598-8aa843f8aafed214.tar
+--- loader
+PASS host framing, 4 B..16 MiB, 1/5/10 Mbaud, retries and failure paths
+verified 20739 bytes, pages=82 sectors=6 DMA A/B=11104/10824 concurrent bytes=6879
+PASS 100 MHz / 10 Mbaud DMA Flash -> XIP
+verified 515 bytes, pages=3 sectors=1 DMA A/B=808/264 concurrent bytes=85
+PASS 50 MHz / 5 Mbaud DMA Flash -> XIP
+--- isp
+PASS vendor ROM 1024 words, read stalls and rejected bursts/writes
+PASS vendor ROM 1024 words, read stalls and rejected bursts/writes
+PASS vendor ROM 1024 words, read stalls and rejected bursts/writes
+PASS UART ISP 50 MHz, no flash, BOOT0 lock, CRC, SRAM execution
+PASS UART ISP 100 MHz, no flash, BOOT0 lock, CRC, SRAM execution
+--- isolation
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+--- gate
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+--- frame
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+--- ready
+PASS BOOT0=1 UART ready at 100 MHz with no Flash model

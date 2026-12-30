@@ -50,16 +50,16 @@ cs version
 )
 ```
 
-确认本次命令退出码为 0、日志包含 `[Done]`，再检查顶层端口。不要将上次生成的文件当成本次成功的证据。默认顶层除 `clk/resetn` 外只引出 Flash、PSRAM 和 16 路 GPIO；UART 通过 GPIO 交换矩阵接出，没有独立引脚。
+确认本次命令退出码为 0、日志包含 `[Done]`，再检查顶层端口。不要将上次生成的文件当成本次成功的证据。当前实验顶层除 `clk/resetn` 外引出 `boot0`、Flash 和 16 路 GPIO。UART 通过 GPIO 交换矩阵接出，没有独立引脚。PSRAM IP 源码保留，不实例化。
 
 - sbt 工程根是 `Peripheral/spinal/`。[SysConfig.scala](SysConfig.scala) 需要的 `spinal.project.root` 是上两级的 **ECOS32V003 仓库根目录**，已由 `build.sbt` 传给 fork 出来的 JVM。IDE 中建议直接调用上述 sbt 任务。
 - 整机入口在 [Soc/Soc.scala](Soc/Soc.scala)。不要用 `run` 猜主类：[Main.scala](Main.scala) 的 `CPU_TEST.MyTopLevelApp` 只生成精简 UART。
 - 单独生成外设时将主类替换为 `CPU_TEST.peripheral.Uart.UartGen`、`CPU_TEST.peripheral.Mux.MuxGen` 等。文件夹是 `Peripheral`，Scala 包名是小写 `peripheral`。各外设的 `Core.scala` 是必需的逻辑，不要排除。
 - `target/`、`project/target/`、仓库根的 `verilog/` 和 `simWorkspace/` 是本地产物，不作为本目录的源码提交。
 
-## 3. 可选：解析 CPU 和 SRAM 黑盒
+## 3. 可选：解析 CPU、ROM 和 SRAM 黑盒
 
-`Soc.v` 实例化 `darch_cpu_flat`、`darch_irq_flat`、`ics55_ecos_sram_2048x32_m8`、`ics55_ecos_sram_3072x32_m8` 以及 ICS55 的 `CKGTX1_9TSVT`、`BUFX8_9TSVT`，**不包含它们的实现**。仅生成 `Soc.v` 不需要下面的工具或 SRAM 文件。
+`Soc.v` 实例化 `darch_cpu_flat`、`darch_irq_flat`、`ics55_ecos_rom_1024x32_m8_b1`、`ics55_ecos_sram_2048x32_m8`、`ics55_ecos_sram_3072x32_m8` 以及 ICS55 的 `CKGTX1_9TSVT`、`CLKMX2X1_9TSVT`、`BUFX8_9TSVT`，**不包含它们的实现**。仅生成 `Soc.v` 不需要下面的工具或 SRAM 文件。
 
 CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/rtl/darch_cpu_flat.sv)。装有 `sv2v` 时，按以下顺序转为 Verilog：
 
@@ -77,7 +77,7 @@ CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/
 )
 ```
 
-首次联编前在仓库根目录运行 `Ecosip/fetch-sram.sh` 下载并校验两个文件包。SRAM 使用 2048×32 与 3072×32 两个 Bank（共 20 KiB），视图位于仓库根下的 `Ecosip/`。层级检查只用 `_stub.v`；功能仿真改用厂商行为模型 `.v`；物理实现另需对应的工艺视图。同名模型不要一起编译，也不要把空桩用于功能验证。缺少模型时明确报告阻塞在哪一步。
+首次联编前在仓库根目录运行 `Ecosip/fetch-sram.sh` 和 `Ecosip/fetch-rom.sh` 获取宏。`boot/build.sh` 另行生成 ISP 的 `.romcode` 和仿真模型。Flash 模式将 `boot0` 接低。SRAM 使用 2048×32 与 3072×32 两个 Bank（共 20 KiB），视图位于仓库根下的 `Ecosip/`。层级检查只用 `_stub.v`；功能仿真改用厂商行为模型 `.v`；物理实现另需对应的工艺视图。同名模型不要一起编译，也不要把空桩用于功能验证。缺少模型时明确报告阻塞在哪一步。
 
 以下 Yosys 检查默认使用 `Ecosip/` 下的桩文件，也可用 `SRAM0_STUB` 和 `SRAM1_STUB` 指定其他授权路径。此步骤只验证连接与层级，不替代仿真和时序检查。
 
@@ -89,6 +89,7 @@ CPU 使用仓库根的 `core/` 原生 SystemVerilog 和 [展平封装](BlackBox/
   SRAM0_STUB=${SRAM0_STUB:-Ecosip/$m0/verilog/${m0}_stub.v}
   SRAM1_STUB=${SRAM1_STUB:-Ecosip/$m1/verilog/${m1}_stub.v}
   test -f "$SRAM0_STUB" && test -f "$SRAM1_STUB"
-  yosys -p "read_verilog -lib \"$SRAM0_STUB\" \"$SRAM1_STUB\"; read_verilog -sv Peripheral/spinal/Peripheral/Rcc/test/icg.v verilog/Soc.v verilog/darch_cpu_flat.v; hierarchy -check -top Soc; proc; check -assert; select -assert-count 1 t:$m0; select -assert-count 1 t:$m1"
+  rom=ics55_ecos_rom_1024x32_m8_b1
+  yosys -p "read_verilog -lib Ecosip/$rom/verilog/${rom}_stub.v \"$SRAM0_STUB\" \"$SRAM1_STUB\"; read_verilog -sv Peripheral/spinal/Peripheral/Rcc/test/icg.v verilog/Soc.v verilog/darch_cpu_flat.v; hierarchy -check -top Soc; proc; check -assert; select -assert-count 1 t:$m0; select -assert-count 1 t:$m1"
 )
 ```

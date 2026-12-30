@@ -45,6 +45,8 @@ for mhz in (50,100):
         model=re.sub(r'(?m)^assign (mem_(?:write|read)\d+) =',r'wire \1;\nassign \1 =',model)
         (dest/'models'/file).write_text(model)
         deps.append(dict(name=name,functional=True,sources=['models/'+file]))
+    shutil.copyfile(b.parent/'boot/rom.v',dest/'models/rom.v')
+    deps.append(dict(name='ics55_ecos_rom_1024x32_m8_b1',functional=True,sources=['models/rom.v']))
     manifest=dict(uid={50:'4e026d8789ee48589390a45c785efa6a',100:'aae7ce12d3204d42811c8ba1087d6598'}[mhz],
                   describe=f'ECOS32V003 {mhz} MHz',rtl=dict(sources=['rtl/cpu.v','rtl/Soc.v','rtl/MacroTop.sv'],
                                                           defines={'SYNTHESIS':1}),dependencies=deps)

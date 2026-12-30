@@ -6,14 +6,13 @@ import CPU_TEST.peripheral.Atim.AxiLite4Atim
 import CPU_TEST.peripheral.Common.Dio
 import CPU_TEST.peripheral.Crc.{AxiLite4Crc, CrcMap}
 import CPU_TEST.peripheral.Dma.DmaController
-import CPU_TEST.peripheral.Flash.{AxiFlash, AxiFlashIo}
+import CPU_TEST.peripheral.Flash.{AxiFlash, AxiFlashIo, FlashProgram}
 import CPU_TEST.peripheral.Gpio.AxiLite4Gpio
 import CPU_TEST.peripheral.Event.{AxiLite4Event, EventMap}
 import CPU_TEST.peripheral.Gtim.AxiLite4Gtim
 import CPU_TEST.peripheral.I2c.AxiLite4I2c
 import CPU_TEST.peripheral.Mux.AxiLite4Mux
 import CPU_TEST.peripheral.Mux.MuxConfig
-import CPU_TEST.peripheral.Psram.{AxiPsram, AxiPsramIo}
 import CPU_TEST.peripheral.Spi.AxiLite4Spi
 import CPU_TEST.peripheral.Rcc.{AxiLite4Rcc, RccMap, RccPort}
 import CPU_TEST.peripheral.Wwdg.{AxiLite4Wwdg, WwdgMap}
@@ -30,8 +29,8 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   noIoPrefix()
   val io = new Bundle {
     val flash = AxiFlashIo()
-    val psram = AxiPsramIo()
     val gpio = Dio(gpioLen)
+    val boot0 = in Bool()
     val bkin = frameClock generate (in Bool())
     val slaveCsn = frameClock generate (in Bool())
     val dma = withTestMaster generate slave(Axi4(SystemMap.initiator))
@@ -45,17 +44,19 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   rcc.io.externalReset := False
   rcc.io.pllLock := False
   rcc.io.cpuIdle := False
+  // Sample during the RCC release guard. Freeze before the first CPU request.
+  val bootSync = BufferCC(io.boot0, init = False, bufferDepth = 2)
+  val bootRom = RegNextWhen(bootSync, !rcc.io.systemResetn) init False
   val sys = ClockDomain.current.copy(reset = rcc.io.systemResetn)
   private val context = sys.push()
   private val domains = Array.tabulate(RccMap.count) { i =>
     sys.copy(clock = rcc.io.clocks(i), reset = rcc.io.resetnOut(i)).setSynchronousWith(sys)
   }
   for (i <- domains.indices; j <- 0 until i) domains(i).setSynchronousWith(domains(j))
-  import SystemMap.{flash, psram, mmio}
-  val flashCtrl = AxiFlash(flash.base, flash.size)
-  val psramCtrl = AxiPsram(psram.base, psram.size)
+  import SystemMap.{flash, mmio}
+  val flashCtrl = AxiFlash(flash.base, flash.size, withIsp = true)
+  flashCtrl.io.isp := bootRom
   io.flash <> flashCtrl.io.dio
-  io.psram <> psramCtrl.io.dio
 
   val gpioBase = mmio.base.toLong
   val uartBase = 0x40001000L
@@ -71,10 +72,10 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   private val uartRxSlot = gpioLen + 12
   // Unrouted UART RX and active-low SPI slave CSN must both idle high.
   private val spiCsnSlot = gpioLen + 7
-  private val legacyDisconnect = 32.max(uartRxSlot + 1)
+  private val legacyDisconnect = 32.max(uartRxSlot + 4)
   private val atimSlot = legacyDisconnect + 1
   val ioMux = domains(RccMap.Matrix)(AxiLite4Mux(muxBase, MuxConfig(pinCount = gpioLen,
-    functionCount = atimSlot + 9, disconnectedHigh = Set(uartRxSlot, spiCsnSlot),
+    functionCount = atimSlot + 12, disconnectedHigh = Set(uartRxSlot, spiCsnSlot, uartRxSlot + 2),
     reservedOutput = Some(legacyDisconnect))))
   val gtim = domains(RccMap.Gtim)(AxiLite4Gtim(gtimBase, assumeSimultaneousAwW = true, withCascade = true))
   val atim = domains(RccMap.Atim)(AxiLite4Atim(atimBase, withCascade = true))
@@ -119,7 +120,7 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   atim.io.cascade.itr0IsPulse := RegNext(gtim.io.cascade.trgoIsPulse) init False
   val fabric = MemoryFabric(withInterrupts = true)
   fabric.io.irqBus >> irq.io.axi
-  cpu.connect(fabric.io.m(0))
+  cpu.connect(fabric.io.m(0), bootRom)
   if (withTestMaster) io.dma >> fabric.io.m(1)
   dma.foreach { d =>
     d.io.mem >> fabric.io.m(1)
@@ -137,7 +138,6 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
       i2c.io.dmaTx ## i2c.io.dmaRx ## spiTx ## spi.io.dmaRx ## uartCtrl.io.dmaTx ## uartCtrl.io.dmaRx ## False
   }
   fabric.port(flash) >> flashCtrl.io.axi
-  fabric.port(psram) >> psramCtrl.io.axi
 
   // Decode the full address, including holes. The two decoders supply DECERR on misses.
   val leaves = Seq((RccMap.Gpio,gpioBase,gpioCtrl.io.axi), (RccMap.Uart,uartBase,uartCtrl.io.axi),
@@ -153,13 +153,24 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   when(shared.ar.fire) { readPending := True }
   if (withTestMaster) rcc.io.access(RccMap.Dma) := False
   val peripherals = leaves.map { case (i,base,leaf) =>
-    val guard = new RccPort(leaf, rcc.io.running(i), rcc.io.resetnOut(i))
+    // Half-open byte ranges. ATIM and DMA implement their own error responses.
+    val ranges = i match {
+      case RccMap.Gpio => Seq(0 -> 0x40)
+      case RccMap.Uart => Seq(0 -> 0x24)
+      case RccMap.Matrix => Seq(0 -> (gpioLen*4), 0x100 -> (0x100+4*(atimSlot+12)),
+        0x500 -> 0x504, 0x508 -> (0x508+4*((atimSlot+43)/32)), 0x528 -> 0x52c)
+      case RccMap.Gtim => Seq(0 -> 0x44, 0x48 -> 0x50)
+      case RccMap.Spi => Seq(0 -> 0x28)
+      case RccMap.I2c => Seq(0 -> 0x18, 0x1c -> 0x30)
+      case _ => Nil
+    }
+    val guard = new RccPort(leaf, rcc.io.running(i), rcc.io.resetnOut(i), ranges)
     val page = (base >> 12) & 15
     rcc.io.access(i) := guard.access || (readPending && readPage === page) ||
       (shared.ar.valid && shared.ar.addr(15 downto 12) === page)
     base -> guard.bus
   } :+ (RccMap.base -> rcc.io.axi) :+ (WwdgMap.base -> wwdg.io.axi) :+ (CrcMap.base -> crc.io.axi) :+
-    (EventMap.base -> matrix.io.axi)
+    (EventMap.base -> matrix.io.axi) :+ (FlashProgram.base -> flashCtrl.io.ctrl)
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
   // the Lite adapters at each leaf only translate channel fields, with no FIFOs.
   val mmioR = Axi4Unburster(Axi4IdRemover(fabric.port(mmio).toReadOnly()), 1, 1)
@@ -195,13 +206,17 @@ case class Soc(gpioLen: Int = 16, withTestMaster: Boolean = false, frameClock: B
   val serial = Seq(spi.io.spi.sck, spi.io.spi.csn, spi.io.spi.mosi, spi.io.spi.miso,
                    i2c.io.i2c.scl, i2c.io.i2c.sda)
   for ((pins, i) <- serial.zipWithIndex) route(gpioLen + 6 + i, pins)
-  for (i <- uartRxSlot + 1 until atimSlot) release(i)
+  route(uartRxSlot + 1, uartCtrl.io.dio.rts)
+  route(uartRxSlot + 2, uartCtrl.io.dio.cts)
+  route(uartRxSlot + 3, uartCtrl.io.dio.ck)
+  for (i <- uartRxSlot + 4 until atimSlot) release(i)
   for (i <- 0 until 4) route(atimSlot + i, atim.io.ch, i)
   for (i <- 0 until 3) {
     val f = ioMux.io.function(atimSlot + 4 + i)
     f.o(0) := atim.io.chN(i)
     f.oen(0) := atim.io.chNOe(i)
   }
+  for (i <- 0 until 3) route(atimSlot + 9 + i, spi.io.spi.extraCs, i)
   release(atimSlot + 7)
   release(atimSlot + 8)
   atim.io.etr := ioMux.io.function(atimSlot + 7).i(0)
@@ -216,7 +231,7 @@ object GenerateSoc extends App {
   Sys.spinalConfig.generateVerilog(Soc())
 }
 
-// Memory initialization delays and PSRAM chip-enable limits depend on the actual slot clock.
+// Flash initialization delays and programming dividers depend on the actual slot clock.
 object GenerateMpc extends App {
   for (mhz <- Seq(50, 100)) {
     Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(mhz MHz),

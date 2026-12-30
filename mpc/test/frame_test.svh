@@ -6,6 +6,7 @@
   end
   assign pads[35]=trip;
   assign pads[36]=1;
+  assign pads[37]=0; // Flash XIP strap
   FrameTop frame(.clock(board_clock),.reset(reset),.slot_sel(5'd1),
     .pll_en(`MHZ==100),.pll_cfg(3'd1),.mgmt_en(1'b0),.mgmt_rx(1'b1),.mgmt_tx(),.user_io(pads));
   always @* clock=frame.design_clock[1];

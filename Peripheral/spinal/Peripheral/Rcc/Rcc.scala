@@ -178,10 +178,12 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
       is(9) { readValue := io.running.resized }
       is(10) { readValue := blocked.resized }
       is(11) { readValue := B(0x52430100L,32 bits) }
+      is(12) { readValue := B(refDomain.frequency.getValue.toLong,32 bits) }
     }
     when(a.ar.fire) {
-      rValid := True; rError := !legal(a.ar.addr)
-      rData := Mux(legal(a.ar.addr), readValue, B(0,32 bits))
+      val readable = legal(a.ar.addr) || a.ar.addr === base + 0x30
+      rValid := True; rError := !readable
+      rData := Mux(readable, readValue, B(0,32 bits))
     }
   }
 }

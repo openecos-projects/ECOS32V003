@@ -19,7 +19,7 @@ for mhz in 50 100; do
     "$frame"/rtl/{FrameTop,FrameClockGate,FrameConfigControl,FrameDesignControl,FrameManager,FramePllControl,FramePllDecode,FramePllPreset,FramePllSim,FrameUart,DesignIoMux}.sv \
     "${ICS55_PLL_ROOT:-$b/frame/.local/ics55_ecos_pll}/verilog/PLL_TOP.behavioral.v" \
     "$b/mgmt.sv" "$b/mrom/FrameRomModel.sv" "${design[@]}" \
-    Ecosip/*m8/verilog/*m8.v "$b/$mhz/tests/MacroTb.sv"
+    Ecosip/*m8/verilog/*m8.v "$b/$mhz/models/rom.v" "$b/$mhz/tests/MacroTb.sv"
   timeout 300 vvp "$sim" | tee "$sim.log"
   grep -q "PASS FrameTop slot 1, $mhz MHz" "$sim.log"
 done

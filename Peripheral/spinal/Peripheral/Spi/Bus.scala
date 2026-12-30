@@ -13,7 +13,7 @@ case class SpiBus(ADDR_BASE: BigInt, spi: SpiPins, withInterrupt: Boolean)(busCt
     extends Area {
   val core = SpiCore(spi, withInterrupt)
   private val reg = MmioRegs(ADDR_BASE, busCtrl)
-  reg.waitWrite(0x00, reg.strb.orR && !core.cr_data_ready())
+  reg.waitWrite(0x00, reg.strb.orR && core.ctrlBlocked)
   reg.waitWrite(0x08, reg.strb.orR && !core.cr_data_ready())
   reg.rw(0x00, core.cr_ctrl)
   reg.rw(0x04, core.cr_clkdiv)
@@ -27,6 +27,11 @@ case class SpiBus(ADDR_BASE: BigInt, spi: SpiPins, withInterrupt: Boolean)(busCt
   reg.w1c(0x0c, core.cr_status)
   reg.rw(0x14, core.cr_irq_en)
   reg.w1c(0x18, core.cr_irq_pending)
+  reg.rw(0x10, core.cr_timing)
+  reg.read(0x1c, core.levels)
+  reg.rw(0x20, core.cr_timeout)
+  reg.read(0x24, core.checksums)
+  reg.wo(0x24, core.clearCrc)
 }
 
 case class AxiLite4Spi(ADDR_BASE: BigInt, withInterrupt: Boolean = true,

@@ -94,9 +94,27 @@ task automatic verify_memory;
     load(RAM-4,1,0,3); load('h40002000,1,0,3);
     load(RAM,1,'ha5a50000,0); load(RAM+'h4ffc,1,'ha5a54ffc,0);
     load('h40007000,1,0,3); // SysTick is reserved
+    load('h30000000,16,0,3); store('h30000000,16,0,15,3);
+    load('h307ffffc,1,0,3); store('h307ffffc,1,0,15,3);
+    $display("PASS reserved PSRAM window: DECERR on first burst and last word");
+    store('h20000100,2,'h11223344,15,2); // XIP is read-only
+    store('h4000e000,1,'h46534c48,15,2); // locked in Flash mode
     load('he1200004,1,0,3); store('he1200004,1,6,15,3);
     load('he0001000,1,0,3); store('he0001010,1,1,15,3);
     load('h40008054,1,0,2);
+    // Holes in implemented factory-backed peripherals must return SLVERR.
+    // Check both channels, long response stalls and the next legal access.
+    for(off=0;off<7;off++) if(off!=2) begin
+      store('h40000ff0+4096*off,4,32'hdeadbeef,15,2);
+      load('h40000ff0+4096*off,4,0,2);
+    end
+    load('h40004044,1,0,2);store('h40004044,1,-1,15,2);
+    load('h40006018,1,0,2);store('h40006018,1,-1,15,2);
+    load('h40003040,1,0,2);load('h400031b4,1,0,2);load('h40003504,1,0,2);
+    store('h40004034,4,'h12340000,15,0);load('h40004034,4,'h12340000,0);
+    store('h40004040,2,55,15,2);load('h40004040,1,55,0);
+    store('h40004040,1,0,0,0);load('h40004040,1,55,0);
+    $display("PASS MMIO holes, mixed legal/error burst, strobes and response drain");
     store('h40008024,1,'h12345678,15,0); load('h40008024,1,'h12345678,0);
     // Keep the ATIM read response stalled while the independent write channel
     // requests a gate and a reset. No disappearing response or spurious reset.
