@@ -8,27 +8,32 @@ import spinal.lib._
 import spinal.lib.bus.amba4.axi.Axi4
 import spinal.lib.bus.amba4.axilite.AxiLite4
 
-case class DmaController(base: BigInt = SystemMap.dmaBase) extends Component {
+case class DmaController(base: BigInt = SystemMap.dmaBase, expanded: Boolean = false) extends Component {
   require(base % 4096 == 0)
   noIoPrefix()
   val io = new Bundle {
     val axi = slave(AxiLite4(PeripheralConfig.Axi4LiteCfg))
     val mem = master(Axi4(SystemMap.initiator))
-    val requests = in Bits(32 bits)
-    val captureLost = in Bits(8 bits)
+    val requests = in Bits((if (expanded) 64 else 32) bits)
+    val captureLost = in Bits((if (expanded) 16 else 8) bits)
+    val spi2RxEnabled, spi2Abort = expanded generate out(Bool())
     val irq = out Bits(8 bits)
     val spiRxEnabled, spiAbort, clockBusy = out Bool()
   }
-  val bus = new DmaBus(io.axi, base)
+  val bus = new DmaBus(io.axi, base, expanded)
   val core = new DmaCore(bus, io.mem, io.requests, io.captureLost)
   io.irq := core.irq
-  io.spiRxEnabled := core.spiRxEnabled
-  io.spiAbort := core.spiAbort
+  io.spiRxEnabled := core.spiRxEnabled(0)
+  io.spiAbort := core.spiAbort(0)
+  if (expanded) {
+    io.spi2RxEnabled := core.spiRxEnabled(1)
+    io.spi2Abort := core.spiAbort(1)
+  }
   io.clockBusy := core.enabled.orR || core.busy.orR
 }
 
 /** Capture AW and W independently, commit once, and snapshot reads before writes. */
-class DmaBus(a: AxiLite4, base: BigInt) extends Area {
+class DmaBus(a: AxiLite4, base: BigInt, expanded: Boolean) extends Area {
   val words = Vec(Bits(32 bits), 80)
   def valid(addr: UInt): Bool = {
     val offset = addr(11 downto 0)
@@ -55,7 +60,7 @@ class DmaBus(a: AxiLite4, base: BigInt) extends Area {
   a.ar.ready := !rv || a.r.ready
   when(a.r.fire) { rv := False }
   when(a.ar.fire) { rv := True }
-  val readable = valid(a.ar.addr)
+  val readable = valid(a.ar.addr) || (if (expanded) a.ar.addr === base + 0x24 else False)
   a.r.data := RegNextWhen(Mux(readable, words(a.ar.addr(8 downto 2)), B(0,32 bits)), a.ar.fire) init 0
   a.r.resp := RegNextWhen(!readable ## False, a.ar.fire) init 0
 }

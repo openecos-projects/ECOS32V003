@@ -4,7 +4,9 @@
 
 GTIM 与 ATIM 的 TRGO 分别接对方 ITR0，数据和事件类型一起寄存一拍，ITR1 接[事件矩阵](../../Peripheral/spinal/Peripheral/Event/README.md)的逐拍脉冲，ITR2、ITR3 接低。MMS=0、2、3（复位、更新、CC1 事件）每个有效拍都是一次事件；MMS=1、4～7（使能、OCxREF）只取上升沿。门控模式始终使用电平。ATIM 的 MSM 使 TRGO 和类型一起再延迟一拍；GTIM 的 MSM 仍延迟本地从模式动作。仅 SoC 实例启用 `withCascade`，独立 IP 默认仍对 ITR 检测上升沿。软件应避免互相循环触发。
 
-## 默认 16 路 GPIO 配置
+## GPIO 分组与路由
+
+第七至九阶段默认接入 40 路 GPIO。下表沿用 A 组原脚位，扩展实例及 B/C 组配置见[整机验收](../../Peripheral/spinal/Soc/test/c8.md)。
 
 MUX 基址为 `0x40003000`。写 `4 × pad` 选择输出功能，写 `0x100 + 4 × slot` 选择输入引脚。写 `0xff` 断开。下表的引脚由测试程序配置，复位默认仍为 GPIO。
 
@@ -15,7 +17,7 @@ MUX 基址为 `0x40003000`。写 `4 × pad` 选择输出功能，写 `0x100 + 4 
 | ETR | 40 | GPIO7 输入 |
 | BKIN | 41 | GPIO8 输入 |
 
-当前 16 路 GPIO 的 [MUX](../../Peripheral/spinal/Peripheral/Mux/README.md) 共 45 个槽，29～31 为 RTS_n、CTS_n 和 CK，32 断开，42～44 为 SPI 额外片选。输出断开码为 `D = max(32, gpioLen + 16)`，写 `D` 或 `0xff` 均释放输出并读回 `D`（默认 32）。ATIM 从 `D + 1` 起连续分配九个槽，原 UART、GTIM、SPI 和 I²C 编号不变。输入断开仍读回 `gpioLen`。UART RX、CTS_n 和 SPI CSN 未路由时为高。
+40 路 GPIO 的 [MUX](../../Peripheral/spinal/Peripheral/Mux/README.md) 共 98 个槽，29～31 为 RTS_n、CTS_n 和 CK，32 断开，42～44 为 SPI 额外片选。输出断开码固定为 `D = 32`，写 `D` 或 `0xff` 均释放输出并读回 `D`（默认 32）。ATIM 从 `D + 1` 起连续分配九个槽，原 UART、GTIM、SPI 和 I²C 编号不变。输入断开仍读回 16。UART RX、CTS_n 和 SPI CSN 未路由时为高。
 
 先路由 BKIN 并确认无故障，再配置 BKE、BKP 和 MOE。未路由的 BKIN 默认为低，低有效时会触发刹车。
 

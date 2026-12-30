@@ -1,6 +1,8 @@
 # MPC 看门狗时钟评估
 
-首版 `mpc109-v1` 已实现 [WWDG](../Peripheral/spinal/Peripheral/Wwdg/README.md)。它使用槽时钟和时钟使能，独立于 CPU 指令执行、AXI 进度以及八路外设门控。若槽时钟停振，WWDG 会一起停。`Soc.scala` 中 `rcc.io.watchdogReset` 接收冷复位域寄存的看门狗请求。
+首版 `mpc109-v1` 已实现 [WWDG](../Peripheral/spinal/Peripheral/Wwdg/README.md)。它使用槽时钟和时钟使能，独立于 CPU 指令执行、AXI 进度以及 17 路外设门控。若槽时钟停振，WWDG 会一起停。`Soc.scala` 中 `rcc.io.watchdogReset` 接收冷复位域寄存的看门狗请求。
+
+第九阶段增加了 [IWDG 数字 IP](../Peripheral/spinal/Peripheral/Iwdg/README.md)。外接 LSI 的 `SocWithLsi` 仿真验证了主钟停振时的复位和复钟后启动。MPC 保留相同寄存器，但使用 40 kHz 同源计数使能。`SYSINFO+0x24` 的 bit 1 为零，明确指示没有独立参考。该配置不满足失钟验收项。
 
 ## 可用资源
 

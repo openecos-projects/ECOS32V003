@@ -44,7 +44,7 @@ module MacroTb;
   initial forever begin
     @(posedge clock); #1ps;
     if({io_oe[11:6],io_out[11:6]}!==12'b0) $fatal(1,"reserved pins driven");
-    if(io_oe[108:28]!==0 || io_out[108:28]!==0) $fatal(1,"unused IO");
+    if({io_oe[108:55],io_out[108:55],io_oe[30:28],io_out[30:28]}!==0) $fatal(1,"unused IO");
     if((io_oe & test_io_oe)!==0) $fatal(1,"flash contention");
   end
 `ifndef FRAME_TEST
@@ -61,6 +61,7 @@ module MacroTb;
       if(gpio_en[0]!==0) $fatal(1,"BKIN latch");
       running=1;
       wait(gpio_en===16'hffff); #1;
+      if(io_oe[54:31]!==24'hffffff || io_out[54:31]!==24'h9655aa) $fatal(1,"GPIO B/C signature");
       if(gpio!==16'h55aa) $fatal(1,"boot signature %h",gpio);
       if(io_oe[3:2]!==2'b11) $fatal(1,"QSPI control pins");
       @(posedge clock); #1 running=0; reset=1; #2;

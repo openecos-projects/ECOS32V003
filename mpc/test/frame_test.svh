@@ -27,10 +27,11 @@
     repeat(4) @(posedge clock);
     trip=0;
     wait({pads[34:21],pads[8:7]}===16'h55aa && gpio_en===16'hffff);
+    if(pads[61:38]!==24'h9655aa || io_oe[54:31]!==24'hffffff) $fatal(1,"GPIO B/C frame");
     if(frame.pll_failed!==0) $fatal(1,"clock monitor");
     @(negedge board_clock); reset=1;
     repeat(24) @(negedge board_clock);
-    if(pads[34:7]!==28'bz || clock!==0 || io_oe!==0) $fatal(1,"slot did not isolate");
+    if(pads[61:38]!==24'bz || pads[34:7]!==28'bz || clock!==0 || io_oe!==0) $fatal(1,"slot did not isolate");
     $display("PASS FrameTop slot 1, %0d MHz, XIP, DMA, BKIN, GPIO and isolation",`MHZ);
     $finish;
   end

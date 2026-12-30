@@ -1,6 +1,6 @@
 # GTIM 通用定时器
 
-默认 SoC 只有一个 GTIM。基址 `0x40004000`，32 位 CNT、ARR、CCR，四通道。PLIC 3，RCC 位 4，IO MUX 槽 17～20 为 CH1～4，21 为 ETR。GTIM 不提供互补输出、死区和异步刹车，需要这些功能时使用 ATIM。
+默认 SoC 有三只 GTIM，分别使用 32 位 CNT、ARR、CCR 和四通道。GTIM1 基址 `0x40004000`，PLIC 3，RCC 位 4，IO MUX 槽 17～20 为 CH1～4，21 为 ETR。GTIM2 和 GTIM3 基址为 `0x40024000`、`0x40025000`，其余资源见[实例表](../../Soc/test/c8.md)。GTIM 不提供互补输出、死区和异步刹车，需要这些功能时使用 ATIM。
 
 ## 寄存器
 

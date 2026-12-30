@@ -12,15 +12,17 @@
 | 预留 | `0x30000000`～`0x307fffff` | 未接入 PSRAM，互联访问返回 DECERR，DMA 配置错误码为 3 |
 | CLINT | `0xE0001000`～`0xE0001010` | CPU 私有，MTIME、MTIMECMP、MSIP |
 | PLIC | `0xE1000000`～`0xE1200004` | CPU 私有，离散寄存器之间的空洞返回 DECERR |
-| MMIO | `0x40000000`～`0x4000ffff` | 共享 ID 移除、突发拆分及二级译码，ATIM 位于 `0x40008000`，RCC 位于 `0x40009000`，[WWDG](../../Peripheral/Wwdg/README.md) 位于 `0x4000A000`，[CRC](../../Peripheral/Crc/README.md) 位于 `0x4000C000`，[事件矩阵](../../Peripheral/Event/README.md) 位于 `0x4000D000`，SysTick 窗口预留 |
+| MMIO | `0x40000000`～`0x4003ffff` | 共享 ID 移除、突发拆分及二级译码，ATIM 位于 `0x40008000`，RCC 位于 `0x40009000`，[WWDG](../../Peripheral/Wwdg/README.md) 位于 `0x4000A000`，[CRC](../../Peripheral/Crc/README.md) 位于 `0x4000C000`，[事件矩阵](../../Peripheral/Event/README.md) 位于 `0x4000D000`，SysTick `0x40007000`，IWDG `0x4000B000`，SYSINFO `0x40017000` |
 
 SRAM1 的地址先检查范围再减去基址，避免把容量向上取整为 16 KiB。两组 SRAM 都保留单端口读写调度、寄存命令与寄存返回值。发起端须遵守 AXI 4 KiB 边界规则。当前边界均按 4 KiB 对齐，互联不拆分违例突发。旧 2 KiB 宏仅用于历史对照实验。
 
 `Soc` 在 `0x40002000` 接入[八通道 DMA](../../Peripheral/Dma/README.md)，执行引擎在发起读取前检查源和目标。`SocWithMaster` 省略 DMA，保留该地址空洞并引出第二主机端口用于独立压力测试。
 
-[RCC](../../Peripheral/Rcc/README.md) 为八个外设提供门控时钟和单独复位。系统复位后先同步释放，再启动 CPU。整机脚本包含门控和缓冲单元的仿真模型，生产综合使用 ICS55 标准单元库。默认固件另检查软件重启、隔离复位及 DMA 保护。测试主机还检查 MMIO 读响应背压期间复位拒绝和时钟保持。
+[RCC](../../Peripheral/Rcc/README.md) 为 17 个外设提供门控时钟和单独复位。系统复位后先同步释放，再启动 CPU。整机脚本包含门控和缓冲单元的仿真模型，生产综合使用 ICS55 标准单元库。默认固件另检查软件重启、隔离复位及 DMA 保护。测试主机还检查 MMIO 读响应背压期间复位拒绝和时钟保持。
 
 ## 回归
+
+[第六阶段资源扩展](expansion/README.md) 说明 256 KiB MMIO、分组中断和多实例预留。当前已接入 GPIO B/C、EXTI、SYSINFO 和全部六个增量通信及定时器实例，参见[第七至九阶段验收](c8.md)。未实现页保持 DECERR。
 
 [定时器和系统回归](system.md) 覆盖 GTIM、ATIM、18 路真实中断、嵌套、CLINT 连续节拍、DMA 和总线异常。主机返回口将 DECERR 的 RDATA 固定为零，避免另一主机的活动数据在背压期间透传。GPIO、UART、MUX、GTIM、SPI、I2C 页内的未映射寄存器字返回 SLVERR，未映射页返回 DECERR。混合有效和非法字的突发不会撤销已经提交的有效写。
 
@@ -52,9 +54,9 @@ Peripheral/spinal/Soc/test/map-fabric.sh
 
 | 综合网表 | 标准单元面积 µm² | SS 建立裕量 ns | FF 保持裕量 ns | SS 保持裕量 ns |
 |---|---:|---:|---:|---:|
-| SystemFabric | 5,741.28 | +5.207 | +0.010 | +0.204 |
-| MemoryFabric（包含 SystemFabric） | 15,589.80 | +4.695 | +0.013 | +0.125 |
+| SystemFabric | 5,725.80 | +5.183 | +0.010 | +0.189 |
+| MemoryFabric（包含 SystemFabric） | 15,599.88 | +4.695 | +0.013 | +0.125 |
 
-宏面积另计 45,073.815325 和 64,795.790325 µm²。含 MemoryFabric 合计约 0.125459 mm²，未计 CPU、其他外设、布线、时钟树和利用率余量。使用理想 10 ns 时钟，建立与保持不确定度分别 0.25/0.05 ns，输入延迟 1 ns，输出最大/最小延迟 1/−0.1 ns，输出负载 20 fF。SS 1.08 V 125°C 和 FF 1.32 V −40°C 均加载对应 SRAM Liberty。
+宏面积另计 45,073.815325 和 64,795.790325 µm²。含 MemoryFabric 合计约 0.125469 mm²，未计 CPU、其他外设、布线、时钟树和利用率余量。使用理想 10 ns 时钟，建立与保持不确定度分别 0.25/0.05 ns，输入延迟 1 ns，输出最大/最小延迟 1/−0.1 ns，输出负载 20 fF。SS 1.08 V 125°C 和 FF 1.32 V −40°C 均加载对应 SRAM Liberty。
 
 本表为四目标互联独立测量，不含 CPU 私有分支。`sram-hold.v` 在工艺映射阶段给动态宏输入各插两级 DEL4X1，映射脚本另为部分互联输出加缓冲。单独生成的通用 RTL 不含这些工艺单元。需在 SoC 后端按实际时钟偏斜及寄生重新修复和签核，尤其关注独立互联仅 10 ps 的保持余量。脚本另以 Liberty 导出的逻辑模型运行两份网表功能测试，无 SDF。报告位于 `Peripheral/spinal/target/fabric/`，整机层级日志位于 `Peripheral/spinal/target/atim-soc/`。

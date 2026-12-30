@@ -16,13 +16,17 @@ case class MuxDriver(pad: Dio, function: Vec[Dio], cfg: MuxConfig) extends Area 
 
   // 断开时选择最高位：输出释放，输入取该功能的静态空闲电平。
   def dr_output(pin: Int, sel: Bits, blank: Bool): Unit = {
-    padOut(pin) := !blank && (False ## data)(sel.asUInt)
-    padOen(pin) := !blank && (False ## enable)(sel.asUInt)
+    val drive = !blank && sel.asUInt =/= cfg.outputDisconnect
+    padOut(pin) := drive && (False ## data)(sel.asUInt)
+    padOen(pin) := drive && (False ## enable)(sel.asUInt)
   }
 
   def dr_input(slot: Int, sel: Bits): Unit = {
     val idle = if (cfg.disconnectedHigh.contains(slot)) True else False
-    function(slot).i(0) := (idle ## padIn)(sel.asUInt)
+    val table = if (cfg.legacyInputs && cfg.pinCount > 16)
+      padIn(cfg.pinCount-1 downto 16) ## idle ## padIn(15 downto 0)
+    else idle ## padIn
+    function(slot).i(0) := Mux(sel.asUInt === cfg.inputDisconnect, idle, table(sel.asUInt.resize(log2Up(table.getWidth))))
   }
 
   if (cfg.withOutputRegister) {

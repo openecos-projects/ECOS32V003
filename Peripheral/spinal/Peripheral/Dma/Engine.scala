@@ -1,20 +1,21 @@
 package CPU_TEST.peripheral.Dma
 
-import CPU_TEST.Soc.SystemMap
+import CPU_TEST.Soc.{Resources, SystemMap}
 import spinal.core._
 import spinal.lib.bus.amba4.axi.Axi4
 
 /** One item at a time. The context is stable from selection to B (or an error). */
-class DmaEngine(m: Axi4) extends Area {
+class DmaEngine(m: Axi4, expanded: Boolean) extends Area {
   object Phase extends SpinalEnum { val idle, address, check, read, receive, write, response = newElement() }
   import Phase._
   val state = RegInit(idle)
   val free = state === idle
-  val launch, probeOnly = Bool()
+  val launch, probeOnly, captureAbort = Bool()
   val ctrl = Bits(16 bits)
   val offset = UInt(16 bits)
   val pBase, mBase = UInt(32 bits)
-  val source, group = UInt(5 bits)
+  val source = UInt(6 bits)
+  val group = UInt(5 bits)
   val badConfig = Bool()
   val done, failed = Bool()
   val cause = UInt(4 bits)
@@ -36,7 +37,8 @@ class DmaEngine(m: Axi4) extends Area {
     (!writing && SystemMap.flash.hit(addr))
 
   // MMIO is opt-in. Never issue a destructive peripheral read before checking the destination.
-  val timer = pAddr(31 downto 12) === (SystemMap.gtimBase >> 12) ||
+  val extraTimer = if (expanded) Resources.timers.map(t => pAddr(31 downto 12) === (t.address >> 12)).reduce(_ || _) else False
+  val timer = extraTimer || pAddr(31 downto 12) === (SystemMap.gtimBase >> 12) ||
     pAddr(31 downto 12) === (SystemMap.atimBase >> 12)
   val regOffset = pAddr(11 downto 0)
   val dmar = timer && regOffset === 0x4c
@@ -52,13 +54,24 @@ class DmaEngine(m: Axi4) extends Area {
     is(3,4) { pAllowed := pAddr === 0x40005008L && toPeripheral === (source === 4) && !ctrl(6) }
     is(5) { pAllowed := pAddr === 0x40006014L && !toPeripheral && pSize === 0 && !ctrl(6) }
     is(6) { pAllowed := pAddr === 0x40006008L && toPeripheral && pSize === 0 && !ctrl(6) }
+    if (expanded) {
+      for (leaf <- Resources.serial; tx <- 0 to 1) {
+        val spi = leaf == Resources.spi2
+        val offset = if (spi || leaf == Resources.i2c2) 8 else 4
+        val reg = if (leaf == Resources.i2c2 && tx == 0) 0x14 else offset
+        is(leaf.request+tx) {
+          pAllowed := pAddr === leaf.address+reg && (if (spi) True else pSize === 0) &&
+            (if (tx == 1) toPeripheral else !toPeripheral) && !ctrl(6)
+        }
+      }
+    }
     default {
-      pAllowed := (source <= 19 || source === 31) && (memory(pAddr,toPeripheral) ||
+      pAllowed := (source <= 19 || source === 31 || (if (expanded) source >= 40 && source <= 51 else False)) && (memory(pAddr,toPeripheral) ||
         (!ctrl(6) && pSize === 2 && (timerData || gpioData)))
     }
   }
   val permitted = pAllowed && memory(mAddr,!toPeripheral) &&
-    (group === 0 || (group <= 17 && dmar && source >= 7 && source <= 19))
+    (group === 0 || (group <= 17 && dmar && ((source >= 7 && source <= 19) || (source >= 40 && source <= 51))))
 
   // The memory controllers return aligned words. Narrow transfers select byte lanes via WSTRB.
   def lanes(size: UInt) = Mux(size === 0, B"0001", Mux(size === 1, B"0011", B"1111"))
@@ -91,7 +104,7 @@ class DmaEngine(m: Axi4) extends Area {
       when(badConfig || pSize === 3 || mSize === 3) { fail(1) }
         .elsewhen(!aligned(src,srcSize) || !aligned(dst,dstSize)) { fail(2) }
         .elsewhen(!permitted) { fail(3) }
-        .elsewhen(probeOnly) { state := idle }
+        .elsewhen(probeOnly || captureAbort) { state := idle }
         .otherwise { state := read }
     }
     is(read) { when(m.ar.fire) { state := receive } }

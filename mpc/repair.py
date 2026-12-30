@@ -40,8 +40,9 @@ top = top.replace('assign { io_out[6], io_out[2] } = { psck, fsck };',
 top = top.replace(r'assign { io_oe[7:6], io_oe[3:2] } = { \soc.rcc.resetn , \soc.rcc.resetn , \soc.rcc.resetn , \soc.rcc.resetn  };',
                   '\n  '.join(f'BUFX16_9TLVT oe_drv_{i} (\n    .A(\\soc.rcc.resetn ),\n    .Y(io_oe[{i}])\n  );' for i in (7, 6, 3, 2)))
 # Flash-only assembly has exactly two enables on the same cold-reset net.
-top = top.replace(r'assign io_oe[3:2] = { \soc.rcc.resetn , \soc.rcc.resetn  };',
-                  '\n  '.join(f'BUFX16_9TLVT oe_drv_{i} (\n    .A(\\soc.rcc.resetn ),\n    .Y(io_oe[{i}])\n  );' for i in (3, 2)))
+for cold in (r'\soc.rcc.resetn', r'\soc.iwdg.coldResetn'):
+    top = top.replace(f'assign io_oe[3:2] = {{ {cold} , {cold}  }};',
+                      '\n  '.join(f'BUFX16_9TLVT oe_drv_{i} (\n    .A({cold} ),\n    .Y(io_oe[{i}])\n  );' for i in (3, 2)))
 cell = re.compile(r'^  (\S+) +(\S+) +\(\n((?:    \.\w+\(.*\),?\n)+)  \);', re.M)
 pin = re.compile(r'\.(\w+)\(([^()]*)\)')
 outputs = {'Q', 'Y', 'io_dataOut'}
@@ -102,7 +103,9 @@ def repair(m):
         kind = 'BUFX16_9TLVT'
         changes['io_resize'] += 1
     # Same truth table and pinout, lower Vt on the timer-to-pad cone.
-    if name.startswith(('\\soc.gtim.', '\\soc.ioMux.')) and kind.endswith('_9TSVT') and not kind.startswith(('DFF', 'CKGT', 'TIE')):
+    # The ATIM dead-time countdown feeds the same output matrix. Include its
+    # combinational reduction chain while retaining all sequential cells.
+    if name.startswith(('\\soc.gtim.', '\\soc.ioMux.', '\\soc.atim.deadTime_')) and kind.endswith('_9TSVT') and not kind.startswith(('DFF', 'CKGT', 'TIE')):
         kind = kind.replace('_9TSVT', '_9TLVT')
         changes['low_vt'] += 1
 
@@ -118,6 +121,11 @@ def repair(m):
         if net in branches:
             used[net] += 1
             net = branches[net][(used[net] - 1) % len(branches[net])]
+        # Same-clock MPC IWDG trip also feeds asynchronous RCC reset flops.
+        # Delay the common request before fanout, not each synchronizer leg.
+        if net.strip() == r'\soc.iwdg.slow_pulse':
+            net = buffer(net, 'DEL2X1_9TSVT')
+            changes['iwdg_delay'] += 1
         if kind == 'ics55_ecos_rom_1024x32_m8_b1' and port == 'CEB':
             net = buffer(net, 'DEL2X1_9TSVT')
         if kind == 'ics55_ecos_rom_1024x32_m8_b1' and port == 'A':
@@ -144,6 +152,8 @@ top = cell.sub(repair, top)
 assert changes['SRAM'] == 2 and changes['DEL4X1_9TSVT'] == 155 * 3
 assert all(used[n] == loads[n] for n in branches)
 assert changes['watchdog_delay'] == 1, 'Review WWDG reset mapping'
+if r'\soc.iwdg.' in top:
+    assert changes['iwdg_delay'] == 1, 'Review MPC IWDG reset mapping'
 # Declare the ECO wires before first use, including under default_nettype none.
 first = cell.search(top).start()
 top = top[:first] + '\n'.join(extra) + '\n' + top[first:]
