@@ -51,7 +51,22 @@ module isp_tb;
     $readmemh("packet.hex",packet);
     #1 reset=1; repeat(8) @(negedge clock); reset=0;
     receive(8'h52); boot0=0; // no live remapping
+    if($test$plusargs("dropout")) begin
+      // No accelerated clock or forced timer. Lose the payload after one byte.
+      fork header(SIZE,0);receive(8'h47);join
+      send(packet[12]);
+      begin : measure
+        realtime start;
+        start=$realtime;receive(8'h15);
+        if($realtime-start<249000000 || $realtime-start>251000000) $fatal(1,"inter-byte deadline");
+        $display("PASS ROM truncated payload timeout %0.3f ms",($realtime-start)/1.0e6);
+      end
+      receive(8'h52);
+    end
     if($test$plusargs("negative")) begin
+      send(8'h00);send(8'hff);send(8'h45);
+      fork send(8'h58);receive(8'h15);join
+      receive(8'h52);
       fork header(3,0); receive(8'h15); join
       receive(8'h52);
       fork header(20481,0); receive(8'h15); join
@@ -70,5 +85,5 @@ module isp_tb;
 `endif
     $finish;
   end
-  initial begin #100000000; $fatal(1,"ISP timeout"); end
+  initial begin #500000000; $fatal(1,"ISP timeout"); end
 endmodule

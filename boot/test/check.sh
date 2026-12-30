@@ -36,3 +36,8 @@ for mhz in 50 100; do
   (cd "$out" && timeout 120 "v$mhz/Visp_tb" +negative) | tee "$out/isp$mhz.log"
   grep -q '^PASS UART ISP' "$out/isp$mhz.log"
 done
+if [[ ${DROPOUT:-0} == 1 ]]; then
+  (cd "$out" && timeout 500 v50/Visp_tb +dropout) | tee "$out/dropout.log"
+  grep -q '^PASS ROM truncated payload timeout' "$out/dropout.log"
+  grep -q '^PASS UART ISP' "$out/dropout.log"
+fi
