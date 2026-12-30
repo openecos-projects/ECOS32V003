@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -eo pipefail
 cd "$(dirname "$0")/../../../../.."
-source Peripheral/spinal/target/atim-tools/pr-env
+if [[ -z ${LIBERTY:-} && -f Peripheral/spinal/target/atim-tools/pr-env ]]; then
+  source Peripheral/spinal/target/atim-tools/pr-env
+fi
 cd Peripheral/spinal
 set -u
 out=Peripheral/Iwdg/test/target
-mkdir -p "$out"
-flock /tmp/ecos-c8-sbt.lock sbt 'runMain CPU_TEST.peripheral.Iwdg.IwdgGen' | tee "$out/build.log"
+mkdir -p target "$out"
+flock target/c8-sbt.lock sbt 'runMain CPU_TEST.peripheral.Iwdg.IwdgGen' | tee "$out/build.log"
 grep -Fq '[Done]' "$out/build.log"
 for mhz in 50 80 100; do
   half=$(awk -v f=$mhz 'BEGIN {print 500/f}')

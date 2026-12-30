@@ -22,7 +22,7 @@ AW 和 W 可按任意顺序到达，分别缓存一笔，齐备后下一拍提�
 
 ## 独立回归
 
-从仓库根执行 `Peripheral/spinal/Peripheral/Exti/test/check.sh`。脚本加载 `Peripheral/spinal/target/atim-tools/pr-env` 并加共享锁运行 `ExtiGen`。依赖工程的 `Soc/test/io/axi.svh` 和 `Peripheral/Atim/test/ics55.constr`。生成文件和日志均位于本目录的 `test/target/`，sbt 使用工程共享编译缓存。
+从仓库根执行 `Peripheral/spinal/Peripheral/Exti/test/check.sh`。脚本使用已有工具和 `LIBERTY`、`FAST_LIBERTY`，可回退至本地 `pr-env`，加共享锁运行 `ExtiGen`。依赖工程的 `Soc/test/io/axi.svh` 和 `Peripheral/Atim/test/ics55.constr`。生成文件和日志均位于本目录的 `test/target/`，sbt 使用工程共享编译缓存。
 
 独立生成并仿真 50、80、100 MHz RTL。测试轮换 16 条线的全部 40 种选择，逐引脚送入两种边沿，同时检查共享引脚、双沿、并发、重复触发、软件触发、屏蔽、唤醒、W1C 冲突、错误响应、AW/W 乱序和响应背压。100 MHz RTL 经 Yosys 结构检查、ICS55 映射和零延迟门级复测。四轮各通过 11,535 项检查，映射面积为 9054 个 Liberty 面积单位。
 

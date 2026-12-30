@@ -134,10 +134,62 @@ _start:
     andi t1,t1,(4<<\idx)
     beqz t1,failed
   .endr
+  # Wire SPI1 master to SPI2 slave through actual slot IO, 16 clocks/half.
+  # GPIO20=SCK, 21=CS, 22=MOSI, 23=MISO. The test bench wires CS to io_in[55].
+  li a0,0x40005000
+  put s7,0,4
+  put s9,80,22
+  put s9,84,23
+  put s9,88,24
+  put s9,92,92
+  put s9,612,21
+  put s9,620,23
+  put s9,356,24
+  put s7,8,0x96
+  put a0,4,15
+  put a0,16,0x0808
+  put a0,0,64
+  put a0,8,0x3c
+1:lw t0,12(a0)
+  andi t0,t0,1
+  bnez t0,1b
+  check a0,8,0x96
+  check s7,8,0x3c
+  # Hold I2C2 SCL low while I2C1 completes a byte on independent pins.
+  li a0,0x40006000
+  put s9,96,26
+  put s9,100,27
+  put s9,360,25
+  put s9,364,26
+  put a0,4,15
+  put a0,0,3
+  put s8,16,4
+  put s2,0,128
+  put s2,8,128
+  put s8,12,1
+  put a0,12,1
+  put a0,8,0x39
+  put a0,12,2
+1:lw t0,16(a0)
+  andi t0,t0,1
+  bnez t0,1b
+  check a0,32,2
+  lw t1,16(s8)
+  andi t1,t1,0x45
+  li t2,1
+  bne t1,t2,failed
+  put s2,0,0
+  busIdle
+  put s8,12,16
+  put a0,12,16
+  busIdle
+  check s8,16,0xc2
   put s0,0,0x6d39
   put s0,8,0xffff
 1:j 1b
 failed:
+  sw t1,8(s3)
+  sw t2,12(s3)
   put s0,0,0xdead
   put s0,8,0xffff
 1:j 1b

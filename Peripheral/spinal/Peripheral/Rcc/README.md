@@ -1,6 +1,6 @@
 # ECOS32V003 RCC v1.0
 
-[控制器](Rcc.scala) 位于 `0x40009000`，保留 SysTick 的 `0x40007000` 和 ATIM 的 `0x40008000`。单主时钟、单电源域。CPU、Flash、SRAM、互联和 RCC 使用输入主时钟。八路外设各使用一只 ICS55 `CKGTX1_9TSVT`，测试使能固定为 0。寄存器数据与复位分支使用 `BUFX8_9TSVT`，ASIC 实现需要对应标准单元库。
+[控制器](Rcc.scala) 位于 `0x40009000`，SysTick 位于 `0x40007000`，ATIM 位于 `0x40008000`。单主时钟、单电源域。CPU、Flash、SRAM、互联和 RCC 使用输入主时钟。整机 17 路门控外设各使用一只 ICS55 `CKGTX1_9TSVT`，测试使能固定为 0。寄存器数据与复位分支使用 `BUFX8_9TSVT`，ASIC 实现需要对应标准单元库。
 
 ## 接入边界
 
@@ -19,7 +19,7 @@
 | `08` | CLR | WO | 写 1 请求停钟，受在途事务和忙状态保护 |
 | `0C` | RESET | RW | 写 1 请求对应模块两拍复位，读回当前复位位图 |
 | `10` | REJECT | W1C | 被拒绝的复位位图，拒绝的命令不排队 |
-| `14` | CAUSE | RW | 位 0～3 为冷复位、独立外部、看门狗、软件复位。写 bit 0 为 1 清全部，新事件优先 |
+| `14` | CAUSE | RW | 位 0～4 为冷复位、独立外部、WWDG、软件复位、IWDG。写 bit 0 为 1 清全部，新事件优先 |
 | `18` | SYSRESET | WO | 全字写 `0x52535401`，错误密钥、非零部分选通或 DMA 活动时返回 SLVERR |
 | `1C` | PLL | RW | 位 0 请求，位 1 合格锁定，位 2 失锁粘滞标志。写 bit 2 清标志，同时写回所需的位 0。[MPC 版](../../../../mpc/README.md) 使用 Frame 共享时钟，`withPllControl=false`，此寄存器读零、写入无效 |
 | `20` | SLEEP | RW | 位 0 请求，位 1 许可，位 2 唤醒输入 |
@@ -31,7 +31,7 @@
 | `4C` / `50` | RESET_ALL / REJECT_ALL | RW / W1C | 复位脉冲、拒绝位图，按 WSTRB 选通 |
 | `54` / `58` / `5C` | RUN_ALL / BLOCK_ALL / PRESENT | RO | 运行、禁止复位、实例化位图。写入返回 SLVERR |
 
-`gateCount` 允许 8～32，当前 SoC 仍为 8。完整位图的 bit 0～7 与旧寄存器共享状态。即使旧地址整字写也不改变扩展位。新地址中未实现位读零、写无效，复位后已实现门均开启。详见[扩展回归](../../Soc/test/expansion/README.md)。
+`gateCount` 允许 8～32，当前 SoC 为 17，PRESENT=`0x1ffff`。位 8～16 依次为 GPIO B、GPIO C、EXTI、USART2、USART3、SPI2、I²C2、GTIM2、GTIM3。SysTick 和 SYSINFO 使用系统时钟，IWDG 通过独立复位输入锁存原因，计时来源见 [IWDG](../Iwdg/README.md)。完整位图的 bit 0～7 与旧寄存器共享状态。即使旧地址整字写也不改变扩展位。新地址中未实现位读零、写无效，复位后已实现门均开启。详见[扩展回归](../../Soc/test/expansion/README.md)。
 
 ## 时序与软件约定
 

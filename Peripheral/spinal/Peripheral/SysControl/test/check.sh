@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../../../../.."
-source Peripheral/spinal/target/atim-tools/pr-env
+if [[ -z ${LIBERTY:-} && -f Peripheral/spinal/target/atim-tools/pr-env ]]; then
+  source Peripheral/spinal/target/atim-tools/pr-env
+fi
+: "${LIBERTY:?Set the ICS55 SS library}" "${FAST_LIBERTY:?Set the ICS55 FF library}"
 cd Peripheral/spinal
 d=Peripheral/SysControl/test
 out=$d/out
-mkdir -p "$out"
-flock /tmp/ecos-c8-sbt.lock sbt 'runMain CPU_TEST.peripheral.SysControl.SysControlGen' | tee "$out/gen.log"
+mkdir -p target "$out"
+flock target/c8-sbt.lock sbt 'runMain CPU_TEST.peripheral.SysControl.SysControlGen' | tee "$out/gen.log"
 [[ $(grep -c '\[Done\]' "$out/gen.log") == 9 ]]
 # Assemble the fragment against the actual integration macros.
 { awk '/^\.macro put /{emit=1} emit{print} /^\.endm/ && emit && ++n==2{exit}' Soc/test/atim.S
   printf '.text\n_start:\n.include "%s/sys.S"\nfailed: nop\n' "$d"
-} | riscv64-unknown-elf-as -march=rv32im -mabi=ilp32 -o "$out/sys.o"
+} | "${RISCV_PREFIX:-riscv64-unknown-elf-}as" -march=rv32im -mabi=ilp32 -o "$out/sys.o"
 run_test() {
   local mhz=$1 name=$2
   shift 2

@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../../../../.."
-source Peripheral/spinal/target/atim-tools/pr-env
+if [[ -z ${LIBERTY:-} && -f Peripheral/spinal/target/atim-tools/pr-env ]]; then
+  source Peripheral/spinal/target/atim-tools/pr-env
+fi
+: "${LIBERTY:?Set the ICS55 SS library}" "${FAST_LIBERTY:?Set the ICS55 FF library}"
 cd Peripheral/spinal
 d=Peripheral/Exti/test
 out=$d/target
 top=AxiLite4Exti
-mkdir -p "$out"
+mkdir -p target "$out"
 for f in 50 80 100; do rm -f "$out/$f/$top.v"; done
-flock /tmp/ecos-c8-sbt.lock sbt 'runMain CPU_TEST.peripheral.Exti.ExtiGen' | tee "$out/generate.log"
+flock target/c8-sbt.lock sbt 'runMain CPU_TEST.peripheral.Exti.ExtiGen' | tee "$out/generate.log"
 [[ $(grep -c '\[Done\]' "$out/generate.log") -ge 3 ]]
 simulate() {
   local name=$1 freq=$2

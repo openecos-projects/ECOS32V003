@@ -10,7 +10,7 @@
 | 软件 | 3 | `0x80000003` | CLINT `msip` |
 | 定时器 | 7 | `0x80000007` | CLINT `mtime >= mtimecmp` |
 
-三个信号也接入 RCC 唤醒请求。当前 CPU 尚无休眠握手。两模块共用未门控的系统时钟和系统复位，CLINT 的 `SYS_CLOCK_MHZ` 来自生成频率，要求整 MHz。硬件 MTIME 在槽时钟运行且频率匹配时每微秒加一。槽时钟停止时它也停。SysTick 的 `0x40007000` 仍为空洞。
+三个信号也接入 RCC 唤醒请求。当前 CPU 尚无休眠握手。两模块共用未门控的系统时钟和系统复位，CLINT 的 `SYS_CLOCK_MHZ` 来自生成频率，要求整 MHz。硬件 MTIME 在槽时钟运行且频率匹配时每微秒加一。槽时钟停止时它也停。[SysTick](../../Peripheral/SysControl/README.md) 位于 `0x40007000`，可另行用作单次或周期 IRQ。
 
 | PLIC ID | 来源 |
 |---|---|
@@ -19,9 +19,12 @@
 | 6～9 | ATIM 刹车、更新、捕获比较、触发与换相 |
 | 10～17 | DMA 通道 0～7，`SocWithMaster` 中接低 |
 | 18 | WWDG 预警 |
-| 19～24 | 预留给 USART2/3、SPI2、I²C2、GTIM2/3，当前接低 |
+| 19～24 | USART2、USART3、SPI2、I²C2、GTIM2、GTIM3 |
 | 25～28 | [分组控制器](expansion/README.md) 的四组输出，每组八个同步源，共用该组的 PLIC 优先级 |
-| 29～31 | 保留，接低 |
+| 29 | SysTick |
+| 30～31 | GPIO B、GPIO C |
+
+`0x40010000` 分组控制器输入 0～6 接矩阵事件，8～23 接 EXTI0～15，7 和 24～31 硬件输入接低，所有组可通过 SWSET 触发。EXTI IRQ 需要同时配置 EXTI IMR、对应组 ENABLE 和 PLIC。清除时先写 EXTI PR，再清分组 PENDING，最后写 PLIC 完成。EXTI0～7 对应 ID 26，EXTI8～15 对应 ID 27。
 
 | 地址 | 功能 |
 |---|---|
@@ -40,7 +43,7 @@
 
 [桥接 RTL](../../BlackBox/rtl/darch_irq_flat.sv) 在 `0xE0000000`～`0xE1FFFFFF` 内精确译码，未实现地址返回 DECERR。固定 ID 0 的 CPU 私有分支无需仲裁 ID 恢复。每方向允许一笔在途，写地址先握手，再接收数据。仅接受对齐、单拍、32 位 FIXED 或 INCR 访问，写掩码必须为 `0xF`。错误突发不触发外设，读返回指定拍数，写排空至 WLAST。部分写、只读寄存器写和超出 5 位的完成 ID 返回 SLVERR。假定主机遵守 AXI 的 WLAST 和有效信号稳定性要求。
 
-运行 `Peripheral/spinal/Soc/test/check-atim.sh`。`irq_bus_tb.sv` 在 50、80、100 MHz 检查分频、同级仲裁、阈值、背压、非法访问无副作用、同时读写、复位丢弃在途请求。整机固件用 MSIP 与 MTIMECMP 分别触发真实 CPU 异常入口，检查 `mcause`、清源和 `mret`；另验证 ATIM 四组、DMA0 与 WWDG 的 claim/complete，第二主机检查私有窗口拒绝访问。仿真 Flash 镜像为 16 KiB。[系统固件](system.S) 与 [IO 用例](io/extended.S) 补齐 GTIM 和串行外设、GPIO 及八个 DMA 通道。测试台累计检查 18 个实际外设源全部拉高过，包括 WWDG 触发复位前的请求。GTIM 处理程序保存 MEPC 和 MSTATUS，设置阈值 2，重新开中断，由优先级 6 的 UART 抢占，再完成两层返回。八路 DMA 使用同优先级，在所有通道同时挂起后按 ID 10～17 领取。部分源通过轮询领取，并未逐路测试嵌套。
+运行 `Peripheral/spinal/Soc/test/check-atim.sh`。`irq_bus_tb.sv` 在 50、80、100 MHz 检查分频、同级仲裁、阈值、背压、非法访问无副作用、同时读写、复位丢弃在途请求。整机固件用 MSIP 与 MTIMECMP 分别触发真实 CPU 异常入口，检查 `mcause`、清源和 `mret`；另验证 ATIM 四组、DMA0 与 WWDG 的 claim/complete，第二主机检查私有窗口拒绝访问。仿真 Flash 镜像为 16 KiB。[系统固件](system.S) 与 [IO 用例](io/extended.S) 补齐 GTIM 和串行外设、GPIO 及八个 DMA 通道。[多实例固件](multi.S)、[GPIO40](gpio40.S) 和 [SysTick](../../Peripheral/SysControl/test/sys.S) 一起使测试台累计观察到 ID 1～31 的全部请求，包含软件触发的分组，包括 WWDG 触发复位前的请求。GTIM 处理程序保存 MEPC 和 MSTATUS，设置阈值 2，重新开中断，由优先级 6 的 UART 抢占，再完成两层返回。八路 DMA 使用同优先级，在所有通道同时挂起后按 ID 10～17 领取。部分源通过轮询领取，并未逐路测试嵌套。
 
 CLINT 桥测试只在仿真中将 MTIME 预置到 `0xFFFFFFFF`，随后使用真实分频器跨低字回卷，检查比较器与高字更新。RV32 [固件](atim.S) 采用高低高快照和低字全 1 的三步比较值写入，以前一次绝对期限为基准重装，测量四次连续 MTIP 上升沿间隔。这是 RTOS 时基测试，未运行内核调度器。
 

@@ -38,7 +38,7 @@
 
 ## 独立验证
 
-从仓库根运行 `Peripheral/spinal/Peripheral/SysControl/test/check.sh`。脚本使用 `target/atim-tools/pr-env` 的工具和 ICS55 库，加锁生成 Verilog，复用 `Soc/test/io/axi.svh` 和 ATIM 的 ABC 约束。产物在 `test/out/`。各档 RTL 及 100 MHz 零延迟门级使用同一 [测试台](test/unit.sv)，检查分离握手、背压、复位、非法访问、计数边界、IRQ、只读字段及个性化数据。
+从仓库根运行 `Peripheral/spinal/Peripheral/SysControl/test/check.sh`。脚本使用已有工具和 `LIBERTY`、`FAST_LIBERTY`，可回退至本地 `pr-env`，加锁生成 Verilog，复用 `Soc/test/io/axi.svh` 和 ATIM 的 ABC 约束。产物在 `test/out/`。各档 RTL 及 100 MHz 零延迟门级使用同一 [测试台](test/unit.sv)，检查分离握手、背压、复位、非法访问、计数边界、IRQ、只读字段及个性化数据。
 
 | 配置 | 每档 RTL 检查数（50/80/100 MHz） | 100 MHz 门级检查数 | 面积 µm² | SS setup ns | FF hold ns |
 |---|---:|---:|---:|---:|---:|

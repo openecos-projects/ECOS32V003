@@ -1,6 +1,6 @@
 # USART（保留 UART 启动接口）
 
-SoC 基址 `0x40001000`，PLIC 2，DMA 请求 1、2 分别为 RX、TX。默认 8N1、LSB 优先、8 字深 TX/RX 队列，原 `CLKDIV`、`DATA` 和状态低位与 Boot ROM 兼容。`AxiLiteUart` 是旧的三寄存器精简入口，以下说明针对整机 `AxiLite4Uart`。
+USART1 基址 `0x40001000`，PLIC 2，DMA 请求 1、2 分别为 RX、TX。USART2、USART3 基址为 `0x40020000`、`0x40021000`，PLIC 19、20，DMA 32～35。下文槽号针对 USART1，其他槽位见[实例表](../../Soc/test/c8.md)。默认 8N1、LSB 优先、8 字深 TX/RX 队列，原 `CLKDIV`、`DATA` 和状态低位与 Boot ROM 兼容。`AxiLiteUart` 是旧的三寄存器精简入口，以下说明针对整机 `AxiLite4Uart`。
 
 | 偏移 | 寄存器 | 说明 |
 |---|---|---|

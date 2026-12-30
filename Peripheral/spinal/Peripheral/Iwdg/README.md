@@ -33,6 +33,6 @@ B 响应表示命令已经提交到系统域。请求经两级同步，在正常
 
 ## 独立回归
 
-在仓库根运行 `Peripheral/spinal/Peripheral/Iwdg/test/check.sh`。脚本载入共享 `pr-env`，在 `Peripheral/spinal` 下通过 `flock /tmp/ecos-c8-sbt.lock` 串行生成 RTL，仿真和日志均位于本目录的 `test/target/`。
+在仓库根运行 `Peripheral/spinal/Peripheral/Iwdg/test/check.sh`。脚本优先使用已配置的工具和库，可回退至本地 `pr-env`，在 `Peripheral/spinal` 下通过 `flock target/c8-sbt.lock` 串行生成 RTL，仿真和日志均位于本目录的 `test/target/`。
 
 每档单独生成 RTL。Icarus Verilog 使用 50、80、100 MHz 系统时钟以及带初相偏移的独立 40 kHz LSI。用例检查地址与字节选通、保护密钥、AW/W 顺序、响应背压、全部分频、连续喂狗、跨普通复位握手、截止沿喂狗、最大计数、停钟超时及释放、停钟冷复位。Yosys 检查层级、结构和意外锁存器。另覆盖 LSI 停振时第二笔写超时和复钟确认。每档与 100 MHz 零延迟映射功能各 580 项检查、11 次超时。独立映射面积 2,367.36 µm²。OpenSTA 按 10 ns 系统时钟和 25 µs 外部时钟分别测域内路径，不覆盖亚稳态、跨域偏斜、物理时序或真实振荡器精度。整机复现见 [双模式 CPU 测试](../../Soc/test/watchdog.sh)。
