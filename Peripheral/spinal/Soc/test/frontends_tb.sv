@@ -35,15 +35,30 @@ module frontends_tb;
   wire [31:0] stage=dut.fabric.sram0.ram.mem[0];
   integer adcCount=0,touchCount=0;
   bit usbDone;
+  integer resets=0;
+  bit [1:0] stalled;
+  wire [2:0] released={dut.afe_usbResetn,dut.afe_touchResetn,dut.afe_adcResetn};
+  reg [2:0] previous;
+  always @(negedge clk) begin
+    if(stage===101 && released!==previous && released!==3'b111) begin
+      if(resets>=3 || released!==(3'b111 ^ (3'b001 << resets))) $fatal(1,"adapter resets %b",released);
+      resets++;
+    end
+    previous=released;
+  end
   always @(posedge clk) begin
-    adcValid<=adcGo;touchValid<=touchGo;
+    adcValid<=adcGo && stage!==101;touchValid<=touchGo && stage!==101;
     if(adcGo) adcReply<=adcTag;
     if(touchGo) touchReply<=touchTag;
-    if(adcGo) begin
+    if(stage===101) begin
+      if(adcGo && (stalled[0] || ach!==0)) $fatal(1,"extra ADC request");
+      if(touchGo && (stalled[1] || tch!==0)) $fatal(1,"extra Touch request");
+      stalled<=stalled | {touchGo,adcGo};
+    end else if(adcGo) begin
       if(ach!==(adcCount==10 ? 6 : adcCount)) $fatal(1,"ADC sequence %d %d",adcCount,ach);
       adcCount++;adcSample<=256+ach;
     end
-    if(touchGo) begin
+    if(touchGo && stage!==101) begin
       if(tch!==touchCount%10) $fatal(1,"Touch sequence");
       touchCount++;touchSample<=1000+tch+((stage==93 && (tch==0 || tch==9))?32:0);
     end
@@ -69,6 +84,8 @@ module frontends_tb;
     send_packet(3,`SETUP_TOKEN);send_packet(11,`SETUP_DATA);expect_packet(1,8'hd2);
     wait(stage===98);send_packet(3,`EP0_IN_TOKEN);expect_packet(21,`DESC_DATA);send_packet(1,8'hd2);
     wait(stage===99);send_packet(3,`EP0_OUT_TOKEN);send_packet(3,24'h00004b);expect_packet(1,8'hd2);
+    wait(stage===101);expect_packet(3,`EP0_IN_TOKEN);
+    if(stalled!==2'b11 || released!==3'b111) $fatal(1,"no concurrent requests");
     usbDone=1;
   end
   initial begin
@@ -76,6 +93,8 @@ module frontends_tb;
     wait(stage===97 || stage==='1);
     if(stage==='1 || adcCount!=11 || touchCount!=50 || !usbDone)
       $fatal(1,"stage=%h got=%h expected=%h ADC=%d touch=%d USB=%b",stage,dut.fabric.sram0.ram.mem[2],dut.fabric.sram0.ram.mem[3],adcCount,touchCount,usbDone);
+    if(resets!=3 || released!==3'b111) $fatal(1,"adapter reset count %d",resets);
+    $display("PASS %0d MHz concurrent ADC/Touch/USB stall, busy clocks, individual adapter resets and USB timeout",`MHZ);
     $display("PASS %0d MHz ATIM->ADC10->DMA52 SRAM, injected conversion, Touch10 press/release, USB host OUT/IN and EP0 GET_DESCRIPTOR including status, IRQ28",`MHZ);$finish;
   end
   initial #1500000 $fatal(1,"frontend timeout stage=%h fetch=%h ADC=%d touch=%d",stage,address,adcCount,touchCount);
