@@ -3,7 +3,7 @@
 在仓库根目录运行。将最后一个参数换成实际的 ECC 输出路径，普通 `.def` 和 `.def.gz` 均可。
 
 ```sh
-source Peripheral/spinal/target/atim-tools/pr-env
+source mpw/env.sh
 python3 -B mpw/backend/audit.py /path/to/ChipTop_post_floorplan.def.gz \
   --bond /path/to/bond.csv --lef "$ECC_PDK_ROOT/IP/IO/lef/IC055L_GPIO3P3V_CDG_6M.lef"
 ```

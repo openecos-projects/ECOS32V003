@@ -1,5 +1,7 @@
 # ECOS32V003 独立 MPW 工程片
 
+最新[数字系统与官方 PLL、SRAM 验证](validation/README.md)记录了无编译 ROM 的独立功能配置、双模式 CPU March C−、预布局与 CTS 后门级启动，以及原四宏网表的后端诊断。已生成[实际 GDS 金属层预览](reports/ChipTop_filler.gds.png)，四个宏仍为抽象视图。以下为前期第十二至十五阶段基线。
+
 第十二至十五阶段以 `ChipTop` 为交付顶层。目标工艺 ICS55 v2 9T，主频 100 MHz。数字输入版本 `e942eb9`。保留 `01ca926` 的 Darch RV32IM、20 KiB SRAM、4 KiB Boot ROM、外置 NOR、40 GPIO 和全部 17 路外设门控，无 PSRAM、无缓存。没有实例化 Frame、管理核、选槽、多用户接口、ADC、触摸模拟前端或 USB PHY。原 [MPC 工程](../mpc/README.md) 仅作兼容性参考。
 
 ## 12　独立芯片顶层
@@ -95,20 +97,13 @@
 在仓库根目录加载项目的 SpinalHDL、Icarus、sv2v、RISC-V 工具和 ICS55 v2 PDK。`mpw/prepare.sh` 可用 `ICS55_PLL_ROOT` 读取已有授权视图，默认取 [PLL_V02p2 固定提交](https://github.com/openecos-projects/ics55_ecos_pll/tree/ada5bed6c7997c6737af173830a23ab1b43caf19) 并校验摘要。工艺库与生成物留在本机。保持大型 ECC 与门级仿真串行，避免峰值内存叠加。
 
 ```bash
-source Peripheral/spinal/target/atim-tools/pr-env
-export ECC_PDK_ROOT=$HOME/PDK/icsprout55-pdk
+source mpw/env.sh
 mpw/prepare.sh
 mpw/check.sh
 Peripheral/spinal/Soc/test/check-atim.sh
 work=$(mktemp -d "$PWD/Peripheral/spinal/target/mpw/run-XXXXXX")
-root=$PWD
-(
-  source Peripheral/spinal/target/mpc/env
-  cd Peripheral/spinal/target/dma/ecc
-  source setup
-  cd "$root"
-  mpw/backend/run.sh "$work/chip"
-)
+# 当前环境需能调用 ecc、yosys 等工具，见仓库首页。
+mpw/backend/run.sh "$work/chip"
 mpw/test/gate.sh "$work/chip"
 python3 -B mpw/test/audit.py "$work/chip/default/04_post_floorplan_ecc/output/ChipTop_post_floorplan.def.gz" "$work/chip/bond.csv"
 mpw/backend/modes.sh "$work/chip"

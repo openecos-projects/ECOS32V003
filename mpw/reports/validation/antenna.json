@@ -1,0 +1,31 @@
+{
+  "antenna_check": {
+    "components_without_gate": 481270,
+    "conductors_out_of_range": 0,
+    "partial_areas_dropped": 0,
+    "pins_missing_antenna_info": 15,
+    "pins_with_gate_area": 336472,
+    "signal_net_count": 126187,
+    "skipped_segments": 0,
+    "violation_count": 0
+  },
+  "detail_artifact": "feature/antenna_violations.json.gz",
+  "distribution": {},
+  "schema_version": 1,
+  "step": "antenna_check",
+  "violations": [],
+  "violations_truncated": false,
+  "run": {
+    "state": "Success",
+    "runtime_seconds": 45.731,
+    "peak_memory_mb": 3013.094
+  },
+  "constraints": {
+    "sdc": {
+      "availability": "available",
+      "sha256": "5258003d0e00e181594ddfbd7a9b40b231175b5f6dd6b86b34dfbcfa9a39f24a",
+      "size_bytes": 3552,
+      "target_frequency_mhz": 100.0
+    }
+  }
+}

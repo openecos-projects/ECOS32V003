@@ -1,0 +1,7 @@
+clock,pin,source_edge,local_edge,arrival_ns,slew_ns
+system,soc.fabric.sram0.ram/CLK,rise,rise,0.96376027715347767,0.074797578057666639
+system,soc.fabric.sram0.ram/CLK,fall,fall,0.82584381426360576,0.051686056291550028
+system,soc.fabric.sram1.ram/CLK,rise,rise,1.0085111094373767,0.082549614702137564
+system,soc.fabric.sram1.ram/CLK,fall,fall,0.89309928479468303,0.055050976201695946
+system,soc.fabric.xbar.rom.rom/CLK,rise,rise,0.84318903719592753,0.060575820392729969
+system,soc.fabric.xbar.rom.rom/CLK,fall,fall,0.73632695537801163,0.041496672280825576

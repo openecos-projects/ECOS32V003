@@ -28,7 +28,7 @@ object SystemMap {
 }
 
 /** Independent read/write round-robin per target. ID 0 = CPU, ID 1 = DMA. */
-case class SystemFabric(withInterrupts: Boolean = false) extends Component {
+case class SystemFabric(withInterrupts: Boolean = false, bootImage: Option[Seq[BigInt]] = None) extends Component {
   import SystemMap._
   noIoPrefix()
   val io = new Bundle {
@@ -38,7 +38,7 @@ case class SystemFabric(withInterrupts: Boolean = false) extends Component {
   }
   def port(region: SizeMapping): Axi4 = io.s(regions.indexOf(region))
 
-  val rom = if (withInterrupts) Some(BootRom()) else None
+  val rom = if (withInterrupts) Some(BootRom(bootImage)) else None
   val routes = io.m.zipWithIndex.map { case (host, index) =>
     val local = withInterrupts && index == 0
     val map = if (local) regions :+ interrupts :+ bootRom else regions

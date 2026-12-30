@@ -35,7 +35,7 @@ ClockSystem clocks(
 
 ## 独立四态仿真
 
-从仓库根目录运行 `bash mpw/test/clock.sh`。脚本加载 `Peripheral/spinal/target/atim-tools/pr-env`，使用 Icarus Verilog 的 `-g2012` 和 `vvp`，最后执行 Yosys 通用综合及 `check -assert`。临时产物在 `Peripheral/spinal/target/mpw/clock/`。
+从仓库根目录运行 `bash mpw/test/clock.sh`。脚本加载 `mpw/env.sh`，使用 Icarus Verilog 的 `-g2012` 和 `vvp`，最后执行 Yosys 通用综合及 `check -assert`。临时产物在 `Peripheral/spinal/target/mpw/clock/`。
 
 1. 默认编译 `mpw/test/clock_tb.sv` 和控制器。覆盖直通时 PLL 为 X、延迟起振、启动中复位、无活动、停高、停低、失速、超频、故障锁存和 POR 重启。
 2. 增加 `-DCLOCK_OFFICIAL` 并同编 `Peripheral/spinal/target/mpw/pll/verilog/PLL_TOP.behavioral.v`。测试实例接通三组电源，检查启动、100 MHz 周期、PLL 断电和恢复。模型测量参考后即起振，未模拟典型 15 µs 启动时间。ECC 综合顶层时使用 PLL 物理库，行为模型只用于仿真。

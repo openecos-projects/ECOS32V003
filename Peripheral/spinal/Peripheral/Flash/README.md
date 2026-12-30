@@ -46,7 +46,7 @@
 
 ### 独立回归
 
-仓库根目录执行 `bash Peripheral/spinal/Peripheral/Flash/test/mpw.sh`。脚本加载 `target/atim-tools/pr-env`，持 `target/c8-sbt.lock` 运行 `FlashGen`，只在 `Peripheral/spinal/target/mpw/flash/` 生成 100 MHz 的 `safe`、`default` 和 `readonly` 三套独立 RTL。只读版检查编译，默认版复跑原 XIP 和 NOR 回归。MPW 版复跑 ISP、WIP 卡死、擦写中 MCU 复位和 BOOT0 恢复，长超时通过强制内部计数器到期验证。
+仓库根目录执行 `bash Peripheral/spinal/Peripheral/Flash/test/mpw.sh`。脚本加载 `mpw/env.sh`，持 `target/c8-sbt.lock` 运行 `FlashGen`，只在 `Peripheral/spinal/target/mpw/flash/` 生成 100 MHz 的 `safe`、`default` 和 `readonly` 三套独立 RTL。只读版检查编译，默认版复跑原 XIP 和 NOR 回归。MPW 版复跑 ISP、WIP 卡死、擦写中 MCU 复位和 BOOT0 恢复，长超时通过强制内部计数器到期验证。
 
 按 [MPW 评估](../../../../docs/soc/MPW-assessment.md) 在 SCK 下降沿发出下一组 DQ，分别延迟 10.5 和 13 ns，覆盖状态与数据同时延迟、状态固定 5 ns 两种情况。QE=0/1 均检查初始化、首字、方向、连续突发、长背压、停钟及传输中改配置、帧中复位。25 MHz 默认档与 50 MHz 延后一拍均应读对，四线连续字间隔分别为 32 和 16 个系统周期，单线为 128 和 64 个周期。50 MHz 上升沿采样作为反例，5 ns 应读对，10.5/13 ns 应精确读到前一组数据。另用 23 ns 验证 25 MHz 延后一拍。仿真延迟为数字模型的总返回时间，未包含实际 PAD、板级负载或 PVT 签核。
 

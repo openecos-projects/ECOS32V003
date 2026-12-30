@@ -3,7 +3,9 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 prefix=${RISCV_PREFIX:-riscv64-unknown-elf-}
 for mode in ${MODES:-0 1}; do
-  export SIM_DIR=$PWD/Peripheral/spinal/target/mpw/board-$mode
+  suite=mpw
+  if [[ ${MPW_LOGIC_BOOT:-0} == 1 ]]; then suite=logic-boot; fi
+  export SIM_DIR=$PWD/Peripheral/spinal/target/$suite/board-$mode
   mkdir -p "$SIM_DIR"
   image=$SIM_DIR/image
   "${prefix}as" -march=rv32i -mabi=ilp32 --defsym MODE="$mode" mpw/test/board.S -o "$image.o"

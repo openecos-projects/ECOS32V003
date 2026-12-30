@@ -10,6 +10,7 @@ from ring import generate
 parser = argparse.ArgumentParser()
 parser.add_argument('project', type=Path)
 parser.add_argument('--side', type=int, choices=(1300, 1400), default=1400)
+parser.add_argument('--rtl-dir', type=Path, help='use the generated CPU and SoC files from a checked snapshot')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
 build = root/'Peripheral/spinal/target/mpw'
@@ -18,7 +19,8 @@ out = args.project.resolve()
 rtl = out/'rtl'
 out.mkdir(parents=True, exist_ok=False)
 rtl.mkdir()
-for path in [build/'rtl/cpu.v', build/'rtl/Soc.v', *sorted((root/'mpw/rtl').glob('*.sv'))]:
+generated = args.rtl_dir or build/'rtl'
+for path in [generated/'cpu.v', generated/'Soc.v', *sorted((root/'mpw/rtl').glob('*.sv'))]:
     shutil.copy(path, rtl/path.name)
 shutil.copy(root/'mpw/backend/io.json', out/'io.json')
 shutil.copy(root/'mpw/backend/timing.toml', out/'timing.toml')

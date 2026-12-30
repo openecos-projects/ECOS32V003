@@ -34,7 +34,8 @@ import spinal.lib.bus.misc.SizeMapping
 /** The optional second initiator port is only exposed by the integration test top. */
 case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
                externalLsi: Boolean = false, uid: Option[BigInt] = None,
-               withFrontends: Boolean = false, standalone: Boolean = false) extends Component {
+               withFrontends: Boolean = false, standalone: Boolean = false,
+               bootImage: Option[Seq[BigInt]] = None) extends Component {
   require(!standalone || (!frameClock && !withTestMaster && externalLsi))
   private val dedicatedInputs = frameClock || standalone
   require(!withFrontends || (!frameClock && !withTestMaster), "Analog/PHY adapters require the full DMA verification top")
@@ -247,7 +248,7 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   atim.io.cascade.itr1IsPulse := True
   gtim.io.cascade.itr0IsPulse := RegNext(atim.io.cascade.trgoIsPulse) init False
   atim.io.cascade.itr0IsPulse := RegNext(gtim.io.cascade.trgoIsPulse) init False
-  val fabric = MemoryFabric(withInterrupts = true)
+  val fabric = MemoryFabric(withInterrupts = true, bootImage = bootImage)
   fabric.io.irqBus >> irq.io.axi
   cpu.connect(fabric.io.m(0), bootRom)
   if (withTestMaster) io.dma >> fabric.io.m(1)
@@ -421,6 +422,16 @@ object GenerateSocRegression extends App {
     cfg.generateVerilog(Soc(withTestMaster = true).setDefinitionName("SocWithMaster"))
     if (mhz == 100) cfg.generateVerilog(Soc(externalLsi=true).setDefinitionName("SocWithLsi"))
   }
+}
+
+// Functional integration without a compiled ROM. Preserve existing macro-based targets.
+object GenerateLogicBoot extends App {
+  val bytes = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("target/logic-boot/boot/isp.bin"))
+  require(bytes.nonEmpty && bytes.length <= 4096 && bytes.length % 4 == 0)
+  val words = bytes.grouped(4).map(b => BigInt(1, b.reverse)).toVector
+  Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(100 MHz),
+    targetDirectory = "target/logic-boot/rtl").generateVerilog(
+      Soc(standalone=true, externalLsi=true, bootImage=Some(words)))
 }
 
 object GenerateFrontendTest extends App {

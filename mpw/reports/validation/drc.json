@@ -1,0 +1,20 @@
+{
+  "drc": {
+    "number": 0,
+    "distribution": {}
+  },
+  "detail_artifact": "feature/drc_violations.json.gz",
+  "run": {
+    "state": "Success",
+    "runtime_seconds": 53.004,
+    "peak_memory_mb": 3159.441
+  },
+  "constraints": {
+    "sdc": {
+      "availability": "available",
+      "sha256": "5258003d0e00e181594ddfbd7a9b40b231175b5f6dd6b86b34dfbcfa9a39f24a",
+      "size_bytes": 3552,
+      "target_frequency_mhz": 100.0
+    }
+  }
+}
