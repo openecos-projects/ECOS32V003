@@ -51,6 +51,8 @@ module darch_exu
     output  logic               ea_mem_s,
     output  logic   [31:0]      ea_mem_a,      // 非访存指令时应为 '0
     output  logic   [31:0]      ea_mem_d,
+    output  logic   [2:0]       ea_amo_opt,    // amo 操作
+    output  logic   [31:0]      ea_amo_addr,
 
     // 指令上下文信息
     output  logic   [31:0]      ea_err_pc,     // 指令地址 PC，未发生异常时任然提供
@@ -110,7 +112,13 @@ module darch_exu
     reg                 m_mem_w;
     reg     [1:0]       m_mem_m;
     reg     [31:0]      m_mem_d;
+    reg     [2:0]       m_amo_opt;
+    reg     [31:0]      m_amo_addr;
+    logic               m_is_amo;
+
+    // 地址未对齐异常
     logic               m_mem_misaligned;
+    logic   [1:0]       m_mem_mask;         // 地址掩码
     logic   [1:0]       m_mem_laddr;        // 低两位地址和
     logic   [3:0]       m_mem_ecode;
 
@@ -118,11 +126,12 @@ module darch_exu
     reg                 m_sign;
     reg                 m_fencei;
 
-    // raw（读后写）保护
+    // 访存写回前，阻止后续指令读写同一目的寄存器
     logic               m_raw_lock;
     logic               m_raw_unlock;
     logic               m_raw_rs1;
     logic               m_raw_rs2;
+    logic               m_waw_rd;
     reg     [4:0]       m_raw_addr;
     logic   [4:0]       m_raw_gpr;
 
@@ -172,21 +181,35 @@ module darch_exu
         ea_csr_a = m_csr_waddr;
         ea_csr_d = m_alu_res;
         ea_csr_e = ce_intr_en ? 1'b0 : m_csr_wen;
+    end
 
-        ea_mem_a   = m_alu_res;
-        ea_mem_d   = m_mem_d;
-        ea_mem_w   = m_mem_w;
-        ea_mem_s   = m_sign;
-        ea_mem_m   = m_mem_m;
-        ea_mem_e   = ce_intr_en || m_mem_misaligned ? 1'b0 : m_mem_e;
 
+    // 访存操作信号选择
+    always_comb begin
+        ea_mem_a    = m_alu_res;
+        ea_mem_d    = m_mem_d;
+        ea_mem_w    = m_mem_w;
+        ea_mem_s    = m_sign;
+        ea_mem_m    = m_mem_m;
+        ea_mem_e    = ce_intr_en || m_mem_misaligned ? 1'b0 : m_mem_e;
+        ea_amo_opt  = m_amo_opt;
+        ea_amo_addr = m_amo_addr;
+    end
+
+
+    // 跳转信号
+    always_comb begin
         ea_jmp_en = ce_intr_en ? 1'b0 :                 // 中断
                      m_pc_opt ? m_jump :                // jal jalr
                      m_alu_valid ? m_branch : 1'b0;     // 分支
 
         ea_jmp_pc = m_pc_opt ? m_alu_res & (~32'b1) :
                      m_alu_valid && m_branch ? m_adder : '0;
+    end
 
+
+    // 中断与异常信号
+    always_comb begin
         ea_err_pc      = m_pc;
         ea_err_inst    = m_inst;
 
@@ -230,18 +253,23 @@ module darch_exu
         m_raw_gpr       = m_raw_unlock ? '0 : m_raw_addr;
         m_raw_rs1       = de_decode.gpr_ren[0] && (m_raw_gpr == de_decode.gpr_rs1);
         m_raw_rs2       = de_decode.gpr_ren[1] && (m_raw_gpr == de_decode.gpr_rs2);
-        m_raw_lock      = (m_raw_rs1 || m_raw_rs2) && m_raw_gpr != '0;
+        m_waw_rd        = de_decode.gpr_wen && (m_raw_gpr == de_decode.gpr_rd);
+        m_raw_lock      = (m_raw_rs1 || m_raw_rs2 || m_waw_rd) && m_raw_gpr != '0;
    end
 
 
     // 访存地址对齐判断
     always_comb begin
+        m_is_amo = m_amo_opt != '0 && m_mem_e;
         m_mem_misaligned = 1'b0;
-        m_mem_laddr = m_alu_arg1[1:0] + m_alu_arg2[1:0];
-        m_mem_ecode =  m_mem_w ? 4'd6 : 4'd4;
+        m_mem_mask = m_is_amo ? 2'b10 : m_mem_m;
+        m_mem_laddr = m_is_amo ? m_amo_addr[1:0] : m_alu_arg1[1:0] + m_alu_arg2[1:0];
+
+        // lr.w 按读异常处理，sc.w 和其他原子操作按写异常处理
+        m_mem_ecode = m_mem_w || (m_is_amo && m_mem_m != 2'b10) ? 4'd6 : 4'd4;
 
         if (m_mem_e) begin
-            case (m_mem_m)
+            case (m_mem_mask)
                 2'b00 : ;
                 2'b01 : m_mem_misaligned = m_mem_laddr[0];
                 2'b10 : m_mem_misaligned = m_mem_laddr != 2'b0;
@@ -316,6 +344,8 @@ module darch_exu
             m_mem_m <= de_decode.mem_opt;
             m_mem_w <= de_decode.mem_type;
             m_mem_d <= ge_rs2_data;
+            m_amo_opt <= de_decode.mem_amo;
+            m_amo_addr <= ge_rs1_data;
         end
         else if (m_abt_handshake) begin
             m_mem_e <= 1'b0;
@@ -366,7 +396,7 @@ module darch_exu
         if (m_reset)
             m_raw_addr <= '0;
         else if (m_idu_handshake && de_decode.mem_en && !de_decode.mem_type)
-            m_raw_addr <= de_decode.gpr_rd; // load 指令触发
+            m_raw_addr <= de_decode.gpr_rd; // load 和原子指令触发
         else if (m_raw_unlock)
             m_raw_addr <= '0;
     end

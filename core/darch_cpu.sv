@@ -86,6 +86,8 @@ module darch_cpu
     logic               ea_mem_s;
     logic   [31:0]      ea_mem_a;
     logic   [31:0]      ea_mem_d;
+    logic   [2:0]       ea_amo_opt;
+    logic   [31:0]      ea_amo_addr;    // 原子操作地址
 
     logic   [31:0]      ea_err_pc;
     logic   [31:0]      ea_err_inst;
@@ -313,6 +315,8 @@ module darch_cpu
         .ea_mem_s       (ea_mem_s),
         .ea_mem_a       (ea_mem_a),
         .ea_mem_d       (ea_mem_d),
+        .ea_amo_opt     (ea_amo_opt),
+        .ea_amo_addr    (ea_amo_addr),
 
         .ea_err_pc      (ea_err_pc),
         .ea_err_inst    (ea_err_inst),
@@ -380,6 +384,8 @@ module darch_cpu
         .ea_mem_s       (ea_mem_s),
         .ea_mem_a       (ea_mem_a),
         .ea_mem_d       (ea_mem_d),
+        .ea_amo_opt     (ea_amo_opt),
+        .ea_amo_addr    (ea_amo_addr),
 
         .ea_err_pc      (ea_err_pc),
         .ea_err_inst    (ea_err_inst),
