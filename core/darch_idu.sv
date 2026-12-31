@@ -29,14 +29,27 @@
 //
 // MUL/DIV 复用 alu_opt，直接以 funct3 作为 opt 的值
 //
-// sign [0:0] : 是否为无符号操作
+// sign [0:0] : 是否为有符号操作
 // fencei [0:0] : fencei
 //
 // mem_opt [1:0] :              mem_type [0:0] : load or store
 //      00 b                    mem_en [0:0]
-//      01 h
-//      10 w
-//      11 d
+//      01 h | amo
+//      10 w | lr.w
+//      11 d | sc.w
+//
+// mem_amo != 0 && mem_opt == 10/11 :: lr.w/sc.w
+//
+// mem_amo [2:0] 原子操作
+//      000 普通访存
+//      001 swap
+//      010 add
+//      011 xor
+//      100 and
+//      101 or
+//      110 min
+//      111 max
+//      其他关键信息直接复用访存信号，但是不置高 alu_en
 
 
 import darch_decode_pkg::*;
@@ -159,6 +172,8 @@ module darch_idu
                 IDU_SYSTEM : m_decode = decode_system(m_inst);
 
                 IDU_MISCMEM : m_decode = decode_miscmem(m_inst);
+
+                IDU_AMO : m_decode = decode_amo(m_inst);
 
                 default: begin
                     m_decode.err = 1'b1;
