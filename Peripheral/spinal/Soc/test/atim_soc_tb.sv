@@ -10,6 +10,7 @@ module atim_soc_tb;
   wire cs, sck;
   wire [15:0] board;
   reg [3:0] flashIn;
+  reg [31:0] rom[0:4095]; // Also used by verify_memory in second_master.svh.
 `ifdef SECOND_MASTER
   `include "second_master.svh"
   SocWithMaster dut(.*, .flash_sck_oen(),.flash_csn_oen(),
@@ -28,7 +29,6 @@ module atim_soc_tb;
   // The pin model reads physical bytes independently of the RV32 word scoreboard.
   reg [7:0] flashBytes[0:16383];
   initial $readmemh("flash.hex",flashBytes);
-  reg [31:0] rom[0:4095];
   reg [23:0] address;
   integer quads=0, dataN=0, fetches=0, serialN=0;
   initial $readmemh("firmware.hex",rom);

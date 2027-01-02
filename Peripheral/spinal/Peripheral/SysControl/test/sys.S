@@ -14,7 +14,7 @@
   lw t4,16(a0)
   bne t3,t4,failed
   beqz t3,failed
-  check a1,20,0x40001100
+  check a1,20,0x40001101
   check a1,24,0x40014
   check a1,28,0x03010328
   check a1,32,0x10080202

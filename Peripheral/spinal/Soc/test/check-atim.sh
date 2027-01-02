@@ -21,6 +21,9 @@ for top in Soc SocWithMaster; do
 done
 python3 Peripheral/spinal/bench/xbar/sim.py --production
 for mhz in 50 80 100; do
+  # Force specialization even at the default frequency. A plain read of the
+  # wrapper can hide unresolved AXI references in parameterized instances.
+  yosys -ql "$out/irq-$mhz.log" -p "read_verilog -sv $out/cpu.v; hierarchy -check -top darch_irq_flat -chparam SYS_CLOCK_MHZ $mhz; proc; check -assert; select -assert-none t:\$dlatch"
   iverilog -g2012 -DMHZ=$mhz -s irq_bus_tb -o "$out/irq.run" "$d/irq_bus_tb.sv" "$out/cpu.v"
   timeout 10 vvp "$out/irq.run"
 done
@@ -37,7 +40,7 @@ for variant in Soc SocWithMaster SocWriteStall; do
     asmFlags=(--defsym STALL_B=1)
   fi
   if [[ $top == Soc ]]; then asmFlags+=(--defsym DMA_TEST=1); fi
-  "${prefix}as" -march=rv32i_zicsr -mabi=ilp32 -I "$rcc" -I "$d" -I "$d/io" -I Peripheral/spinal/Peripheral/SysControl/test -I Peripheral/spinal/Peripheral/Event/test -I Peripheral/spinal/Peripheral/Crc/test -I Peripheral/spinal/Peripheral/Wwdg/test -I Peripheral/spinal/Peripheral/Dma/test "${asmFlags[@]}" "$d/atim.S" -o "$out/firmware.o"
+  "${prefix}as" -march=rv32ia_zicsr -mabi=ilp32 -I "$rcc" -I "$d" -I "$d/io" -I Peripheral/spinal/Peripheral/SysControl/test -I Peripheral/spinal/Peripheral/Event/test -I Peripheral/spinal/Peripheral/Crc/test -I Peripheral/spinal/Peripheral/Wwdg/test -I Peripheral/spinal/Peripheral/Dma/test "${asmFlags[@]}" "$d/atim.S" -o "$out/firmware.o"
   "${prefix}ld" -m elf32lriscv --no-relax -Ttext=0x20000000 "$out/firmware.o" -o "$out/firmware.elf"
   "${prefix}objcopy" -O binary --gap-fill 0 --pad-to 0x20004000 "$out/firmware.elf" "$out/firmware.bin"
   test "$(stat -c%s "$out/firmware.bin")" = 16384

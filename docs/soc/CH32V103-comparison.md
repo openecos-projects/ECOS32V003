@@ -2,13 +2,13 @@
 
 [ECOS MPW 工程片](../../mpw/README.md) 的数字基线为 `e942eb9`，使用 40 GPIO、20 KiB SRAM、无 PSRAM 的 ICS55 独立芯片配置。WCH 侧按 [CH32V103 数据手册](https://www.wch.cn/downloads/CH32V103DS0_PDF.html) 表 1-1 的 C8T6 列及第 2 章引脚表、[系列规格](https://github.com/openwch/ch32v103/blob/ff367d8fec5c9f40029355b2806cd059d9508e4e/README_zh.md) 和 [EVT 软件包](https://github.com/openwch/ch32v103/tree/ff367d8fec5c9f40029355b2806cd059d9508e4e/EVT/EXAM) 核对。主对标型号为 LQFP48 的 C8T6。R8T6 仅作扩展参考。下表比较产品能力和已接入的实例，未计入预留地址、独立源码或未验证实验。
 
-CPU 团队正在将 Darch 从 RV32IM 扩展到 RV32IMA。A 原子指令扩展尚未计入本版验证结果，C 压缩指令扩展暂不纳入开发和验收计划。
+主线 [#19](https://github.com/openecos-projects/ECOS32V003/pull/19) 已为无缓存 Darch 加入 RV32A。当前 `misa` 和 SYSINFO 均报告 RV32IMA。旧版 RV32IM 的物理验证数据只适用于当时的 CPU。A 扩展的保留状态由 CPU 本地维护，软件需避免 DMA 和 CPU 同时访问同一个原子操作字。C 压缩指令扩展暂不纳入验收。
 
 ## 资源与功能
 
 | 项目 | CH32V103C8T6 | ECOS32V003 当前配置 | 对应用的影响 |
 |---|---|---|---|
-| CPU | 青稞 V3A，RV32IMAC，最高 80 MHz，硬件乘除 | Darch RV32IM，无 I/D Cache，100 MHz 目标 | 频率目标高 25%。未测同一程序的实际执行速度。中断、启动和驱动需移植 |
+| CPU | 青稞 V3A，RV32IMAC，最高 80 MHz，硬件乘除 | Darch RV32IMA，无 I/D Cache，100 MHz 目标 | 频率目标高 25%。未测同一程序的实际执行速度。中断、启动和驱动需移植 |
 | 程序存储 | 64 KiB 片上 CodeFlash | 外置 SPI NOR XIP，16 MiB 地址窗，4 KiB 片上启动 ROM | 外部 NOR 要占用 6 根专用信号和板级器件。容量取决于器件，ROM 不能替代可写程序区 |
 | SRAM | 20 KiB | 20 KiB，8+12 KiB 两个独立 Bank | 容量相同。CPU、DMA 可在不同 Bank 并发 |
 | DMA | 7 通道 | 8 通道，共享一个执行引擎 | 多 1 个通道。并发带宽受仲裁、外设和存储限制 |

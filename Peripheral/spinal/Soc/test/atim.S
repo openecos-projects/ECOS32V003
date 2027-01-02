@@ -1,4 +1,4 @@
-# RV32I XIP integration program. SRAM[0] reports progress, SRAM[1] counts IRQs.
+# RV32IA XIP integration program. SRAM[0] reports progress, SRAM[1] counts IRQs.
 .option norvc
 .section .text
 .global _start
@@ -60,6 +60,28 @@ _start:
   .include "system.S"
   .include "gpio40.S"
   .include "sys.S"
+  # Match SYSINFO to the core and exercise RV32A across the two SRAM banks.
+  # Only the CPU owns these words. No DMA snooping is assumed.
+  csrr t0,misa
+  lw t1,20(a1)
+  bne t0,t1,failed
+  li a0,0x10001ffc
+  addi a1,a0,4
+  put a0,0,7
+  put a1,0,11
+  li t0,5
+  amoadd.w.aqrl t1,t0,(a0)
+  li t2,7
+  bne t1,t2,failed
+  check a0,0,12
+  lr.w.aq t1,(a1)
+  addi t1,t1,1
+  sc.w.rl t2,t1,(a1)
+  bnez t2,failed
+  check a1,0,12
+  sc.w t2,zero,(a1)
+  beqz t2,failed
+  check a1,0,12
 .ifdef DMA_TEST
   .include "multi.S"
 .endif

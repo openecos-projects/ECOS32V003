@@ -95,7 +95,7 @@ case class AxiLite4SysInfo(uidValid: Boolean = false, uid: BigInt = 0,
   word(8, 0x3330)
   word(12, buildVersion)
   word(16, ClockDomain.current.frequency.getValue.toLong)
-  word(20, 0x40001100L) // MISA encoding for RV32IM
+  word(20, 0x40001101L) // Match the cacheless Darch core's RV32IMA misa CSR.
   word(24, (4 << 16) | 20)
   word(28, 0x03010328) // USART, ATIM, GTIM, GPIO
   word(32, 0x10080202) // EXTI, DMA, I2C, SPI
