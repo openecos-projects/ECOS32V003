@@ -6,7 +6,7 @@ project=$(realpath "${1:?pass ECC project directory}")
 workspace=${2:-default}
 b=$PWD/Peripheral/spinal/target/mpw
 pdk=${ECC_PDK_ROOT:-$HOME/PDK/icsprout55-pdk}
-for src in mpw/rtl/*.sv "$b"/rtl/{Soc,cpu}.v; do cmp "$src" "$project/rtl/${src##*/}"; done
+for src in mpw/rtl/*.sv "${MPW_SOC_RTL:-$b/rtl/Soc.v}" "$b/rtl/cpu.v"; do cmp "$src" "$project/rtl/${src##*/}"; done
 stage=${STAGE:-synthesis}
 g=$project/$workspace/chip-sim
 extra=()

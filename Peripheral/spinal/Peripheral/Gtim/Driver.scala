@@ -161,6 +161,9 @@ case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg:
   private val captures = Bits(4 bits)
   private val captureData = Vec(UInt(32 bits), 4)
   private val ocRef = Bits(4 bits)
+  // Use the resolved next state including software writes, preload and direction changes.
+  private val compareCnt = if (cfg.registerPwmCompare) cnt.getAheadValue() else cnt
+  private val compareDir = if (cfg.registerPwmCompare) cr1.getAheadValue()(4) else dir
   private val directionMatch = !center || cms === 3 || (cms === 1 && dir) || (cms === 2 && !dir)
   for (i <- 0 until 4) {
     val ch = channel(i)
@@ -190,7 +193,10 @@ case class GtimDriver(dio: Dio, etr: Bool, itr: Bits, control: GtimControl, cfg:
       }
     }
     // Quadrature polarity is meaningful only on a transition. Hold DIR in between.
-    val pwm = Mux(dir, cnt <= ccrActive(i), cnt < ccrActive(i))
+    val threshold = if (cfg.registerPwmCompare) ccrActive(i).getAheadValue() else ccrActive(i)
+    val comparePwm = Mux(compareDir, compareCnt <= threshold, compareCnt < threshold)
+    // CNT, CCR and DIR all reset to zero, so the corresponding PWM comparison is false.
+    val pwm = if (cfg.registerPwmCompare) RegNext(comparePwm) init False else comparePwm
     ocRef(i) := latch
     switch(mode) {
       is(4) { ocRef(i) := False }

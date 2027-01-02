@@ -4,7 +4,8 @@ import CPU_TEST.peripheral.Common.{Dio, TimerCascade}
 import spinal.core._
 
 case class GtimConfig(withInputFilter: Boolean = true, withSlaveModes: Boolean = true,
-                      withEncoder: Boolean = true, withDmar: Boolean = true)
+                      withEncoder: Boolean = true, withDmar: Boolean = true,
+                      registerPwmCompare: Boolean = false)
 
 trait GtimCoreApi {
   def cr_cr1(data: Bits, write: Bool): Bits

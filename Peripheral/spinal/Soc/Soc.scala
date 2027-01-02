@@ -9,7 +9,7 @@ import CPU_TEST.peripheral.Dma.DmaController
 import CPU_TEST.peripheral.Flash.{AxiFlash, AxiFlashIo, FlashProgram}
 import CPU_TEST.peripheral.Gpio.AxiLite4Gpio
 import CPU_TEST.peripheral.Event.{AxiLite4Event, EventMap}
-import CPU_TEST.peripheral.Gtim.AxiLite4Gtim
+import CPU_TEST.peripheral.Gtim.{AxiLite4Gtim, GtimConfig}
 import CPU_TEST.peripheral.Exti.AxiLite4Exti
 import CPU_TEST.peripheral.I2c.AxiLite4I2c
 import CPU_TEST.peripheral.Iwdg.{AxiLite4Iwdg, IwdgMap}
@@ -35,7 +35,8 @@ import spinal.lib.bus.misc.SizeMapping
 case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
                externalLsi: Boolean = false, uid: Option[BigInt] = None,
                withFrontends: Boolean = false, standalone: Boolean = false,
-               bootImage: Option[Seq[BigInt]] = None) extends Component {
+               bootImage: Option[Seq[BigInt]] = None, pipelineMmio: Boolean = false,
+               registerPwmCompare: Boolean = false) extends Component {
   require(!standalone || (!frameClock && !withTestMaster && externalLsi))
   private val dedicatedInputs = frameClock || standalone
   require(!withFrontends || (!frameClock && !withTestMaster), "Analog/PHY adapters require the full DMA verification top")
@@ -120,7 +121,8 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   private val atimSlot = 33
   private val routes = Resources.mux(gpioLen, expanded=true)
   val ioMux = domains(RccMap.Matrix)(AxiLite4Mux(muxBase, routes))
-  val gtim = domains(RccMap.Gtim)(AxiLite4Gtim(gtimBase, assumeSimultaneousAwW = true, withCascade = true))
+  private val timerConfig = GtimConfig(registerPwmCompare = registerPwmCompare)
+  val gtim = domains(RccMap.Gtim)(AxiLite4Gtim(gtimBase, timerConfig, assumeSimultaneousAwW = true, withCascade = true))
   val atim = domains(RccMap.Atim)(AxiLite4Atim(atimBase, withCascade = true))
   val spi = domains(RccMap.Spi)(AxiLite4Spi(spiBase, withDmaAbort = !withTestMaster))
   val i2c = domains(RccMap.I2c)(AxiLite4I2c(i2cBase))
@@ -129,8 +131,8 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   val uart3 = domains(Resources.uart3.gate)(AxiLite4Uart(Resources.uart3.address))
   val spi2 = domains(Resources.spi2.gate)(AxiLite4Spi(Resources.spi2.address, withDmaAbort = !withTestMaster))
   val i2c2 = domains(Resources.i2c2.gate)(AxiLite4I2c(Resources.i2c2.address))
-  val gtim2 = domains(Resources.gtim2.gate)(AxiLite4Gtim(Resources.gtim2.address, assumeSimultaneousAwW=true, withCascade=true))
-  val gtim3 = domains(Resources.gtim3.gate)(AxiLite4Gtim(Resources.gtim3.address, assumeSimultaneousAwW=true, withCascade=true))
+  val gtim2 = domains(Resources.gtim2.gate)(AxiLite4Gtim(Resources.gtim2.address, timerConfig, assumeSimultaneousAwW=true, withCascade=true))
+  val gtim3 = domains(Resources.gtim3.gate)(AxiLite4Gtim(Resources.gtim3.address, timerConfig, assumeSimultaneousAwW=true, withCascade=true))
   // Keep the MMIO interfaces on the system domain. Only RTC state and
   // backup data survive warm reset. The Frame provides no VBAT or PVD.
   val pwr = AxiLite4Pwr()
@@ -291,7 +293,10 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
       (19,Resources.usb,a.usb.io.axi)))
   // The unburster can consume a leaf response before the initiator accepts it.
   // Retain the addressed window through the upstream RLAST handshake as well.
-  val shared = fabric.port(mmio)
+  // Keep the wakeup bookkeeping and peripheral decoders on the same side of the slice.
+  val shared = if (pipelineMmio) fabric.port(mmio).pipelined(
+    ar = StreamPipe.FULL, aw = StreamPipe.FULL, w = StreamPipe.FULL,
+    r = StreamPipe.FULL, b = StreamPipe.FULL) else fabric.port(mmio)
   val readPending = RegInit(False)
   val readPage = RegNextWhen(shared.ar.addr(17 downto 12), shared.ar.fire) init 0
   when(shared.r.fire && shared.r.last) { readPending := False }
@@ -323,8 +328,8 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   require(peripherals.forall { case (base,_) => base % 4096 == 0 && base >= mmio.base && base <= mmio.end })
   // Share a single burst splitter. Downstream there are no IDs or burst lengths;
   // the Lite adapters at each leaf only translate channel fields, with no FIFOs.
-  val mmioR = Axi4Unburster(Axi4IdRemover(fabric.port(mmio).toReadOnly()), 1, 1)
-  val mmioW = Axi4Unburster(Axi4IdRemover(fabric.port(mmio).toWriteOnly()), 1, 1)
+  val mmioR = Axi4Unburster(Axi4IdRemover(shared.toReadOnly()), 1, 1)
+  val mmioW = Axi4Unburster(Axi4IdRemover(shared.toWriteOnly()), 1, 1)
   val windows = peripherals.map(p => SizeMapping(p._1, 0x1000))
   val liteReads = Axi4ReadOnlyDecoder(mmioR.config, windows, pendingMax = 1)
   val liteWrites = Axi4WriteOnlyDecoder(mmioW.config, windows, pendingMax = 1)
@@ -404,6 +409,20 @@ object GenerateSoc extends App {
 object GenerateMpw extends App {
   Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(100 MHz),
     targetDirectory = "target/mpw/rtl").generateVerilog(Soc(externalLsi = true, standalone = true))
+}
+
+object GenerateMpwPipelined extends App {
+  Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(100 MHz),
+    targetDirectory = "target/mpw-pipelined/rtl").generateVerilog(
+      Soc(externalLsi = true, standalone = true, pipelineMmio = true))
+}
+
+object GenerateMpwPwm extends App {
+  val cfg = Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(100 MHz))
+  cfg.copy(targetDirectory = "target/mpw-pwm/timer").generateVerilog(
+    AxiLite4Gtim(0, GtimConfig(registerPwmCompare = true), assumeSimultaneousAwW = true, withCascade = true))
+  cfg.copy(targetDirectory = "target/mpw-pwm/rtl").generateVerilog(
+    Soc(externalLsi = true, standalone = true, pipelineMmio = true, registerPwmCompare = true))
 }
 
 object GenerateMpc extends App {

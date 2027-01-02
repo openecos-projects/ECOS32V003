@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 top=$1; shift
 out=$PWD/Peripheral/spinal/target/mpw
 pdk=${ECC_PDK_ROOT:-$HOME/PDK/icsprout55-pdk}
-rtl=$out/rtl/Soc.v
+rtl=${MPW_SOC_RTL:-$out/rtl/Soc.v}
 rom=(Peripheral/spinal/target/boot/rom.v)
 if [[ ${MPW_LOGIC_BOOT:-0} == 1 ]]; then
   rtl=$PWD/Peripheral/spinal/target/logic-boot/rtl/Soc.v
