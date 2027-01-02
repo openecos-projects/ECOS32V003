@@ -1,0 +1,726 @@
+{
+  "scope": "Digital MPW simulation and pre-layout checks, no SDF or silicon measurements",
+  "tools": {
+    "spinalhdl": "1.15.0",
+    "sv2v": "0.0.13",
+    "gcc": "xPack 15.2.0-1",
+    "yosys": "0.72+141",
+    "opensta": "3.2.0",
+    "iverilog": "14.0 devel 6ec4c4148",
+    "ecc": "0.2.0a1",
+    "verilator_mpc": "5.050",
+    "verilator_sdk": "5.055 devel 908900765"
+  },
+  "sha256": {
+    "mpw/rtl/cpu.v": "ac77d69ebb3b20f7eefca3da8c0f9a57ee23643a501f8d95562ff33bee4c11fa",
+    "mpw/rtl/Soc.v": "36e9e57fa6fc9f0bf3123c72e51d68b8d5668dcc281dc2bcdad5a5d1462d165d",
+    "mpw-pwm/rtl/Soc.v": "28eb0f5c3f56024652c29edb52cf52d0b22fa21953371865a793f35088caf5e2",
+    "boot/rom.v": "c18b4a0a3ca638728d57eaafe1fe79191accad7dd348b9075aa84a86c580c863",
+    "mpw/rtl/ChipTop.sv": "413d1f28d4a128ec6e2665f06d9527e644f1cad6f8512621b6a9b819d772d981",
+    "mpw/rtl/ClockSystem.sv": "6beb7f7d039a36a372e6ed8c87a68a9893e6f4e386f62c70ed464c44e32d078d",
+    "mpw/rtl/PadRing.sv": "6e8c895ae21553765633ad0ad6d4a608783340d701f063ccd4b59a9696a0b2a9"
+  },
+  "formal": {
+    "mmio_guard": "PDR PASS, two cover witnesses",
+    "negative_control": "premature R release failed in BMC step 3",
+    "divider_reset": "valid output equivalence vs 76d2234, k-induction PASS",
+    "gtim_proven_points": 3217,
+    "gtim_unproven_points": 0
+  },
+  "divider": [
+    "PASS divider reset, signed/unsigned DIV/REM and flush checks=4136"
+  ],
+  "checks": {
+    "Atim": {
+      "exit": 0,
+      "pass_lines": 25,
+      "last": "PASS RTL vs mapped ports (2048 cycles)"
+    },
+    "Gtim": {
+      "exit": 0,
+      "pass_lines": 4,
+      "last": "PASS GTIM 100 MHz checks=10076"
+    },
+    "Crc": {
+      "exit": 0,
+      "pass_lines": 4,
+      "last": "PASS CRC half=5.00 checks=30514 vectors=2048"
+    },
+    "Dma": {
+      "exit": 0,
+      "pass_lines": 32,
+      "last": "PASS DMA checks=       2597 cycles=      26964"
+    },
+    "Event": {
+      "exit": 0,
+      "pass_lines": 4,
+      "last": "PASS Event Matrix half=5.00 checks=13632 routes=175"
+    },
+    "Rcc": {
+      "exit": 0,
+      "pass_lines": 3,
+      "last": "PASS RCC half=5.00 cycles=7104 checks=19150"
+    },
+    "Wwdg": {
+      "exit": 0,
+      "pass_lines": 4,
+      "last": "PASS WWDG half=5.00 checks=70789 cycles=70599"
+    },
+    "Exti": {
+      "exit": 0,
+      "pass_lines": 4,
+      "last": "PASS EXTI 100 MHz 11535 checks"
+    },
+    "SysControl": {
+      "exit": 0,
+      "pass_lines": 12,
+      "last": "PASS tb         100 MHz checks=125"
+    },
+    "Iwdg": {
+      "exit": 0,
+      "pass_lines": 4,
+      "last": "PASS IWDG half=5.00 checks=580 trips=11"
+    },
+    "Rtc": {
+      "exit": 0,
+      "pass_lines": 7,
+      "last": "PASS RTC 100 MHz ext=0 checks=302"
+    },
+    "Bkp": {
+      "exit": 0,
+      "pass_lines": 4,
+      "last": "PASS BKP 100 MHz 794 checks"
+    },
+    "Pwr": {
+      "exit": 0,
+      "pass_lines": 4,
+      "last": "PASS PWR 100 MHz 639 checks"
+    },
+    "Adc": {
+      "exit": 0,
+      "pass_lines": 4,
+      "last": "PASS ADC 100 MHz 402 checks 22 requests"
+    },
+    "Touch": {
+      "exit": 0,
+      "pass_lines": 4,
+      "last": "PASS Touch 100 MHz checks=498 requests=53"
+    },
+    "Usb": {
+      "exit": 0,
+      "pass_lines": 4,
+      "last": "PASS USB half=5.000 ns"
+    },
+    "expansion": {
+      "exit": 0,
+      "pass_lines": 46,
+      "last": "PASS event 101x7 100 MHz checks=11326"
+    },
+    "expansion-map": {
+      "exit": 0,
+      "pass_lines": 13,
+      "last": "PASS MUX40x99 100 MHz checks=28177"
+    },
+    "fabric": {
+      "exit": 0,
+      "pass_lines": 3,
+      "last": "PASS"
+    },
+    "sram": {
+      "exit": 0,
+      "pass_lines": 2,
+      "last": "PASS depth=3072 cycles=445440 reads=221184 masks=196608",
+      "detected_faults": 8
+    },
+    "pll": {
+      "exit": 0,
+      "pass_lines": 36,
+      "last": "PASS PLL_TOP regression"
+    },
+    "clock": {
+      "exit": 0,
+      "pass_lines": 3,
+      "last": "PASS 32 PLL phases, 64 reset releases, Gray wrap, stopped high/low and sticky fault"
+    },
+    "pads": {
+      "exit": 0,
+      "pass_lines": 1,
+      "last": "PASS CDG PDBSDU signals=46 checks=322 input/output/OE, open drain, contention"
+    },
+    "flash": {
+      "exit": 0,
+      "pass_lines": 16,
+      "last": "PASS MPW QE=1 RT=13000ps data_only=1"
+    },
+    "banks": {
+      "exit": 0,
+      "pass_lines": 6,
+      "last": "PASS SRAM 100 MHz words=3072 checks=9507 masks, alias guard, reset, queue and old-data hold"
+    },
+    "io": {
+      "exit": 0,
+      "pass_lines": 20,
+      "last": "PASS I2C checks=65971"
+    },
+    "frontends": {
+      "exit": 0,
+      "pass_lines": 6,
+      "last": "PASS 100 MHz ATIM->ADC10->DMA52 SRAM, injected conversion, Touch10 press/release, USB host OUT/IN and EP0 GET_DESCRIPTOR including status, IRQ28"
+    },
+    "watchdog": {
+      "exit": 0,
+      "pass_lines": 2,
+      "last": "PASS IWDG CPU DMA denied, feed, stop clock, cause bit 4, reset and XIP restart"
+    },
+    "mpc-check": {
+      "exit": 0,
+      "pass_lines": 7,
+      "last": "PASS Frame slot import aae7ce12d3204d42811c8ba1087d6598-596ea04d36982fc0.tar"
+    },
+    "backup": {
+      "exit": 0,
+      "pass_lines": 6,
+      "last": "PASS 100 MHz retained RTC/BKP, DBP, DMA denial, alarm pin, PLIC28, TAMPER, BDRST, stopped-clock pulses=0"
+    },
+    "channels": {
+      "exit": 0,
+      "pass_lines": 2,
+      "last": "PASS 100 MHz MacroTop GPIO0..39 pin walk, RCC upper gates, DMA 32..51, GTIM2/3 matrix, SPI1 to SPI2 and I2C stretch isolation"
+    },
+    "nor": {
+      "exit": 0,
+      "pass_lines": 13,
+      "last": "PASS 100 MHz: UART -> SRAM -> NOR erase/program/verify -> reset -> XIP GPIO"
+    },
+    "rom": {
+      "exit": 0,
+      "pass_lines": 5,
+      "last": "PASS UART ISP 100 MHz, no flash, BOOT0 lock, CRC, SRAM execution"
+    },
+    "isolation": {
+      "exit": 0,
+      "pass_lines": 2,
+      "last": "PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart"
+    },
+    "loader": {
+      "exit": 0,
+      "pass_lines": 3,
+      "last": "PASS 50 MHz / 5 Mbaud DMA Flash -> XIP"
+    },
+    "logic-boot": {
+      "exit": 0,
+      "pass_lines": 7,
+      "last": "PASS logic ROM UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K PLL=0"
+    },
+    "logic-pll": {
+      "exit": 0,
+      "pass_lines": 1,
+      "last": "PASS logic ROM UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K PLL=1"
+    },
+    "logic-march": {
+      "exit": 0,
+      "pass_lines": 2,
+      "last": "PASS ChipTop PLL=1 Darch March C- SRAM0=2048 SRAM1=3072 words, byte/halfword masks at bank boundary"
+    }
+  },
+  "clock": [
+    "PASS bypass, delayed startup, reset, missing/stuck clocks, slow/fast and POR recovery",
+    "PASS official PLL_TOP startup, power loss and POR recovery",
+    "PASS 32 PLL phases, 64 reset releases, Gray wrap, stopped high/low and sticky fault"
+  ],
+  "atim_slack_ns": {
+    "ss_setup": 0.506,
+    "ff_hold": 0.015
+  },
+  "soc": {
+    "base": [
+      {
+        "top": "Soc",
+        "mhz": 100,
+        "cycles": 113867,
+        "snapshot_cycles": 5,
+        "dma_words": 64
+      },
+      {
+        "top": "SocWithMaster",
+        "mhz": 100,
+        "cycles": 55578,
+        "burst_pairs": 1499,
+        "seed": "ec053100",
+        "b_last": false,
+        "amo_vectors": 144
+      },
+      {
+        "top": "SocWriteStall",
+        "mhz": 100,
+        "cycles": 113867,
+        "snapshot_cycles": 5,
+        "dma_words": 64
+      },
+      {
+        "top": "Soc",
+        "mhz": 50,
+        "cycles": 103244,
+        "snapshot_cycles": 5,
+        "dma_words": 64
+      },
+      {
+        "top": "SocWithMaster",
+        "mhz": 50,
+        "cycles": 50544,
+        "burst_pairs": 1363,
+        "seed": "0ec05350",
+        "b_last": false,
+        "amo_vectors": 144
+      },
+      {
+        "top": "Soc",
+        "mhz": 80,
+        "cycles": 109485,
+        "snapshot_cycles": 5,
+        "dma_words": 64
+      },
+      {
+        "top": "SocWithMaster",
+        "mhz": 80,
+        "cycles": 53315,
+        "burst_pairs": 1437,
+        "seed": "0ec05380",
+        "b_last": true,
+        "amo_vectors": 144
+      }
+    ],
+    "timing": [
+      {
+        "top": "Soc",
+        "mhz": 100,
+        "cycles": 116375,
+        "snapshot_cycles": 6,
+        "dma_words": 64
+      },
+      {
+        "top": "SocWithMaster",
+        "mhz": 100,
+        "cycles": 56503,
+        "burst_pairs": 1411,
+        "seed": "ec053100",
+        "b_last": false,
+        "amo_vectors": 144
+      },
+      {
+        "top": "SocWriteStall",
+        "mhz": 100,
+        "cycles": 116375,
+        "snapshot_cycles": 6,
+        "dma_words": 64
+      },
+      {
+        "top": "Soc",
+        "mhz": 50,
+        "cycles": 105871,
+        "snapshot_cycles": 6,
+        "dma_words": 64
+      },
+      {
+        "top": "SocWithMaster",
+        "mhz": 50,
+        "cycles": 51582,
+        "burst_pairs": 1287,
+        "seed": "0ec05350",
+        "b_last": false,
+        "amo_vectors": 144
+      },
+      {
+        "top": "Soc",
+        "mhz": 80,
+        "cycles": 112118,
+        "snapshot_cycles": 6,
+        "dma_words": 64
+      },
+      {
+        "top": "SocWithMaster",
+        "mhz": 80,
+        "cycles": 54485,
+        "burst_pairs": 1360,
+        "seed": "0ec05380",
+        "b_last": true,
+        "amo_vectors": 144
+      }
+    ]
+  },
+  "extra_mmio": {
+    "clock_mhz": 100,
+    "variants": [
+      "base",
+      "timing"
+    ],
+    "seed_first": "e3200001",
+    "seed_last": "e3200018",
+    "runs": 48,
+    "burst_pairs": 6144
+  },
+  "mpw": {
+    "new-base-board-0": [
+      "PASS MPW PLL=0 100MHz boots=3 GPIO40 SRAM0/1 XIP 13ns 25/50MHz safe=5558 fast=302 NRST TAMPER IWDG isolation",
+      "PASS SRAM probe detected wrong NOR data, restored 25 MHz before returning to XIP"
+    ],
+    "new-base-board-1": [
+      "PASS MPW PLL=1 100MHz boots=3 GPIO40 SRAM0/1 XIP 13ns 25/50MHz safe=10305 fast=303 NRST TAMPER IWDG isolation",
+      "PASS SRAM probe detected wrong NOR data, restored 25 MHz before returning to XIP"
+    ],
+    "new-default-isp-0": [
+      "PASS MPW UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K PLL=0"
+    ],
+    "new-default-isp-1": [
+      "PASS MPW UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K PLL=1"
+    ],
+    "new-board-0": [
+      "PASS MPW PLL=0 100MHz boots=3 GPIO40 SRAM0/1 XIP 13ns 25/50MHz safe=5558 fast=302 NRST TAMPER IWDG isolation",
+      "PASS SRAM probe detected wrong NOR data, restored 25 MHz before returning to XIP"
+    ],
+    "new-board-1": [
+      "PASS MPW PLL=1 100MHz boots=3 GPIO40 SRAM0/1 XIP 13ns 25/50MHz safe=10305 fast=302 NRST TAMPER IWDG isolation",
+      "PASS SRAM probe detected wrong NOR data, restored 25 MHz before returning to XIP"
+    ],
+    "new-isp-0": [
+      "PASS MPW UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K PLL=0"
+    ],
+    "new-isp-1": [
+      "PASS MPW UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K PLL=1"
+    ],
+    "new-march-0": [
+      "PASS ChipTop PLL=0 Darch March C- SRAM0=2048 SRAM1=3072 words, byte/halfword masks at bank boundary"
+    ],
+    "new-march-1": [
+      "PASS ChipTop PLL=1 Darch March C- SRAM0=2048 SRAM1=3072 words, byte/halfword masks at bank boundary"
+    ]
+  },
+  "sdk_base": {
+    "sources": {
+      "Soc.v": "36e9e57fa6fc9f0bf3123c72e51d68b8d5668dcc281dc2bcdad5a5d1462d165d",
+      "cpu.v": "ac77d69ebb3b20f7eefca3da8c0f9a57ee23643a501f8d95562ff33bee4c11fa",
+      "rom.v": "c18b4a0a3ca638728d57eaafe1fe79191accad7dd348b9075aa84a86c580c863",
+      "icg.v": "45c2a1215c5eeb3717fede7e6e6559368be782b22d235cf7501ad77c5473995b",
+      "ram.sv": "ca7e3b154a92ccbe0105c5b487e3edf929dfd2ffde1d777d00799b2bf01232b4",
+      "sim.cpp": "64ced47cb15d258b9c0d867a110d104de7df2318422605335727964033f58c32"
+    },
+    "passed": [
+      {
+        "example": "hello",
+        "profile": "flash_xip",
+        "sha256": "a7b8f2e10d72830cb6b04e9b8266b8d4d4142ccc486f53b82cf6a9cf7c10e1cb",
+        "cycles": 442424
+      },
+      {
+        "example": "test-smoke",
+        "profile": "flash_xip",
+        "sha256": "103269cff91392b911e2ed73bf09f1d8db782d63d2d7a5b8e12c402628fcc67c",
+        "cycles": 1164304
+      },
+      {
+        "example": "validate-gpio",
+        "profile": "flash_xip",
+        "sha256": "75afe5bbf590089ca19318c1246aba6bba7ccb70dd8c47e2707a5c7d43e19067",
+        "cycles": 2959524
+      },
+      {
+        "example": "validate-ecos32v003",
+        "profile": "flash_xip",
+        "sha256": "bf659092692bfba46faaa3d8f610ca5680f38abfa31c0b9013704f24654662b5",
+        "cycles": 3495511
+      },
+      {
+        "example": "spi-loopback",
+        "profile": "flash_xip",
+        "sha256": "201e2d3a0ec34d4ed3480fa9c8d92734175dbd63881be979523f5b6653478415",
+        "cycles": 757837
+      },
+      {
+        "example": "pwm-basic",
+        "profile": "flash_xip",
+        "sha256": "e0d3f74e5b7aba9c2134e211b4a8619f58349ca099a11fc9d0a11d59ec69ce3f",
+        "cycles": 1532484
+      },
+      {
+        "example": "crc-compute",
+        "profile": "flash_xip",
+        "sha256": "065420e9a4640193468b96309709e1a48b788c900041928e2652ae5b0bfc3f84",
+        "cycles": 718861
+      },
+      {
+        "example": "backup-registers",
+        "profile": "flash_xip",
+        "sha256": "93725b9aab09744ebfb7f5bb7a3382df653c5a4d07b0ddc78040352b7d96b2db",
+        "cycles": 542921
+      },
+      {
+        "example": "i2c-at24c64",
+        "profile": "flash_xip",
+        "sha256": "4e89c656a67951151b71bdbf088bae7f41d7b9a69eb5fa6247d6ff6ee6516f8f",
+        "cycles": 5797817
+      }
+    ]
+  },
+  "sdk_timing": {
+    "sources": {
+      "Soc.v": "28eb0f5c3f56024652c29edb52cf52d0b22fa21953371865a793f35088caf5e2",
+      "cpu.v": "ac77d69ebb3b20f7eefca3da8c0f9a57ee23643a501f8d95562ff33bee4c11fa",
+      "rom.v": "c18b4a0a3ca638728d57eaafe1fe79191accad7dd348b9075aa84a86c580c863",
+      "icg.v": "45c2a1215c5eeb3717fede7e6e6559368be782b22d235cf7501ad77c5473995b",
+      "ram.sv": "ca7e3b154a92ccbe0105c5b487e3edf929dfd2ffde1d777d00799b2bf01232b4",
+      "sim.cpp": "64ced47cb15d258b9c0d867a110d104de7df2318422605335727964033f58c32"
+    },
+    "passed": [
+      {
+        "example": "hello",
+        "profile": "flash_xip",
+        "sha256": "a7b8f2e10d72830cb6b04e9b8266b8d4d4142ccc486f53b82cf6a9cf7c10e1cb",
+        "cycles": 442425
+      },
+      {
+        "example": "test-smoke",
+        "profile": "flash_xip",
+        "sha256": "103269cff91392b911e2ed73bf09f1d8db782d63d2d7a5b8e12c402628fcc67c",
+        "cycles": 1164305
+      },
+      {
+        "example": "validate-gpio",
+        "profile": "flash_xip",
+        "sha256": "75afe5bbf590089ca19318c1246aba6bba7ccb70dd8c47e2707a5c7d43e19067",
+        "cycles": 2959525
+      },
+      {
+        "example": "validate-ecos32v003",
+        "profile": "flash_xip",
+        "sha256": "bf659092692bfba46faaa3d8f610ca5680f38abfa31c0b9013704f24654662b5",
+        "cycles": 3495512
+      },
+      {
+        "example": "spi-loopback",
+        "profile": "flash_xip",
+        "sha256": "201e2d3a0ec34d4ed3480fa9c8d92734175dbd63881be979523f5b6653478415",
+        "cycles": 757838
+      },
+      {
+        "example": "pwm-basic",
+        "profile": "flash_xip",
+        "sha256": "e0d3f74e5b7aba9c2134e211b4a8619f58349ca099a11fc9d0a11d59ec69ce3f",
+        "cycles": 1532485
+      },
+      {
+        "example": "crc-compute",
+        "profile": "flash_xip",
+        "sha256": "065420e9a4640193468b96309709e1a48b788c900041928e2652ae5b0bfc3f84",
+        "cycles": 718862
+      },
+      {
+        "example": "archinfo-chip-id",
+        "profile": "flash_xip",
+        "sha256": "c0a9842ea2e33c2bd48a075b7ebbab3b3d9ea726c345652a6a33b280119aeae7",
+        "cycles": 648244
+      },
+      {
+        "example": "backup-registers",
+        "profile": "flash_xip",
+        "sha256": "93725b9aab09744ebfb7f5bb7a3382df653c5a4d07b0ddc78040352b7d96b2db",
+        "cycles": 542922
+      },
+      {
+        "example": "rcu-status",
+        "profile": "flash_xip",
+        "sha256": "919613b020fbe1e79fc49797d551d1b548aeb866c00508e5d3aed9c011909c97",
+        "cycles": 884960
+      },
+      {
+        "example": "clint-clock",
+        "profile": "flash_xip",
+        "sha256": "a2d83310ceb88f5477670b3358ffd68fc8fd6ffc366b51623b2eb735d2119024",
+        "cycles": 792928
+      },
+      {
+        "example": "power-status",
+        "profile": "flash_xip",
+        "sha256": "7128a9e485a43daaa7f8e0b5801ff17c232d4bfafb45d4db36c61a3b567266a5",
+        "cycles": 617690
+      },
+      {
+        "example": "systick-heartbeat",
+        "profile": "flash_xip",
+        "sha256": "508bdb8d448cc6d31148067c26376264d632a82acbf75147213617824da936f6",
+        "cycles": 1555030
+      },
+      {
+        "example": "plic",
+        "profile": "flash_xip",
+        "sha256": "5a0e96b8954ab933758ef8bcca864e18141ea2645f5a1a58ebcc42b029eb4fcb",
+        "cycles": 723616
+      },
+      {
+        "example": "i2c-scan",
+        "profile": "flash_xip",
+        "sha256": "6de6ad27e42af719b1d768bb6f71f47f55c4b7cf824ca3c560a2db61d6c73892",
+        "cycles": 8337144
+      },
+      {
+        "example": "i2c-at24c64",
+        "profile": "flash_xip",
+        "sha256": "4e89c656a67951151b71bdbf088bae7f41d7b9a69eb5fa6247d6ff6ee6516f8f",
+        "cycles": 5797818
+      },
+      {
+        "example": "validate-uart-echo",
+        "profile": "flash_xip",
+        "sha256": "10503556534d34ae773661b1306ba8660746c8ab419bf18638716b0bddc48b91",
+        "cycles": 75673107
+      },
+      {
+        "example": "rtc-counter",
+        "profile": "flash_xip",
+        "sha256": "028fc4b209ff2b60be505e3a257984d31ede46c521d95ad3b863efb235bd8abd",
+        "cycles": 100609937
+      },
+      {
+        "example": "validate-ecos32v003",
+        "profile": "sram",
+        "sha256": "7ee6b65cb18f4467ee0225f95b0cc46270cc354a09ee7aea42eddc26c945a2b3",
+        "cycles": 149501243
+      },
+      {
+        "example": "validate-gpio-irq",
+        "profile": "sram",
+        "sha256": "610a9af76b83610458fdc67797c3bc045178bc43f2cb60a664e2282d77a18c2d",
+        "cycles": 114863802
+      },
+      {
+        "example": "validate-uart-echo",
+        "profile": "sram",
+        "sha256": "0c69a43fe370965598cf94dda95b7f1fa6b848413272d3f67f69348db9e88ba9",
+        "cycles": 132816038
+      }
+    ]
+  },
+  "synthesis": {
+    "variant": "GenerateMpwPwm",
+    "step": {
+      "run": {
+        "state": "Success",
+        "runtime_seconds": 527.309,
+        "peak_memory_mb": 5973.02
+      },
+      "constraints": {
+        "sdc": {
+          "availability": "available",
+          "sha256": "1b841751a35b77e8f142b99972c94c67dda0494d405e7c58dbd66f8ddc83ef86",
+          "size_bytes": 3435,
+          "target_frequency_mhz": 100.0
+        }
+      }
+    },
+    "netlist_sha256": "7f89e5ae20234af6221b12b3f2b406bf7d5cc98301322719ad802b758de0de61",
+    "sim_netlist_sha256": "9a7ac3797ed4dbe539f1a2ada676685d959930325d862a1d6632757d57222e42",
+    "structural_problems": 0,
+    "cells": 127607,
+    "zero_delay_gate": [
+      "PASS mapped ChipTop PLL=0 GPIO40 SRAM0/1 XIP 13ns 25/50MHz and NRST isolation",
+      "PASS mapped ChipTop PLL=1 GPIO40 SRAM0/1 XIP 13ns 25/50MHz and NRST isolation"
+    ],
+    "post_synthesis": {
+      "path_groups": [
+        {
+          "name": "ext",
+          "setup": {
+            "wns": -1.875,
+            "tns": -74.6,
+            "nvp": 46,
+            "frequency_mhz": 84
+          },
+          "hold": {
+            "wns": -0.419,
+            "tns": -44.2,
+            "nvp": 155
+          }
+        },
+        {
+          "name": "**async_default**",
+          "setup": {
+            "wns": 3.707,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 159
+          },
+          "hold": {
+            "wns": 0.021,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        {
+          "name": "slow",
+          "setup": {
+            "wns": 7.608,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 418
+          },
+          "hold": {
+            "wns": 0.083,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        {
+          "name": "pll",
+          "setup": {
+            "wns": 8.256,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 573
+          },
+          "hold": {
+            "wns": 0.083,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        }
+      ],
+      "summary": {
+        "setup": {
+          "wns": -1.875,
+          "tns": -74.6,
+          "nvp": 46,
+          "frequency_mhz": 84
+        },
+        "hold": {
+          "wns": -0.419,
+          "tns": -44.2,
+          "nvp": 155
+        }
+      },
+      "design_statistics": {
+        "cap": 23,
+        "fanout": 128,
+        "tran": 6388,
+        "tdrc": 6539,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "cella": 810093,
+        "bufs": null,
+        "leafs_k": 127,
+        "tnets_k": null,
+        "ctbuf": null,
+        "regs": null
+      }
+    },
+    "lec": {
+      "status": "incomplete",
+      "proven": false,
+      "verdict": null,
+      "gate_sha256": "7f89e5ae20234af6221b12b3f2b406bf7d5cc98301322719ad802b758de0de61"
+    },
+    "kepler_unsupported_elements": 19,
+    "normalized_diagnostic": {
+      "outputs_compared": 0,
+      "bidirectional_outputs": 46
+    }
+  }
+}

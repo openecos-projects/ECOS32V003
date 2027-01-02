@@ -1,0 +1,48 @@
+SDC SHA-256 205ac14a9f4577e867822424cd4b334ace6a90c6335a986cabc703d252d67cd5
+raw Yosys 0.72+141 (git sha1 af1f8ac0d, Release, Clang /usr/bin/clang++ 21.1.8)
+metric                               with        without          delta
+area_um2                      364936.2855    355253.7255     -9682.5600
+standard_cells                 68216.0000     64446.0000     -3770.0000
+setup_ns                          -0.1350        -0.1720        -0.0370
+hold_ns                           -0.4190        -0.4190        +0.0000
+electrical_violations           4526.0000      4292.0000      -234.0000
+internal_uW                      740.8266       652.9302       -87.8964
+switching_uW                      54.2063        52.8940        -1.3123
+leakage_uW                       412.6333       396.3213       -16.3120
+total_uW                        1207.6662      1102.1455      -105.5207
+fixed Yosys 0.72+141 (git sha1 af1f8ac0d, Release, Clang /usr/bin/clang++ 21.1.8)
+metric                               with        without          delta
+area_um2                      383209.8855    372872.4854    -10337.4000
+standard_cells                 71465.0000     67614.0000     -3851.0000
+setup_ns                           0.1680         0.1680        +0.0000
+hold_ns                            0.1230         0.1190        -0.0040
+electrical_violations              0.0000         0.0000        +0.0000
+internal_uW                      957.6820       850.2476      -107.4344
+switching_uW                     234.7743       216.8372       -17.9371
+leakage_uW                       479.7873       460.7566       -19.0307
+total_uW                        1672.2436      1527.8414      -144.4022
+Identical firmware results for both configurations
+Running Soc at 50 MHz
+M2M first AR to last B inclusive: 637 clocks for 256 bytes
+PASS uncached XIP: AR=5091 repeated=2054 discarded=797 AR-to-R=1..1592 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=70827
+Running Soc at 80 MHz
+M2M first AR to last B inclusive: 637 clocks for 256 bytes
+PASS uncached XIP: AR=5093 repeated=2052 discarded=801 AR-to-R=1..2495 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=75302
+Running Soc at 100 MHz
+M2M first AR to last B inclusive: 637 clocks for 256 bytes
+PASS uncached XIP: AR=5083 repeated=2043 discarded=800 AR-to-R=1..3098 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=78356
+Running SocWithMaster at 50 MHz
+PASS uncached XIP: AR=1909 repeated=580 discarded=255 AR-to-R=1..1592 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=24735
+PASS dual host: 916 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 80 MHz
+PASS uncached XIP: AR=1925 repeated=588 discarded=263 AR-to-R=1..2495 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=26271
+PASS dual host: 973 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 100 MHz
+PASS uncached XIP: AR=1933 repeated=592 discarded=267 AR-to-R=1..3098 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=27348
+PASS dual host: 1013 concurrent burst pairs, 5120 words, strobes, holes, SLVERR

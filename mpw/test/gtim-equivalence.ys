@@ -1,0 +1,21 @@
+read_verilog target/gtim/100/AxiLite4Gtim.v
+setattr -unset keep_hierarchy */c:*
+prep -top AxiLite4Gtim -flatten
+memory_map
+async2sync
+opt_clean
+rename AxiLite4Gtim original
+design -stash old
+read_verilog target/mpw-pwm/timer/AxiLite4Gtim.v
+setattr -unset keep_hierarchy */c:*
+prep -top AxiLite4Gtim -flatten
+memory_map
+async2sync
+opt_clean
+rename AxiLite4Gtim trial
+design -copy-from old original
+equiv_make original trial equiv
+hierarchy -top equiv
+equiv_simple -seq 2
+equiv_induct -seq 3
+equiv_status -assert

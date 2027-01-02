@@ -1,0 +1,17 @@
+{
+ "source_def_sha256": "e818987f6cf42151c99bafba9cde484fd0473121f0baed6508e88bc0423a41a2",
+ "masters": {
+  "soc.ioMux.bus_reg_snapshot_3__reg_p_D_BUFX6_9TLVT_Y_A_AO21X1_9TLVT_Y_B0_OAI211X0P5_9TSVT_Y_C0_OA211X0P5_9TSVT_Y_B0_OAI32X0P5_9TSVT_Y_A1_NAND4X0P5_9TSVT_Y": [
+   "NAND4X0P5_9TSVT",
+   "NAND4X0P5_9TLVT"
+  ],
+  "soc.bkp.axi_r_payload_data_14__AOI22X0P5_9TSVT_B1_Y_NAND3X0P5_9TSVT_A_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X0P5_9TLVT"
+  ],
+  "soc.gtim3._zz_dmaCapture_1__reg_p": [
+   "DFFRNQX1_9THVT",
+   "DFFRNQX1_9TLVT"
+  ]
+ }
+}

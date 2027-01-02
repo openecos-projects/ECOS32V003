@@ -153,6 +153,9 @@ module darch_div
             m_cnt <= '0;
             m_ready <= 1'b0;
             m_p <= '0;
+            // The idle remainder adder still sees this operand. Keep its
+            // output defined before the first divide, including after flush.
+            m_d_shft <= '0;
         end
         else begin
             case (m_stat)

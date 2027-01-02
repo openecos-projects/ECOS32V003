@@ -1,0 +1,423 @@
+{
+ "source_def_sha256": "54980947e28ece7f6c5a9858c71a1a05614a81488beaa95efaf0e4cfb02d33c1",
+ "masters": {
+  "brake_CLKMX2X0P5_9TSVT_S": [
+   "CLKMX2X4_9TLVT",
+   "CLKMX2X8_9TLVT"
+  ],
+  "buffer_coord7767": [
+   "CLKBUFX10_9TSVT",
+   "BUFX24_9TLVT"
+  ],
+  "buffer_coord8076": [
+   "DEL2X1_9TLVT",
+   "DEL2X4_9TLVT"
+  ],
+  "dout_17__BUFX6_9TLVT_Y_A_AOI211X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y_B_OAI32X0P5_9TSVT_Y_B0_OA31X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y_C0_CLKNAND2X0P5_9TSVT_Y_B_BUFX1_9TLVT_A": [
+   "BUFX2_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "dout_23__BUFX6_9TLVT_Y": [
+   "BUFX24_9TLVT",
+   "CLKBUFX24_9TLVT"
+  ],
+  "dout_26__BUFX6_9TLVT_Y_A_AOI211X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y_A_AOI211X0P5_9TSVT_Y_B0_OA211X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y_A1_NOR2X0P5_9TSVT_Y_B_OA211X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_CLKAND2X0P5_9TSVT_Y": [
+   "AND2X4_9TLVT",
+   "AND2X8_9TLVT"
+  ],
+  "dout_28__BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_NOR2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X2_9TLVT",
+   "AOI211X1_9TLVT"
+  ],
+  "dout_29__BUFX6_9TLVT_Y_A_OA211X1_9TLVT_Y_B0_NAND2BX0P5_9TSVT_Y_B_OAI32X0P5_9TSVT_Y": [
+   "OAI32X2_9TLVT",
+   "OAI32X4_9TLVT"
+  ],
+  "dout_29__BUFX6_9TLVT_Y_A_OA211X1_9TLVT_Y_B0_NAND2BX0P5_9TSVT_Y_B_OAI32X0P5_9TSVT_Y_A2_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X0P5_9TLVT"
+  ],
+  "dout_2__BUFX6_9TLVT_Y_A_AOI211X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y_A_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TLVT",
+   "AOI211X1_9TLVT"
+  ],
+  "dout_2__BUFX6_9TLVT_Y_A_AOI211X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y_A_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X1_9TLVT"
+  ],
+  "dout_2__BUFX6_9TLVT_Y_A_AOI211X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y_A_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TLVT",
+   "OAI21X2_9TLVT"
+  ],
+  "dout_31__BUFX6_9TLVT_Y_A_AOI211X1_9TLVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X4_9TLVT",
+   "OAI21X2_9TLVT"
+  ],
+  "dout_31__BUFX6_9TLVT_Y_A_AOI211X1_9TLVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI221X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X6_9TLVT",
+   "CLKNAND2X8_9TLVT"
+  ],
+  "dout_32__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A0_AO211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI221X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "NAND2X4_9TLVT",
+   "NAND2X6_9TLVT"
+  ],
+  "dout_34__BUFX6_9TLVT_Y_A_OA221X1_9TLVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X2_9TLVT",
+   "AOI32X4_9TLVT"
+  ],
+  "dout_34__BUFX6_9TLVT_Y_A_OA221X1_9TLVT_Y_A1_AOI32X0P5_9TSVT_Y_A1_OAI211X0P5_9TSVT_Y": [
+   "OAI211X2_9TLVT",
+   "OAI211X1_9TLVT"
+  ],
+  "dout_34__BUFX6_9TLVT_Y_A_OA221X1_9TLVT_Y_A1_AOI32X0P5_9TSVT_Y_A1_OAI211X0P5_9TSVT_Y_A1_OAI31X0P5_9TSVT_Y": [
+   "OAI31X1_9TLVT",
+   "OAI31X2_9TLVT"
+  ],
+  "dout_34__BUFX6_9TLVT_Y_A_OA221X1_9TLVT_Y_A1_AOI32X0P5_9TSVT_Y_B1_OA31X0P5_9TSVT_Y": [
+   "OA31X0P5_9TLVT",
+   "OA31X1_9TLVT"
+  ],
+  "dout_35__BUFX6_9TLVT_Y_A_AOI211X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X4_9TLVT",
+   "CLKNAND2X6_9TLVT"
+  ],
+  "dout_36__BUFX6_9TLVT_Y_A_AOI211X1_9TLVT_Y_A1_OA31X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y": [
+   "AOI31X0P5_9TLVT",
+   "AOI31X1_9TLVT"
+  ],
+  "dout_36__BUFX6_9TLVT_Y_A_AOI211X1_9TLVT_Y_A1_OA31X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X2_9TLVT",
+   "CLKNAND2X1_9TLVT"
+  ],
+  "dout_37__BUFX6_9TLVT_Y_A_OA211X1_9TLVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X2_9TLVT",
+   "AOI32X1_9TLVT"
+  ],
+  "dout_39__BUFX6_9TLVT_Y_A_AOI211X1_9TLVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI31X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_A1_MOAI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X4_9TLVT",
+   "CLKNAND2X6_9TLVT"
+  ],
+  "outputs.oe_35__BUFX5_9TLVT_Y_A_NOR3X1_9TLVT_Y_C_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_C0_AOI21X0P5_9TSVT_Y_A0_OAI211X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X2_9TLVT",
+   "AOI22X4_9TLVT"
+  ],
+  "outputs.oe_39__BUFX5_9TLVT_Y_A_NOR3X1_9TLVT_Y_C_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TLVT",
+   "AOI22X1_9TLVT"
+  ],
+  "outputs.oe_39__BUFX5_9TLVT_Y_A_NOR3X1_9TLVT_Y_C_AOI22X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y": [
+   "OAI211X4_9TLVT",
+   "OAI211X2_9TLVT"
+  ],
+  "outputs.oe_3__BUFX5_9TLVT_Y_A_NOR3X1_9TLVT_Y_C_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AO31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_OAI32X0P5_9TSVT_Y_B1_CLKNAND2X0P5_9TSVT_Y_B_OAI211X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X2_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "rebuffer2326": [
+   "BUFX16_9TLVT",
+   "BUFX8_9TLVT"
+  ],
+  "rebuffer2376": [
+   "BUFX24_9TLVT",
+   "BUFX12_9TLVT"
+  ],
+  "rebuffer2396": [
+   "BUFX1_9TLVT",
+   "BUFX2_9TLVT"
+  ],
+  "rebuffer2423": [
+   "BUFX16_9TLVT",
+   "BUFX12_9TLVT"
+  ],
+  "soc.atim.bus_words_17_11__NAND2BX0P5_9TSVT_AN": [
+   "NAND2BX4_9TLVT",
+   "NAND2BX8_9TLVT"
+  ],
+  "soc.atim.core_brk_hold_NOR2X0P5_9TSVT_A_Y_CLKAND2X0P5_9TSVT_B": [
+   "AND2X2_9TLVT",
+   "AND2X8_9TLVT"
+  ],
+  "soc.gpioB.bus_core_drain_14__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.gpioB.bus_core_drain_2__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.gpioC.bus_core_output_1__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.gpioC.bus_core_output_6__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX1_9TLVT"
+  ],
+  "soc.gpioCtrl.bus_core_drain_0__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.gpioCtrl.bus_core_drain_1__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.gpioCtrl.bus_core_drain_5__reg_p": [
+   "DFFRNQX0P5_9THVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.gpioCtrl.bus_core_drain_7__NAND2BX0P5_9TSVT_AN": [
+   "NAND2BX1_9THVT",
+   "NAND2BX0P5_9TLVT"
+  ],
+  "soc.gpioCtrl.bus_core_output_13__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.gpioCtrl.bus_core_output_7__reg_p": [
+   "DFFRNQX0P5_9THVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.gtim2._zz__zz_bus_core_driver_filtered_4_7__BUFX1_9TLVT_A": [
+   "BUFX8_9TLVT",
+   "BUFX16_9TLVT"
+  ],
+  "soc.gtim2._zz_when_Driver_l211_2_NOR2X0P5_9TSVT_B_Y_OAI31X0P5_9TSVT_A2_Y_AOI22X0P5_9TSVT_B0_A1_MOAI22X0P5_9TSVT_Y": [
+   "MOAI22X1_9TLVT",
+   "MOAI22X4_9TLVT"
+  ],
+  "soc.gtim2.bus_core_driver_slaveReset_AO21X0P5_9TSVT_B0_A0_NAND2X1_9TLVT_B_A_BUFX1_9TLVT_Y": [
+   "GBUFX1_9TLVT",
+   "BUFX2_9TLVT"
+  ],
+  "soc.gtim3._zz__zz_bus_core_driver_filtered_4_4__reg_p": [
+   "DFFRNQX1_9TLVT",
+   "DFFRNQX2_9TLVT"
+  ],
+  "soc.gtim3._zz__zz_bus_core_driver_filtered_6__BUFX1_9TLVT_A": [
+   "BUFX2_9TLVT",
+   "BUFX6_9TLVT"
+  ],
+  "soc.gtim3._zz__zz_bus_core_driver_filtered_6__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX1_9TLVT"
+  ],
+  "soc.gtim3._zz_when_Driver_l216_reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.ioMux.bus_core_bad_$_OR__B_Y_BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.ioMux.bus_core_bad_$_OR__B_Y_BUFX6_9TLVT_Y_A_NAND3X1_9TSVT_Y": [
+   "NAND3X1_9TSVT",
+   "NAND3X4_9TLVT"
+  ],
+  "soc.ioMux.bus_core_bad_$_OR__B_Y_BUFX6_9TLVT_Y_A_NAND3X1_9TSVT_Y_C_OAI31X0P5_9TSVT_Y": [
+   "GOAI31X1_9TSVT",
+   "OAI31X4_9TLVT"
+  ],
+  "soc.ioMux.bus_core_bad_$_OR__B_Y_BUFX6_9TLVT_Y_A_NAND3X1_9TSVT_Y_C_OAI31X0P5_9TSVT_Y_A0_OR4X0P5_9TSVT_Y": [
+   "OR4X0P5_9TSVT",
+   "OR4X4_9TLVT"
+  ],
+  "soc.ioMux.bus_core_bad_$_OR__B_Y_BUFX6_9TLVT_Y_A_NAND3X1_9TSVT_Y_C_OAI31X0P5_9TSVT_Y_A0_OR4X0P5_9TSVT_Y_C_NAND4X0P5_9TSVT_Y": [
+   "NAND4X0P5_9TSVT",
+   "NAND4X2_9TLVT"
+  ],
+  "soc.ioMux.bus_core_inputs_68_4__reg_p_D_BUFX6_9TLVT_Y_A_MAOI22X1_9TLVT_Y_B0_AOI21X0P5_9TSVT_Y_A1_AOI221X0P5_9TSVT_Y": [
+   "AOI221X2_9THVT",
+   "AOI221X2_9TLVT"
+  ],
+  "soc.ioMux.bus_core_inputs_68_4__reg_p_D_BUFX6_9TLVT_Y_A_MAOI22X1_9TLVT_Y_B0_AOI21X0P5_9TSVT_Y_A1_AOI221X0P5_9TSVT_Y_B0_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.ioMux.bus_core_outputs_3_regNextWhen_1__reg_p": [
+   "DFFSNQX1_9TSVT",
+   "DFFSNQX1_9TLVT"
+  ],
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y": [
+   "OAI22X1_9TLVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9THVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X1_9THVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX0P5_9TLVT"
+  ],
+  "soc.spi._zz_when_Driver_l74_reg_p": [
+   "DFFRNQX1_9TLVT",
+   "DFFRNQX2_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y": [
+   "AOI21BBX4_9TLVT",
+   "AOI21BBX2_9TLVT"
+  ],
+  "soc.spi.bus_core_ctrl_0__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.spi.bus_core_driver_automaticSelect_CLKMX2X0P5_9TSVT_B": [
+   "MX2X2_9TLVT",
+   "MX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_driver_automaticSelect_reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.spi.bus_core_driver_launched_NAND2BX0P5_9TSVT_AN_Y_OA211X0P5_9TSVT_B0_Y_BUFX1_9TLVT_A": [
+   "BUFX12_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "soc.spi.bus_core_driver_launched_NAND2BX0P5_9TSVT_AN_Y_OA211X0P5_9TSVT_B0_Y_BUFX1_9TLVT_A_Y_BUFX1_9TLVT_A": [
+   "BUFX6_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "soc.spi.bus_core_driver_phase_reg_p": [
+   "DFFRNQX2_9TLVT",
+   "DFFRNQX4_9TLVT"
+  ],
+  "soc.spi.bus_core_driver_txShift_5__reg_p_D_BUFX6_9TLVT_Y_A_OA21X1_9TLVT_Y_B0_OAI211X0P5_9TSVT_Y_A1_OAI221X0P5_9TSVT_Y_C0_AO211X0P5_9TSVT_Y_C0_NOR2X0P5_9TSVT_Y_B_AO211X0P5_9TSVT_A1_Y_AO31X0P5_9TSVT_A1_Y_AOI21X0P5_9TSVT_A1_B0_AOI22X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y_B_OR2X0P5_9TSVT_Y": [
+   "OR2X1_9TLVT",
+   "OR2X2_9TLVT"
+  ],
+  "soc.spi.bus_core_driver_txShift_5__reg_p_D_BUFX6_9TLVT_Y_A_OA21X1_9TLVT_Y_B0_OAI211X0P5_9TSVT_Y_A1_OAI221X0P5_9TSVT_Y_C0_AO211X0P5_9TSVT_Y_C0_NOR2X0P5_9TSVT_Y_B_AO211X0P5_9TSVT_A1_Y_AO31X0P5_9TSVT_A1_Y_AOI21X0P5_9TSVT_A1_Y_NOR3X0P5_9TSVT_C_Y_OAI31X0P5_9TSVT_A2_A1_OA211X0P5_9TSVT_Y_C0_MOAI22X0P5_9TSVT_Y_B0_AO21X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y_A_AO211X0P5_9TSVT_Y": [
+   "AO211X1_9TLVT",
+   "AO211X2_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X4_9TLVT",
+   "AOI21X0P5_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI32X0P5_9TSVT_Y": [
+   "OAI32X4_9TLVT",
+   "OAI32X2_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X4_9TLVT",
+   "OAI22X0P5_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X4_9TLVT",
+   "OAI22X0P5_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X4_9TLVT",
+   "OAI22X0P5_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_A1_NAND3BX0P5_9TSVT_Y": [
+   "NAND3BX4_9TLVT",
+   "NAND3BX6_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A0_NAND4X0P5_9TSVT_Y": [
+   "NAND4X4_9TLVT",
+   "NAND4X6_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_OA211X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X4_9TLVT",
+   "CLKNAND2X6_9TLVT"
+  ],
+  "soc.uart2.bus_core_format_8__CLKBUFX0P5_9TLVT_A": [
+   "BUFX1_9THVT",
+   "BUFX0P5_9TLVT"
+  ],
+  "soc.uart2.streamFifo_19.logic_ptr_pop_0__BUFX1_9TLVT_A": [
+   "BUFX2_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.uart2.streamFifo_19.logic_ptr_pop_0__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX1_9TLVT"
+  ],
+  "soc.uart2.streamFifo_19.logic_ptr_push_0__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.uart3.streamFifo_19.logic_ptr_pop_0__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX0P5_9TLVT"
+  ],
+  "soc.uart3.streamFifo_19.logic_ptr_pop_2__reg_p": [
+   "DFFRNQX0P5_9TSVT",
+   "DFFRNQX4_9TLVT"
+  ],
+  "soc.uart3.streamFifo_19.logic_ptr_pop_3__XNOR2X1_9TSVT_A_Y_NOR3X0P5_9TSVT_C": [
+   "NOR3X0P5_9TSVT",
+   "NOR3X0P5_9TLVT"
+  ],
+  "treerebuf2775": [
+   "BUFX24_9TLVT",
+   "CLKBUFX24_9TLVT"
+  ]
+ },
+ "delay_cell": "DEL4X1_9TSVT",
+ "targets": {
+  "clocks.binary_0__reg_p/RN": 1,
+  "clocks.gray_0__reg_p/RN": 1,
+  "clocks.gray_1__reg_p/RN": 1,
+  "clocks.gray_2__reg_p/RN": 1,
+  "clocks.gray_3__reg_p/RN": 1,
+  "clocks.sample_gray_5__reg_p/D": 1,
+  "soc.axi4ReadOnlyUnburster_1.Axi4Incr_highCat_11__reg_p/D": 1,
+  "soc.axi4ReadOnlyUnburster_1.Axi4Incr_highCat_12__reg_p/D": 1,
+  "soc.axi4ReadOnlyUnburster_1.Axi4Incr_highCat_16__reg_p/D": 1,
+  "soc.axi4ReadOnlyUnburster_1.Axi4Incr_highCat_8__reg_p/D": 1,
+  "soc.axi4ReadOnlyUnburster_1.Axi4Incr_highCat_9__reg_p/D": 1,
+  "soc.axi4WriteOnlyUnburster_1.manager.streamFifo_18.io_pop_payload_5__reg_p/D": 1,
+  "soc.axi4WriteOnlyUnburster_1.manager.streamFifo_18.io_pop_payload_7__reg_p/D": 1,
+  "soc.axi4WriteOnlyUnburster_1.unburstify_buffer_transaction_size_0__reg_p/D": 1,
+  "soc.bkp.backupReset_reg_p/D": 1,
+  "soc.cpu.core.al_wdata_7__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_inst_13__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_inst_14__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_inst_15__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_inst_16__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_inst_20__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_inst_21__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_inst_22__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_inst_30__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_pc_0__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_pc_11__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_pc_16__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_pc_1__reg_p/D": 1,
+  "soc.cpu.core.arbiter.m_end_inst_23__reg_p/D": 1,
+  "soc.cpu.core.arbiter.m_end_inst_3__reg_p/D": 1,
+  "soc.cpu.core.arbiter.m_end_inst_6__reg_p/D": 1,
+  "soc.cpu.core.arbiter.m_end_inst_7__reg_p/D": 1,
+  "soc.cpu.core.arbiter.m_end_inst_8__reg_p/D": 1,
+  "soc.cpu.core.arbiter.m_gpr_a_3__reg_p/D": 1,
+  "soc.cpu.core.arbiter.m_gpr_a_4__reg_p/D": 1,
+  "soc.fabric.sram1.port_r_payload_resp_delay_1_0__reg_p/D": 1,
+  "soc.flashCtrl._zz_ctrl_r_payload_data_5_12__reg_p/D": 1,
+  "soc.flashCtrl._zz_ctrl_r_payload_data_5_13__reg_p/D": 1,
+  "soc.flashCtrl._zz_ctrl_r_payload_data_5_15__reg_p/D": 1,
+  "soc.flashCtrl._zz_ctrl_r_payload_data_5_16__reg_p/D": 1,
+  "soc.flashCtrl._zz_ctrl_r_payload_data_5_20__reg_p/D": 1,
+  "soc.flashCtrl._zz_ctrl_r_payload_data_5_29__reg_p/D": 1,
+  "soc.flashCtrl._zz_ctrl_r_payload_data_5_30__reg_p/D": 1,
+  "soc.flashCtrl._zz_ctrl_r_payload_data_5_31__reg_p/D": 1,
+  "soc.flashCtrl._zz_when_Program_l110_5__reg_p/D": 1,
+  "soc.flashCtrl._zz_when_Program_l159_1_10__reg_p/D": 1,
+  "soc.flashCtrl._zz_when_Program_l159_1_11__reg_p/D": 1,
+  "soc.flashCtrl._zz_when_Program_l159_1_12__reg_p/D": 1,
+  "soc.flashCtrl._zz_when_Program_l159_1_1__reg_p/D": 1,
+  "soc.flashCtrl._zz_when_Program_l159_1_9__reg_p/D": 1,
+  "soc.flashCtrl._zz_when_Program_l97_15__reg_p/D": 1,
+  "soc.flashCtrl.core_driver_phy_rxShift_0__reg_p/D": 1,
+  "soc.flashCtrl.timing_5__reg_p/D": 1,
+  "soc.uart3.bus_core_driver_older_reg_p/D": 1
+ },
+ "prefix": "final"
+}

@@ -1,0 +1,56 @@
+cef76d18e872fb731e8c41ef6784cf73e060f5bcb5d15e433cfa47846316cbc8  Peripheral/spinal/target/boot/ics55_ecos_rom_1024x32_m8_b1.romcode
+PASS vendor ROM 1024 words, read stalls and rejected bursts/writes
+PASS vendor ROM 1024 words, read stalls and rejected bursts/writes
+PASS vendor ROM 1024 words, read stalls and rejected bursts/writes
+UART 52 at 84595000
+UART 15 at 1206095000
+UART 52 at 1293615000
+UART 15 at 2415195000
+UART 52 at 2502715000
+UART 47 at 3624035000
+UART 15 at 7280775000
+UART 52 at 7368295000
+UART 47 at 8489615000
+UART 06 at 12146355000
+UART 4b at 12234655000
+PASS UART ISP 50 MHz, no flash, BOOT0 lock, CRC, SRAM execution
+UART 52 at 83530000
+UART 15 at 1204080000
+UART 52 at 1291240000
+UART 15 at 2411830000
+UART 52 at 2498990000
+UART 47 at 3619450000
+UART 15 at 7266600000
+UART 52 at 7353760000
+UART 47 at 8474220000
+UART 06 at 12121370000
+UART 4b at 12208920000
+PASS UART ISP 100 MHz, no flash, BOOT0 lock, CRC, SRAM execution
+PASS uploader 20 KiB pseudo-terminal framing, ACK and NAK
+
+Flash isolation: zero ROM, then stalled ROM
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+PASS RCC half=10.00 cycles=2240 checks=6094
+PASS RCC half=6.25 cycles=2240 checks=6094
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=69618
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=73569
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=76164
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=23964
+PASS dual host: 888 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=25186
+PASS dual host: 933 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=26051
+PASS dual host: 965 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+PASS FrameTop slot 1, 50 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import 4e026d8789ee48589390a45c785efa6a-d1cf26bf90f59b84.tar
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import aae7ce12d3204d42811c8ba1087d6598-317e284f0da62c4a.tar
+
+100 MHz ECC functional netlist (zero delay)
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+       VCO=800.000MHz, CKOUT=100.000MHz, CKTST=12.500MHz
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS BOOT0=1 UART ready at 100 MHz with no Flash model

@@ -1,6 +1,6 @@
 # DMA、Crossbar 与双 Bank SRAM 联合评审
 
-**当前结论：功能回归通过，物理签核仍待完成。** 本次使用修复 SPI 错误联动与捕获积压后的 RTL。测量顶层 [DmaSubsystem](../Subsystem.scala) 复用 DMA、MemoryFabric、两套 SRAM 控制器、真实 SRAM 宏和 MMIO 共享桥，保留 CPU、Flash、PSRAM 和七个外设端口作为测量边界。CPU 内核和外部从设备不计入面积。默认 `Soc` 的真实固件验证另见[整机回归](../../../Soc/test/README.md)。
+**历史结果，含 PSRAM 端口。** 当前实验分支的测量顶层已去掉该端口，以下数值只适用于原配置。 本次使用修复 SPI 错误联动与捕获积压后的 RTL。测量顶层 [DmaSubsystem](../Subsystem.scala) 复用 DMA、MemoryFabric、两套 SRAM 控制器、真实 SRAM 宏和 MMIO 共享桥，保留 CPU、Flash、PSRAM 和七个外设端口作为测量边界。CPU 内核和外部从设备不计入面积。默认 `Soc` 的真实固件验证另见[整机回归](../../../Soc/test/README.md)。
 
 ## 同条件比较
 

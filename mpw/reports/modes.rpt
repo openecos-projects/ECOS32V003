@@ -1,0 +1,122 @@
+MODE pll=0 CORNER ss
+Warning: There are 21 unclocked register/latch pins.
+Warning: There are 122 unconstrained endpoints.
+CHECK min
+             0.0853   slack (MET)
+             0.0953   slack (MET)
+             0.0832   slack (MET)
+REGISTERS min
+             0.0853   slack (MET)
+             0.0953   slack (MET)
+             0.0832   slack (MET)
+OUTPUTS min
+             1.8922   slack (MET)
+CHECK max
+             5.5332   slack (MET)
+             7.3642   slack (MET)
+            -0.0140   slack (VIOLATED)
+REGISTERS max
+             5.5332   slack (MET)
+             7.3642   slack (MET)
+             3.6562   slack (MET)
+OUTPUTS max
+             1.1058   slack (MET)
+BRAKE
+            -0.0140   slack (VIOLATED)
+FLASH OUT
+             2.4511   slack (MET)
+FLASH IN
+             3.6892   slack (MET)
+MODE pll=0 CORNER ff
+Warning: There are 21 unclocked register/latch pins.
+Warning: There are 122 unconstrained endpoints.
+CHECK min
+            -0.0260   slack (VIOLATED)
+            -0.0306   slack (VIOLATED)
+            -0.0351   slack (VIOLATED)
+REGISTERS min
+            -0.0260   slack (VIOLATED)
+            -0.0306   slack (VIOLATED)
+            -0.0351   slack (VIOLATED)
+OUTPUTS min
+             0.5465   slack (MET)
+CHECK max
+             7.2704   slack (MET)
+             8.9899   slack (MET)
+             4.1991   slack (MET)
+REGISTERS max
+             8.6125   slack (MET)
+             8.9899   slack (MET)
+             8.1339   slack (MET)
+OUTPUTS max
+             5.9846   slack (MET)
+BRAKE
+             4.1991   slack (MET)
+FLASH OUT
+             6.2588   slack (MET)
+FLASH IN
+             6.4266   slack (MET)
+MODE pll=1 CORNER ss
+Warning: There are 91 unconstrained endpoints.
+CHECK min
+             0.0853   slack (MET)
+             0.0832   slack (MET)
+             0.0953   slack (MET)
+             0.0832   slack (MET)
+REGISTERS min
+             0.0853   slack (MET)
+             0.0832   slack (MET)
+             0.0953   slack (MET)
+             0.0832   slack (MET)
+OUTPUTS min
+             1.8922   slack (MET)
+CHECK max
+             5.4703   slack (MET)
+             9.4338   slack (MET)
+             7.3642   slack (MET)
+            -0.0140   slack (VIOLATED)
+REGISTERS max
+             5.4703   slack (MET)
+             9.4338   slack (MET)
+             7.3642   slack (MET)
+             3.5933   slack (MET)
+OUTPUTS max
+             1.1058   slack (MET)
+BRAKE
+            -0.0140   slack (VIOLATED)
+FLASH OUT
+             2.4511   slack (MET)
+FLASH IN
+             3.6892   slack (MET)
+MODE pll=1 CORNER ff
+Warning: There are 91 unconstrained endpoints.
+CHECK min
+            -0.0260   slack (VIOLATED)
+            -0.0351   slack (VIOLATED)
+            -0.0306   slack (VIOLATED)
+            -0.0351   slack (VIOLATED)
+REGISTERS min
+            -0.0260   slack (VIOLATED)
+            -0.0351   slack (VIOLATED)
+            -0.0306   slack (VIOLATED)
+            -0.0351   slack (VIOLATED)
+OUTPUTS min
+             0.5465   slack (MET)
+CHECK max
+             7.2704   slack (MET)
+             9.6744   slack (MET)
+             8.9899   slack (MET)
+             4.1991   slack (MET)
+REGISTERS max
+             8.5863   slack (MET)
+             9.6744   slack (MET)
+             8.9899   slack (MET)
+             8.1077   slack (MET)
+OUTPUTS max
+             5.9846   slack (MET)
+BRAKE
+             4.1991   slack (MET)
+FLASH OUT
+             6.2588   slack (MET)
+FLASH IN
+             6.4266   slack (MET)

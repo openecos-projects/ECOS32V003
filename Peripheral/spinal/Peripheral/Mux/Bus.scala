@@ -13,9 +13,21 @@ case class MuxBus(ADDR_BASE: BigInt, pad: Dio, function: Vec[Dio], cfg: MuxConfi
     extends Area {
   require(ADDR_BASE + 0x100 + cfg.functionCount * 4 <= (BigInt(1) << busCtrl.readAddress().getWidth))
   val core = MuxCore(pad, function, cfg)
-  private val reg = MmioRegs(ADDR_BASE, busCtrl, readWidth = cfg.outputWidth.max(cfg.inputWidth))
+  private val reg = MmioRegs(ADDR_BASE, busCtrl, readWidth = 32)
   for (p <- 0 until cfg.pinCount) reg.rw(4 * p, core.cr_out_sel(p))
   for (f <- 0 until cfg.functionCount) reg.rw(0x100 + 4 * f, core.cr_in_sel(f))
+  require(ADDR_BASE + 0x530 <= (BigInt(1) << busCtrl.readAddress().getWidth))
+  def locks(bits: Bits, offset: Int): Unit = for (first <- 0 until bits.getWidth by 32) {
+    val part = bits(first, (bits.getWidth-first).min(32) bits)
+    reg.read(offset + first/8, part)
+    reg.wo(offset + first/8, (data, fire) => when(fire) {
+      bits(first, part.getWidth bits) := part | data.resize(part.getWidth)
+    })
+  }
+  locks(core.outLocks,0x500)
+  locks(core.inLocks,0x508)
+  reg.read(0x528,core.invalid.asBits)
+  reg.wo(0x528,core.clearFault)
 }
 
 case class AxiLite4Mux(ADDR_BASE: BigInt, cfg: MuxConfig = MuxConfig(),

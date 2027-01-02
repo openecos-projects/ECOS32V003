@@ -1,0 +1,20 @@
+[options]
+mode prove
+depth 4
+
+[engines]
+smtbmc boolector
+
+[script]
+read_verilog -formal before.v
+rename darch_div old_div
+delete darch_qtab darch_lzc
+read_verilog -formal after.v
+expose -shared old_div/w:m_d_shft old_div/w:m_n_rest old_div/w:m_q old_div/w:m_qm old_div/w:m_stat old_div/w:m_cnt old_div/w:m_p old_div/w:m_d_one darch_div/w:m_d_shft darch_div/w:m_n_rest darch_div/w:m_q darch_div/w:m_qm darch_div/w:m_stat darch_div/w:m_cnt darch_div/w:m_p darch_div/w:m_d_one
+read -formal divider_reset.sv
+prep -top compare -flatten
+
+[files]
+Peripheral/spinal/target/mpw/validation/divider/before.v
+Peripheral/spinal/target/mpw/validation/divider/after.v
+mpw/test/divider_reset.sv

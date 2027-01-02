@@ -1,0 +1,13 @@
+{
+ "source_def_sha256": "00ce61651bd6f2915bb0b76ec23f5673125de5c2c3ee8bdfa7b436c9ce6f94f2",
+ "masters": {
+  "soc.ioMux.bus_core_outputs_0_regNextWhen_5__CLKINVX0P5_9TSVT_A": [
+   "CLKINVX0P5_9TSVT",
+   "CLKINVX0P5_9TLVT"
+  ],
+  "soc.bkp.axi_r_payload_data_14__AOI22X0P5_9TSVT_B1_Y_NAND3X0P5_9TSVT_A_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X0P5_9TLVT"
+  ]
+ }
+}

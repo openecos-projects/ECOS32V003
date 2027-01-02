@@ -1,0 +1,10 @@
+# Keep generated diagnostics collapsible in GitHub reviews. ECO inputs remain visible.
+extracted-*.json linguist-generated=true
+limits-*.json linguist-generated=true
+arc-comparison.json linguist-generated=true
+pad-diagnostic.json linguist-generated=true
+floorplan_to_filler.json linguist-generated=true
+routing.json linguist-generated=true
+filler.json linguist-generated=true
+rcx.json linguist-generated=true
+*.rpt linguist-generated=true

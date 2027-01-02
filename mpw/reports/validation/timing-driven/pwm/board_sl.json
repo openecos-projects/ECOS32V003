@@ -1,0 +1,32 @@
+{
+ "source_def_sha256": "9412243d5b485a9e595f41b27c987a4cf19920d05e140b7e14054e702ea7a844",
+ "masters": {},
+ "delay_cell": "DEL2X1_9TSVT",
+ "targets": {
+  "soc.iwdg.slow_count_3__reg_p/D": 1,
+  "soc.iwdg.slow_count_5__reg_p/D": 1,
+  "soc.rtc.rtc_alr_11__reg_p/D": 1,
+  "soc.rtc.rtc_alr_4__reg_p/D": 1,
+  "soc.rtc.rtc_alr_5__reg_p/D": 1,
+  "soc.rtc.rtc_alr_7__reg_p/D": 1,
+  "soc.rtc.rtc_cal_5__reg_p/D": 1,
+  "soc.rtc.rtc_cal_6__reg_p/D": 1,
+  "soc.rtc.rtc_cal_7__reg_p/D": 1,
+  "soc.rtc.rtc_cnt_11__reg_p/D": 1,
+  "soc.rtc.rtc_cnt_5__reg_p/D": 1,
+  "soc.rtc.rtc_div_10__reg_p/D": 1,
+  "soc.rtc.rtc_div_11__reg_p/D": 1,
+  "soc.rtc.rtc_div_12__reg_p/D": 1,
+  "soc.rtc.rtc_div_13__reg_p/D": 1,
+  "soc.rtc.rtc_div_19__reg_p/D": 1,
+  "soc.rtc.rtc_div_4__reg_p/D": 1,
+  "soc.rtc.rtc_div_6__reg_p/D": 1,
+  "soc.rtc.rtc_div_7__reg_p/D": 1,
+  "soc.rtc.rtc_div_8__reg_p/D": 1,
+  "soc.rtc.rtc_div_9__reg_p/D": 1,
+  "soc.rtc.rtc_prl_11__reg_p/D": 1,
+  "soc.rtc.rtc_prl_5__reg_p/D": 1,
+  "soc.rtc.rtc_prl_7__reg_p/D": 1
+ },
+ "prefix": "slow"
+}

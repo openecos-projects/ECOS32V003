@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "step": "post_route_lec",
+  "lec": {
+    "status": "proven",
+    "proven": true,
+    "verdict": "Circuits are IDENTICAL",
+    "sat_result": "UNSAT",
+    "golden_kind": "netlist",
+    "golden_verilog": "ChipTop_legalization.v.gz",
+    "gate_verilog": "ChipTop_filler.v.gz",
+    "golden_sha256": "ec5661672d9853d7db51667cbcdce964ad9d30b8ef8db51b9cacd0ec4b6a674d",
+    "gate_sha256": "90c8f2ab5e3ec1605570954a72a5abb3f942dbb534e817e07aacce419578fd38",
+    "pi_count_golden": 19145,
+    "pi_count_gate": 19145,
+    "po_count_golden": 54441,
+    "po_count_gate": 54441,
+    "common_inputs": 19145,
+    "diff0_inputs": 0,
+    "diff1_inputs": 0,
+    "common_outputs": 54441,
+    "diff0_outputs": 0,
+    "diff1_outputs": 0,
+    "status_message": "kepler-formal LEC completed with proven equivalence.",
+    "equiv_status_lines": [
+      "[2026-12-30 13:29:03.903] [miter_logger] [info] Circuits are IDENTICAL"
+    ]
+  },
+  "run": {
+    "state": "Success",
+    "runtime_seconds": 18.841042654996272,
+    "peak_memory_mb": 824.828125
+  }
+}

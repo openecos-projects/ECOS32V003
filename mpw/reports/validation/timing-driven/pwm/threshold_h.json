@@ -1,0 +1,105 @@
+{
+ "source_def_sha256": "1106cfceab3f343a311e1f9f28c2d58413269603b4de772b15550b29188e04d6",
+ "masters": {
+  "trim_hold531531": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold536536": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold614614": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold682682": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold684684": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold689689": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold708708": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold710710": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold712712": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold719719": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold790790": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold814814": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold816816": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold818818": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold820820": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold837837": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold845845": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold849849": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold851851": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold853853": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold855855": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold890890": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold925925": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "trim_hold930930": [
+   "DEL4X1_9TSVT",
+   "DEL4X1_9THVT"
+  ],
+  "buffer_coord3793": [
+   "CLKBUFX16_9TLVT",
+   "CLKBUFX16_9THVT"
+  ]
+ }
+}

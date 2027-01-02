@@ -1,0 +1,26 @@
+{
+  "drive": {
+    "worst slack_max": -0.122,
+    "tns_max": -0.2812,
+    "worst slack_min": 0.0002,
+    "tns_min": 0.0,
+    "requested_delays": 0,
+    "endpoints": 0
+  },
+  "first": {
+    "worst slack_max": -0.029,
+    "tns_max": -0.029,
+    "worst slack_min": 0.0002,
+    "tns_min": 0.0,
+    "requested_delays": 0,
+    "endpoints": 0
+  },
+  "second": {
+    "worst slack_max": 0.0136,
+    "tns_max": 0.0,
+    "worst slack_min": 0.0002,
+    "tns_min": 0.0,
+    "requested_delays": 0,
+    "endpoints": 0
+  }
+}

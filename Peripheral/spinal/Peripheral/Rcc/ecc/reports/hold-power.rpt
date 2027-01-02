@@ -1,0 +1,25 @@
+Design : AxiLite4Rcc
+Global Operating Voltage = 1.08
+
+Dynamic Power Units = 1mW
+Leakage Power Units = 1nW
+
+Cell Internal Power  =   41.1525 uW
+Net Switching Power  =   12.5640 uW
+Total Dynamic Power  =   53.7165 uW
+Cell Leakage Power   =    6.7761 uW
+
+                 Internal         Switching           Leakage            Total
+Power Group      Power            Power               Power              Power   (   %    )  Attrs
+--------------------------------------------------------------------------------------------------
+io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+black_box          0.0000            0.0000            0.0000            0.0000  (   0.00%)
+clock_network  3.6933e-02        7.7999e-03          166.4233        4.4899e-02  (  74.22%)  i
+register       1.2138e-03        2.1719e-04          986.5135        2.4175e-03  (   4.00%)
+sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
+combinational  3.0059e-03        4.5469e-03         5623.1297        1.3176e-02  (  21.78%)
+--------------------------------------------------------------------------------------------------
+Total          4.1152e-02 mW     1.2564e-02 mW      6776.0666 nW     6.0493e-02 mW
+
+i - Including register clock pin internal power

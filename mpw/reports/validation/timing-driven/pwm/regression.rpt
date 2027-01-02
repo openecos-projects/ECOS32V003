@@ -1,0 +1,8 @@
+PASS GTIM 100 MHz checks=10076
+PASS MPW PLL=0 100MHz boots=3 GPIO40 SRAM0/1 XIP 13ns 25/50MHz safe=5558 fast=302 NRST TAMPER IWDG isolation
+PASS SRAM probe detected wrong NOR data, restored 25 MHz before returning to XIP
+PASS MPW PLL=1 100MHz boots=3 GPIO40 SRAM0/1 XIP 13ns 25/50MHz safe=10305 fast=302 NRST TAMPER IWDG isolation
+PASS SRAM probe detected wrong NOR data, restored 25 MHz before returning to XIP
+PASS MPW UART ISP 100 MHz 115200 8N1 BOOT0=1 no Flash CRC reject/retry SRAM K PLL=0
+  Of those cells 3217 are proven and 0 are unproven.
+  Equivalence successfully proven!

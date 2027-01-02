@@ -9,7 +9,7 @@ import spinal.lib.bus.amba4.axi._
 import spinal.lib.bus.amba4.axilite.{AxiLite4, AxiLite4Utils}
 import spinal.lib.bus.misc.SizeMapping
 
-/** Synthesis cut at the CPU, Flash, PSRAM and seven external MMIO leaves.
+/** Synthesis cut at the CPU, Flash and seven external MMIO leaves.
   * Keep the real DMA master and register paths internal, including the shared Lite bridge.
   */
 case class DmaSubsystem() extends Component {
@@ -18,7 +18,7 @@ case class DmaSubsystem() extends Component {
   val windows = Seq(0,1,2,3,4,5,6,8).map(i => SizeMapping(SystemMap.mmio.base + i * 4096,4096))
   val io = new Bundle {
     val cpu = slave(Axi4(SystemMap.initiator))
-    val flash, psram = master(Axi4(SystemMap.target))
+    val flash = master(Axi4(SystemMap.target))
     val peripheral = Vec(master(AxiLite4(PeripheralConfig.Axi4LiteCfg)),windows.size-1)
     val requests = in Bits(19 bits)
     val captureLost = in Bits(8 bits)
@@ -30,7 +30,6 @@ case class DmaSubsystem() extends Component {
   io.cpu >> fabric.io.m(0)
   dma.io.mem >> fabric.io.m(1)
   fabric.port(SystemMap.flash) >> io.flash
-  fabric.port(SystemMap.psram) >> io.psram
   dma.io.captureLost := io.captureLost
   dma.io.requests := B(0,12 bits) ## io.requests ## False
   dma.io.requests(4) := io.requests(3) && !(dma.io.spiRxEnabled && io.requests(2))

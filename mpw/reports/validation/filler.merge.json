@@ -1,0 +1,26 @@
+{
+    "schema_version": 1,
+    "status": "partial",
+    "merged_count": 403,
+    "missing_count": 4,
+    "gds_sha256": "3296f42e29d4f9abc48a6bc0eadcf81ff423c2e3e3894382499971defb13b303",
+    "advisory": "GDS has 4 unmerged abstract cell master(s) - not foundry tapeout GDS",
+    "unmerged_abstract_masters": [
+        {
+            "master": "PLL_TOP",
+            "instance_count": 1
+        },
+        {
+            "master": "ics55_ecos_rom_1024x32_m8_b1",
+            "instance_count": 1
+        },
+        {
+            "master": "ics55_ecos_sram_2048x32_m8",
+            "instance_count": 1
+        },
+        {
+            "master": "ics55_ecos_sram_3072x32_m8",
+            "instance_count": 1
+        }
+    ]
+}

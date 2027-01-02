@@ -1,0 +1,151 @@
+7400b0d GPIO16, no PSRAM, independent AXI4-Lite, 100 MHz mapped zero-delay and SS/FF STA
+Gpio RTL 50 MHz
+PASS GPIO checks=383
+Gpio RTL 80 MHz
+PASS GPIO checks=383
+Gpio RTL 100 MHz
+PASS GPIO checks=383
+   Chip area for top module '\AxiLite4Gpio': 6717.240000
+Gpio mapped 100 MHz
+PASS GPIO checks=383
+             6.4517   slack (MET)
+             7.1603   slack (MET)
+             0.0158   slack (MET)
+             0.0158   slack (MET)
+Mux RTL 50 MHz
+PASS MUX checks=5874
+Mux RTL 80 MHz
+PASS MUX checks=5874
+Mux RTL 100 MHz
+PASS MUX checks=5874
+   Chip area for module '\AxiLite4Mux': 19410.480000
+Mux mapped 100 MHz
+PASS MUX checks=5874
+             5.7164   slack (MET)
+             5.7164   slack (MET)
+             0.0188   slack (MET)
+             0.0188   slack (MET)
+Uart RTL 50 MHz
+PASS UART checks=963
+Uart RTL 80 MHz
+PASS UART checks=963
+Uart RTL 100 MHz
+PASS UART checks=963
+   Chip area for top module '\AxiLite4Uart': 8446.320000
+Uart mapped 100 MHz
+PASS UART checks=963
+             6.0973   slack (MET)
+             6.2271   slack (MET)
+             0.0186   slack (MET)
+             0.0186   slack (MET)
+Spi RTL 50 MHz
+PASS SPI checks=1960
+Spi RTL 80 MHz
+PASS SPI checks=1960
+Spi RTL 100 MHz
+PASS SPI checks=1960
+   Chip area for top module '\AxiLite4Spi': 11253.240000
+Spi mapped 100 MHz
+PASS SPI checks=1960
+             4.8827   slack (MET)
+             5.4826   slack (MET)
+             0.0158   slack (MET)
+             0.0158   slack (MET)
+I2c RTL 50 MHz
+I2C clock=50 MHz DIV=124 high=250 low=250 cycles
+I2C clock=50 MHz DIV=41 high=42 low=84 cycles
+PASS I2C checks=37291
+I2c RTL 80 MHz
+I2C clock=80 MHz DIV=199 high=400 low=400 cycles
+I2C clock=80 MHz DIV=66 high=67 low=134 cycles
+PASS I2C checks=54475
+I2c RTL 100 MHz
+I2C clock=100 MHz DIV=249 high=500 low=500 cycles
+I2C clock=100 MHz DIV=83 high=84 low=168 cycles
+PASS I2C checks=65971
+   Chip area for top module '\AxiLite4I2c': 6257.880000
+I2c mapped 100 MHz
+I2C clock=100 MHz DIV=249 high=500 low=500 cycles
+I2C clock=100 MHz DIV=83 high=84 low=168 cycles
+PASS I2C checks=65971
+             6.2393   slack (MET)
+             6.5348   slack (MET)
+             0.0186   slack (MET)
+             0.0186   slack (MET)
+SPI slave RTL at 100 MHz, half-period in cycles, offset from +1 ns in ns
+half=2 phase=0 FAIL slave CPHA0
+half=2 phase=4 FAIL slave CPHA0
+half=2 phase=8 FAIL slave CPHA0
+half=3 phase=0 PASS SPI checks=1960
+half=3 phase=4 PASS SPI checks=1960
+half=3 phase=8 PASS SPI checks=1960
+half=4 phase=0 PASS SPI checks=1960
+half=4 phase=4 PASS SPI checks=1960
+half=4 phase=8 PASS SPI checks=1960
+half=5 phase=0 PASS SPI checks=1960
+half=5 phase=4 PASS SPI checks=1960
+half=5 phase=8 PASS SPI checks=1960
+half=6 phase=0 PASS SPI checks=1960
+half=6 phase=4 PASS SPI checks=1960
+half=6 phase=8 PASS SPI checks=1960
+--- firmware
+PASS IRQ bridge 50 MHz priority, threshold, claim, completion, illegal accesses, backpressure, reset
+PASS IRQ bridge 80 MHz priority, threshold, claim, completion, illegal accesses, backpressure, reset
+PASS IRQ bridge 100 MHz priority, threshold, claim, completion, illegal accesses, backpressure, reset
+Running Soc at 50 MHz (half period 10 ns)
+PASS I2C external peer: master DMA write/repeated START/read/STOP with stretch
+PASS uncached XIP: AR=5734 repeated=2267 discarded=891 AR-to-R=1..1592 cycles
+PASS HW DMA: SRAM, UART, SPI, I2C, ATIM DMAR, GTIM, XIP and CPU interrupt
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=79090
+Running Soc at 80 MHz (half period 6.25 ns)
+PASS I2C external peer: master DMA write/repeated START/read/STOP with stretch
+PASS uncached XIP: AR=5730 repeated=2261 discarded=893 AR-to-R=1..2495 cycles
+PASS HW DMA: SRAM, UART, SPI, I2C, ATIM DMAR, GTIM, XIP and CPU interrupt
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=83533
+Running Soc at 100 MHz (half period 5 ns)
+PASS I2C external peer: master DMA write/repeated START/read/STOP with stretch
+PASS uncached XIP: AR=5720 repeated=2251 discarded=893 AR-to-R=1..3098 cycles
+PASS HW DMA: SRAM, UART, SPI, I2C, ATIM DMAR, GTIM, XIP and CPU interrupt
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=86683
+Running SocWithMaster at 50 MHz (half period 10 ns)
+PASS uncached XIP: AR=2126 repeated=596 discarded=283 AR-to-R=1..1592 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=26732
+PASS dual host: 990 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 80 MHz (half period 6.25 ns)
+PASS uncached XIP: AR=2138 repeated=602 discarded=289 AR-to-R=1..2495 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=28183
+PASS dual host: 1044 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 100 MHz (half period 5 ns)
+PASS uncached XIP: AR=2150 repeated=608 discarded=295 AR-to-R=1..3098 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=29345
+PASS dual host: 1087 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+--- dma
+PASS DMA checks=       1863 cycles=      15671
+PASS DMA checks=       1863 cycles=      15671
+--- check
+DOCTOR PASS: C++ build, FST waveform and per-pin lint
+PASS FrameTop slot 1, 50 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import 4e026d8789ee48589390a45c785efa6a-6d6ccae7389cc671.tar
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import aae7ce12d3204d42811c8ba1087d6598-17182e25f5e63780.tar
+--- loader
+PASS host framing, 4 B..16 MiB, 1/5/10 Mbaud, retries and failure paths
+verified 20739 bytes, pages=82 sectors=6 DMA A/B=11104/10824 concurrent bytes=6879
+PASS 100 MHz / 10 Mbaud DMA Flash -> XIP
+verified 515 bytes, pages=3 sectors=1 DMA A/B=808/264 concurrent bytes=85
+PASS 50 MHz / 5 Mbaud DMA Flash -> XIP
+--- isp
+PASS vendor ROM 1024 words, read stalls and rejected bursts/writes
+PASS vendor ROM 1024 words, read stalls and rejected bursts/writes
+PASS vendor ROM 1024 words, read stalls and rejected bursts/writes
+PASS UART ISP 50 MHz, no flash, BOOT0 lock, CRC, SRAM execution
+PASS UART ISP 100 MHz, no flash, BOOT0 lock, CRC, SRAM execution
+--- isolation
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+--- 100 MHz repaired MacroTop netlist, zero delay
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS BOOT0=1 UART ready at 100 MHz with no Flash model

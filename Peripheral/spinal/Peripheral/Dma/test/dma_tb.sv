@@ -1,10 +1,19 @@
 `timescale 1ns/1ps
+`ifndef MHZ
+`define MHZ 100
+`endif
 module dma_tb;
   localparam BASE=32'h40002000, RAM=32'h10000000, CH=64;
   bit clk,resetn,aw,w,ar,rr,br;
-  bit [31:0] wa,wd,ra,requests;
+  bit [31:0] wa,wd,ra;
   bit [3:0] strb;
+`ifdef EXPANDED
+  bit [63:0] requests;
+  bit [15:0] lost;
+`else
+  bit [31:0] requests;
   bit [7:0] lost;
+`endif
   wire awr,wr,arr,bv,rv;
   wire [1:0] bresp,rresp;
   wire [31:0] rd;
@@ -21,7 +30,7 @@ module dma_tb;
   wire acceptA=!gotA && !validB && cycles%3!=0;
   wire acceptD=!gotD && !validB && cycles%4==0;
   wire acceptR=!validR && cycles%5!=0;
-  always #5 clk=!clk;
+  always #(500.0/`MHZ) clk=!clk;
   DmaController dut(.clk(clk),.resetn(resetn),.requests(requests),.captureLost(lost),.irq(irq),.spiAbort(spiAbort),
     .axi_aw_valid(aw),.axi_aw_ready(awr),.axi_aw_payload_addr(wa),.axi_aw_payload_prot(3'b0),
     .axi_w_valid(w),.axi_w_ready(wr),.axi_w_payload_data(wd),.axi_w_payload_strb(strb),
@@ -114,6 +123,12 @@ module dma_tb;
     eq(ram[17],ram[1],"byte increment"); put(4,3);
     $display("PASS MMIO stalls, TC/HT, byte lanes and width conversion");
     beforeW=writes; beforeR=reads;
+    // Former PSRAM endpoints must fail before either memory or MMIO is touched.
+    setup(0,1,'h30000000,RAM,0,'ha09); settle; get(CH+24,3);
+    setup(0,1,RAM,'h307ffffc,0,'ha09); settle; get(CH+24,3);
+    setup(0,1,'h30001000,RAM,20,'ha19); settle; get(CH+24,3);
+    setup(0,1,'h40001004,'h30000000,1,9); settle; get(CH+24,3);
+    eq(reads,beforeR,"reserved window read"); eq(writes,beforeW,"reserved window write");
     setup(0,1,RAM,BASE,0,'ha09); settle; get(CH+24,3); eq(irq,1,"self access");
     setup(0,1,RAM+1,RAM+128,0,'ha09); settle; get(CH+24,2);
     setup(0,0,RAM,RAM+128,0,'ha09); settle; get(CH+24,1);
@@ -121,10 +136,18 @@ module dma_tb;
     setup(0,1,'h40001004,RAM+'h5000,1,9); settle; get(CH+24,3);
     setup(0,1,'h40003000,RAM,13,'ha09); settle; get(CH+24,3);
     setup(0,1,RAM,RAM+128,30,'ha09); settle; get(CH+24,3);
+    setup(0,1,RAM,RAM+128,22,'ha09); settle; get(CH+24,3);
+    setup(0,1,'h40004034,RAM,20,'ha09); settle; get(CH+24,3);
+    setup(0,1,'h40000000,RAM,21,'ha19); settle; get(CH+24,3);
     eq(writes,beforeW,"invalid destination"); eq(reads,beforeR,"no source consumption");
     failR=1; setup(0,1,RAM,RAM+128,0,'ha09); settle; get(CH+24,4); eq(writes,beforeW,"read error inhibits write");
     failR=0; failB=1; setup(0,1,RAM,RAM+128,0,'ha09); settle; get(CH+24,5); get(CH+4,1); failB=0;
     $display("PASS address guard, configuration and AXI faults");
+    reset; beforeW=writes;
+    setup(0,3,RAM,RAM+128,20,'hac1); setup(1,3,RAM,RAM+144,21,'hac1);
+    repeat(12) @(negedge clk); eq(writes,beforeW,"matrix waits for event");
+    requests[21:20]=3; repeat(3) @(negedge clk); requests=0; settle;
+    eq(writes,beforeW+6,"adjacent event requests"); get(CH+4,0); get(CH+36,0);
     reset; beforeW=writes;
     for(i=0;i<8;i++) setup(i,2,RAM,RAM+128+4*i,13,'ha03);
     requests[13]=1; repeat(2) @(negedge clk); requests=0;
@@ -135,6 +158,18 @@ module dma_tb;
     beforeW=writes; requests[7]=1; @(negedge clk); requests=0; settle;
     eq(history[beforeW],RAM+132,"priority"); eq(history[beforeW+1],RAM+128,"low priority");
     $display("PASS all eight channels, RR and priority");
+    // 64 rounds under independent AR, AW and W stalls. Every channel wraps
+    // a four-word destination 16 times, with a shared periodic trigger.
+    reset;beforeW=writes;
+    for(i=0;i<8;i++) setup(i,4,RAM,RAM+256+16*i,7,'hae3);
+    repeat(64) begin
+      requests[7]=1;@(negedge clk);requests=0;repeat(159) @(negedge clk);
+    end
+    settle;eq(writes-beforeW,512,"circular service count");
+    for(i=0;i<512;i++) eq(history[beforeW+i],RAM+256+16*(i%8)+4*((i/8)%4),"round robin wrap");
+    for(i=0;i<8;i++) begin get(CH+32*i+4,4);get(CH+32*i+24,0);put(CH+32*i,0);end
+    get(0,'h33333333);eq(irq,255,"circular IRQ retention");put(4,-1);eq(irq,0,"circular clear");
+    $display("PASS 512 circular transfers, eight channels, 16 wraps each");
     reset; beforeW=writes; setup(0,2,RAM,RAM+128,31,'hae7);
     put(20,1); settle; get(CH+4,1); get(0,2); put(20,1); settle; get(CH+4,2); get(0,3);
     put(20,1); settle; eq(history[beforeW+2],RAM+128,"circular wrap"); put(CH,0);
@@ -185,6 +220,17 @@ module dma_tb;
     put(CH,0); setup(1,2,'h40004034,RAM+136,31,'ha81); get(CH+32+24,1); get(12,256);
     freezeB=0; settle; put(4,-1); put(CH+32,'ha81); settle; get(12,2); get(CH+32+24,0);
     $display("PASS SPI abort through drain, CCR exclusion, independent targets and reuse");
+    // Inject loss in the two pre-AR states after a grant. Neither should
+    // consume a peripheral read or touch the destination.
+    for(i=0;i<2;i++) begin
+      reset; setup(0,1,'h40004034,RAM+128,8,'ha09);repeat(12) @(negedge clk);
+      beforeR=reads;beforeW=writes;requests[8]=1;@(negedge clk);requests=0;
+      repeat(1+i) @(negedge clk);lost=1;@(negedge clk);lost=0;settle;
+      get(CH+24,7);get(CH+4,1);eq(reads,beforeR,"pre-AR loss read");eq(writes,beforeW,"pre-AR loss write");
+    end
+`ifndef EXPANDED
+    get(36,0,2);put(CH+16,33);get(CH+16,1);
+`endif
     // Check all 8 capture lanes. Loss in the last item's B stall must suppress TC.
     for(i=0;i<8;i++) begin
       reset; freezeB=1; n=i<4 ? 8+i : 14+i-4;
@@ -197,6 +243,9 @@ module dma_tb;
     reset; beforeR=reads; setup(0,1,'h40007034,RAM+128,14,'ha09); settle;
     get(CH+24,3); eq(reads,beforeR,"SysTick window protected");
     $display("PASS paired SPI fault propagation, stop, TX-only, timer loss and SysTick guard");
+`ifdef EXPANDED
+    `include "dma_extended.svh"
+`endif
     $display("PASS DMA checks=%d cycles=%d",checks,cycles); $finish;
   end
 endmodule

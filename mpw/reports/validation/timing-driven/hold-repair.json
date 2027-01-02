@@ -1,0 +1,26 @@
+{
+  "initial": {
+    "worst slack_max": -0.5688,
+    "tns_max": -11.15,
+    "worst slack_min": -1.4689,
+    "tns_min": -52.1806,
+    "requested_delays": 0,
+    "endpoints": 0
+  },
+  "seed": {
+    "worst slack_max": -0.5692,
+    "tns_max": -11.1574,
+    "worst slack_min": -1.1832,
+    "tns_min": -45.7986,
+    "requested_delays": 68,
+    "endpoints": 13
+  },
+  "trim": {
+    "worst slack_max": -0.5697,
+    "tns_max": -11.2241,
+    "worst slack_min": 0.0002,
+    "tns_min": 0.0,
+    "requested_delays": 867,
+    "endpoints": 605
+  }
+}

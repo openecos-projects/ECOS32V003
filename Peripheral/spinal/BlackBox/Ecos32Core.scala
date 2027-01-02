@@ -53,10 +53,12 @@ case class Ecos32Core() extends BlackBox {
   mapClockDomain(clock = io.clock, reset = io.reset, resetActiveLevel = HIGH)
 
   // Darch issues only ID 0. The crossbar uses the target-side ID for the initiator.
-  def connect(bus: Axi4): Unit = {
+  def connect(bus: Axi4, bootRom: Bool): Unit = {
+    def mapped(addr: UInt): UInt = Mux(bootRom && addr(31 downto 12) === 0x20000,
+      U(CPU_TEST.Soc.SystemMap.bootRom.base >> 12, 20 bits) @@ addr(11 downto 0), addr)
     bus.ar.valid := io.axi_arvalid
     if (bus.config.idWidth > 0) bus.ar.id := io.axi_arid.resized
-    bus.ar.addr := io.axi_araddr
+    bus.ar.addr := mapped(io.axi_araddr)
     bus.ar.size := io.axi_arsize
     bus.ar.len := io.axi_arlen
     bus.ar.burst := io.axi_arburst.asBits
@@ -70,7 +72,7 @@ case class Ecos32Core() extends BlackBox {
 
     bus.aw.valid := io.axi_awvalid
     if (bus.config.idWidth > 0) bus.aw.id := io.axi_awid.resized
-    bus.aw.addr := io.axi_awaddr
+    bus.aw.addr := mapped(io.axi_awaddr)
     bus.aw.size := io.axi_awsize
     bus.aw.len := io.axi_awlen
     bus.aw.burst := io.axi_awburst.asBits

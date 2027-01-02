@@ -1,0 +1,77 @@
+`timescale 1ns/1ps
+module MacroTb;
+  bit test_passed;
+  bit running = 1;
+  bit clock, reset, trip, boot0;
+  wire [108:0] io_out, io_oe;
+  wire [108:0] test_io_oe, io_in;
+  wire cs=io_out[3], sck=io_out[2];
+  wire [3:0] drive={io_oe[13:12],io_oe[5:4]};
+  wire [3:0] dq={io_out[13:12],io_out[5:4]};
+  wire [15:0] gpio={io_out[27:14],io_out[1:0]};
+  wire [15:0] gpio_en={io_oe[27:14],io_oe[1:0]};
+`ifdef FRAME_TEST
+  `include "frame_test.svh"
+`else
+  MacroTop dut(.clock(clock),.reset(reset),.io_in(io_in),.io_out(io_out),.io_oe(io_oe));
+  always #HALF_PERIOD if (running) clock=~clock;
+`endif
+  function automatic [31:0] word_at(input integer index);
+    case(index)
+      // PROGRAM_WORDS
+      default: word_at=32'h00000013;
+    endcase
+  endfunction
+  // Read-only flash model, QE already set. Count quad clocks after command 0xEB
+  // or at the beginning of a continuous-read frame. No external memory image.
+  integer quads, count, serialN;
+  logic [23:0] address;
+  always @(posedge sck or posedge cs or posedge reset) begin
+    if(cs || reset) begin quads=0; count=0; address=0; serialN=0; end
+    else if(drive==15) begin
+      if(quads<6) address={address[19:0],dq};
+      quads++;
+    end else if(quads==8) count++;
+    else serialN++;
+  end
+  wire [31:0] current_word=word_at({10'b0,address[23:2]}+((count-5)/8));
+  // Each little-endian byte is shifted high nibble first, lowest address first.
+  wire [3:0] sample=(quads==8 && count>4) ? current_word[4*(((count-5)%8)^1)+:4] : (serialN==15 ? 4'hf : 4'hd); // SR1.WIP=0, SR2.QE=1
+  wire data_phase=!reset && !cs && quads==8 && count>4;
+  wire status_phase=!reset && !cs && quads==0 && !drive[1];
+  assign test_io_oe={78'b0,3'b111,14'b0,{2{data_phase}},6'b0,data_phase|status_phase,data_phase,4'b0};
+  assign io_in={78'b0,boot0,1'b1,trip,14'b0,sample[3:2],6'b0,sample[1:0],4'b0};
+  initial forever begin
+    @(posedge clock); #1ps;
+    if({io_oe[11:6],io_out[11:6]}!==12'b0) $fatal(1,"reserved pins driven");
+    if({io_oe[108:55],io_out[108:55],io_oe[30:28],io_out[30:28]}!==0) $fatal(1,"unused IO");
+    if((io_oe & test_io_oe)!==0) $fatal(1,"flash contention");
+  end
+`ifndef FRAME_TEST
+  initial begin
+    #1 reset=1; repeat(4) @(posedge clock); #1;
+    if(io_oe!==0 || io_out!==0) $fatal(1,"reset isolation");
+    repeat(2) begin
+      reset=0;
+      wait(gpio_en===16'h1 && gpio[0]===1);
+      boot0=1; // A running Flash image must not switch to ROM mid-execution.
+      @(negedge clock); running=0; #1 trip=1; #1;
+      if(gpio_en[0]!==0 || gpio[0]!==0) $fatal(1,"BKIN shutdown");
+      #20 trip=0; #2;
+      if(gpio_en[0]!==0) $fatal(1,"BKIN latch");
+      running=1;
+      wait(gpio_en===16'hffff); #1;
+      if(io_oe[54:31]!==24'hffffff || io_out[54:31]!==24'h9655aa) $fatal(1,"GPIO B/C signature");
+      if(gpio!==16'h55aa) $fatal(1,"boot signature %h",gpio);
+      if(io_oe[3:2]!==2'b11) $fatal(1,"QSPI control pins");
+      @(posedge clock); #1 running=0; reset=1; #2;
+      if(clock!==1 || io_oe!==0 || io_out!==0) $fatal(1,"stopped-high isolation");
+      #45 boot0=0; running=1; repeat(4) @(posedge clock); #1;
+    end
+    test_passed=1;
+    $display("PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart");
+    $finish;
+  end
+`endif
+  initial begin #500000; $fatal(1,"boot timeout"); end
+endmodule

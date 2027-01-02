@@ -41,6 +41,13 @@
   put s1,368,10
   put s4,0,15
   setup 1,0x40001004,0x10002020,16,1,0x81
+  # A pending DMA channel protects both the engine and its peripheral from reset.
+  put s10,12,6
+  check s10,16,6
+  put s10,16,6
+  put s10,8,6
+  check s10,36,255
+  put s10,4,6
   setup 2,0x40001004,0x10000040,16,2,0x91
   wait_dma 1
   wait_dma 2
@@ -59,6 +66,22 @@
   check s7,68,0xaa55ff00
   check s7,72,0xdeadbeef
   check s7,76,0x43210fed
+  # Mode 3, LSB first, 16-bit DMA, queued master, continuous automatic CS.
+  # Use a separate destination so a dropped burst cannot pass on stale bytes.
+  put s8,0,0x410fa
+  put s8,4,2
+  setup 3,0x40005008,0x10002080,8,3,0x581
+  setup 4,0x40005008,0x10000040,8,4,0x4591
+  wait_dma 3
+  wait_dma 4
+  check s7,128,0x12345678
+  check s7,132,0xaa55ff00
+  check s7,136,0xdeadbeef
+  check s7,140,0x43210fed
+  check s8,28,0x40
+  check s8,12,2
+  put s8,0,3
+  put s8,4,0
   # A single ATIM update writes CCR1..3 via DMAR. Reset DCR's shared index first.
   put s3,0,14
   put s0,24,0
@@ -101,6 +124,40 @@
   wait_dma 0
   check s7,112,0x3ca5
   wait_dma 1
+  # Wait for the slave STOP before handing both lines to the local master.
+1:lw t0,16(s9)
+  andi t0,t0,0x200
+  bnez t0,1b
+  put s9,0,0
+  put s9,16,4
+  put s9,4,20
+  put s9,0,9
+  put s3,0,54
+  put s9,12,1
+  put s9,8,0xa0
+  put s9,12,2
+1:lw t0,16(s9)
+  andi t0,t0,1
+  bnez t0,1b
+  setup 1,0x40006008,0x10000040,2,6,0x91
+  put s9,40,2
+  wait_dma 1
+  put s9,12,1
+  put s9,8,0xa1
+  put s9,12,2
+1:lw t0,16(s9)
+  andi t0,t0,1
+  bnez t0,1b
+  put s7,116,0
+  setup 0,0x40006014,0x10002074,2,5,0x81
+  put s9,40,0x30002
+  wait_dma 0
+  check s7,116,0x69c3
+1:lw t0,16(s9)
+  andi t1,t0,4
+  bnez t1,failed
+  andi t0,t0,1
+  bnez t0,1b
   # Run a 64-word cross-bank copy alongside the CPU. Timer-free polling checks completion.
   li t0,0x10000100
   li t1,64
@@ -108,9 +165,24 @@
   addi t0,t0,4
   addi t1,t1,-1
   bnez t1,8b
+  # Same SRAM banks, disjoint words. The Darch reservation is CPU-local.
+  addi a0,s3,768
+  addi a1,s7,768
+  put a0,0,21
+  put a1,0,29
   put s3,0,16
   setup 7,0x10000100,0x10002100,64,0,0xac1
+  li t0,4
+  amoadd.w.aqrl t1,t0,(a0)
+  li t2,21
+  bne t1,t2,failed
+  lr.w.aq t1,(a1)
+  addi t1,t1,1
+  sc.w.rl t2,t1,(a1)
+  bnez t2,failed
   wait_dma 7
+  check a0,0,25
+  check a1,0,30
   li t0,0x10002100
   li t2,64
 9:lw t1,0(t0)
@@ -173,16 +245,25 @@ dma_isr:
   csrr t3,mcause
   li t4,0x8000000b
   bne t3,t4,failed
+  lw t3,0(a7)
+  li t4,10
+  bne t3,t4,failed
   lw t3,0(s6)
   li t4,3
   bne t3,t4,failed
   sw t4,4(s6)
+  li t4,10
+  sw t4,0(a7)
   lw t3,4(s3)
   addi t3,t3,1
   sw t3,4(s3)
   mret
 dma_finished:
-  # GTIM CC1 via GPIO12: one cycle early, coincident with read, one cycle late.
+  # GTIM CC1 via GPIO12. The MMIO AR slice adds one cycle to the snapshot.
+  # Stages 44..46 always mean early, coincident, late relative to that read.
+  .ifndef MMIO_SLICE
+    .set MMIO_SLICE,0
+  .endif
   put s1,324,12
   put s2,0,0
   put s2,8,0
@@ -219,7 +300,7 @@ dma_finished:
       check s6,0,3
       lw t1,0(s7)
       lw t2,4(s7)
-      addi t1,t1,\gap
+      addi t1,t1,(\gap+MMIO_SLICE)
       bne t1,t2,failed
     .endif
   .endr

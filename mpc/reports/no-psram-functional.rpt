@@ -1,0 +1,44 @@
+PASS reserved PSRAM window: DECERR on first burst and last word
+PASS RCC protected outstanding AXI read, rejected reset and gated wake
+PASS reserved PSRAM window: DECERR on first burst and last word
+PASS RCC protected outstanding AXI read, rejected reset and gated wake
+PASS reserved PSRAM window: DECERR on first burst and last word
+PASS RCC protected outstanding AXI read, rejected reset and gated wake
+PASS address guard, configuration and AXI faults
+PASS DMA checks=       1863 cycles=      15671
+PASS address guard, configuration and AXI faults
+PASS DMA checks=       1863 cycles=      15671
+PASS FrameTop slot 1, 50 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import 4e026d8789ee48589390a45c785efa6a-3ac8da8f2f78e889.tar
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import aae7ce12d3204d42811c8ba1087d6598-9157962654808fff.tar
+PASS host framing, 4 B..16 MiB, 1/5/10 Mbaud, retries and failure paths
+verified 20739 bytes, pages=82 sectors=6 DMA A/B=11104/10824 concurrent bytes=6879
+PASS 100 MHz / 10 Mbaud DMA Flash -> XIP
+PASS NOR 50 MHz: lock, WEL, BUSY, forced deadline, erase, 256+tails, offset readback, QE=0 XIP
+XIP offset=0000f0 beats=16 stalls=0 first=30 total=150
+XIP offset=00012c beats=1 stalls=0 first=1 total=1
+XIP offset=120000 beats=1 stalls=0 first=29 total=29
+XIP offset=00a100 beats=16 stalls=13 first=32 total=255
+XIP offset=fffffc beats=1 stalls=0 first=26 total=26
+XIP offset=000000 beats=1 stalls=0 first=32 total=32
+PASS quad XIP 50 MHz
+PASS NOR 100 MHz: lock, WEL, BUSY, forced deadline, erase, 256+tails, offset readback, QE=0 XIP
+XIP offset=0000f0 beats=16 stalls=0 first=30 total=150
+XIP offset=00012c beats=1 stalls=0 first=1 total=1
+XIP offset=120000 beats=1 stalls=0 first=31 total=31
+XIP offset=00a100 beats=16 stalls=13 first=34 total=257
+XIP offset=fffffc beats=1 stalls=0 first=28 total=28
+XIP offset=000000 beats=1 stalls=0 first=34 total=34
+PASS quad XIP 100 MHz
+PASS 100 MHz: UART -> SRAM -> NOR erase/program/verify -> reset -> XIP GPIO
+PASS UART ISP 50 MHz, no flash, BOOT0 lock, CRC, SRAM execution
+PASS UART ISP 100 MHz, no flash, BOOT0 lock, CRC, SRAM execution
+
+100 MHz ECC functional netlist (zero delay)
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+       VCO=800.000MHz, CKOUT=100.000MHz, CKTST=12.500MHz
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS BOOT0=1 UART ready at 100 MHz with no Flash model

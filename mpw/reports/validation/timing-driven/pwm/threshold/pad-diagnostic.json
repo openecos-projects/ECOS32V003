@@ -1,0 +1,33 @@
+{
+  "analysis": "diagnostic_fixed_drive_111",
+  "high_ties": 138,
+  "output_arcs_per_pad": 3,
+  "netlist_sha256": "1fea535f08b2360e92ff053624f1a18dbcf33960cc173774d2fd827813405a61",
+  "libraries": [
+    {
+      "name": "ic055l_gpio3p3v_cdg_ss_v1p08_v2p97_125c_nldm.lib",
+      "source_sha256": "83733e85f454f133b592985f5597ebc6dd035826c258d7e1ae602f008b5fbe9c",
+      "diagnostic_sha256": "0a92f15580d271812f352b6c89455e850cd23bcedd700cd8adf37267e7bced60"
+    },
+    {
+      "name": "ic055l_gpio3p3v_cdg_ss_v1p08_v2p97_m40c_nldm.lib",
+      "source_sha256": "4639bd1ded099b277b8e6ec085bd3fad27eb75bf6069a7efde217d469a73c055",
+      "diagnostic_sha256": "103589c1e09c366ca3dd717d5078ecbae56b6eab35845baf9744ab738c518d4c"
+    },
+    {
+      "name": "ic055l_gpio3p3v_cdg_tt_v1p20_v3p30_25c_nldm.lib",
+      "source_sha256": "ccfe43643564346e3a0d3a37d62112db077ed36e947e29c562823d265f22aae1",
+      "diagnostic_sha256": "e74fc0ea79ca785ffc38aa6b7862a6282847538cdd7612ef1957a241eb1e7390"
+    },
+    {
+      "name": "ic055l_gpio3p3v_cdg_ff_v1p32_v3p63_m40c_nldm.lib",
+      "source_sha256": "26bd8ca4e382857568540b7e19fc93bf79dce03eb23770036d6b4ceb520d2cfa",
+      "diagnostic_sha256": "203dcc68468f60758a93afc27e7b9a887ed859755ff63da4daa44ea6f658ad69"
+    },
+    {
+      "name": "ic055l_gpio3p3v_cdg_ff_v1p32_v3p63_125c_nldm.lib",
+      "source_sha256": "f1f40fe9e68bc376dd55a52b85dbc4992db38e281eb91e4c6787808fd02a0cde",
+      "diagnostic_sha256": "82fa665d0ef309f0d4160e50fa19ac68e0f029a502f7145cbe31172701418ab5"
+    }
+  ]
+}

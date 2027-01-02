@@ -14,7 +14,7 @@ python3 - "$project/rtl/DmaSubsystem.v" > "$out/idle-targets.svh" <<'PY'
 import sys,re
 from pathlib import Path
 header=Path(sys.argv[1]).read_text().split(');',1)[0]
-ports=re.findall(r'input\s+wire\s*(?:\[(\d+):0\])?\s*((?:peripheral|flash|psram)_\w+)',header)
+ports=re.findall(r'input\s+wire\s*(?:\[(\d+):0\])?\s*((?:peripheral|flash)_\w+)',header)
 assert ports
 print(',\n'.join(f".{p}({int(width or 0)+1}'b0)" for width,p in ports))
 PY

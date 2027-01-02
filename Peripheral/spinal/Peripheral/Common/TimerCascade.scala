@@ -4,7 +4,7 @@ import spinal.core._
 
 /** Optional metadata for a synchronous TRGO -> ITR0 link. The data wire also serves as the gate level. */
 case class TimerCascade() extends Bundle {
-  val itr0IsPulse = in Bool()
+  val itr0IsPulse, itr1IsPulse = in Bool()
   val trgoIsPulse = out Bool()
 }
 

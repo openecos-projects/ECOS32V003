@@ -1,0 +1,50 @@
+PASS NOR 50 MHz: lock, WEL, BUSY, forced deadline, erase, 256+tails, offset readback, QE=0 XIP
+XIP offset=0000f0 beats=16 stalls=0 first=30 total=150
+XIP offset=00012c beats=1 stalls=0 first=1 total=1
+XIP offset=120000 beats=1 stalls=0 first=29 total=29
+XIP offset=00a100 beats=16 stalls=13 first=32 total=255
+XIP offset=fffffc beats=1 stalls=0 first=26 total=26
+XIP offset=000000 beats=1 stalls=0 first=32 total=32
+PASS quad XIP 50 MHz
+PASS NOR 100 MHz: lock, WEL, BUSY, forced deadline, erase, 256+tails, offset readback, QE=0 XIP
+XIP offset=0000f0 beats=16 stalls=0 first=30 total=150
+XIP offset=00012c beats=1 stalls=0 first=1 total=1
+XIP offset=120000 beats=1 stalls=0 first=31 total=31
+XIP offset=00a100 beats=16 stalls=13 first=34 total=257
+XIP offset=fffffc beats=1 stalls=0 first=28 total=28
+XIP offset=000000 beats=1 stalls=0 first=34 total=34
+PASS quad XIP 100 MHz
+UART 52 at 83530000
+UART 47 at 1203990000
+UART 06 at 21821160000
+UART 4b at 21967400000
+PASS 100 MHz: UART -> SRAM -> NOR erase/program/verify -> reset -> XIP GPIO
+PASS UART ISP 50 MHz, no flash, BOOT0 lock, CRC, SRAM execution
+PASS UART ISP 100 MHz, no flash, BOOT0 lock, CRC, SRAM execution
+Running Soc at 50 MHz (half period 10 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=70827
+Running Soc at 80 MHz (half period 6.25 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=75302
+Running Soc at 100 MHz (half period 5 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=78356
+Running SocWithMaster at 50 MHz (half period 10 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=24735
+PASS dual host: 916 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 80 MHz (half period 6.25 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=26271
+PASS dual host: 973 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 100 MHz (half period 5 ns)
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=27348
+PASS dual host: 1013 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+PASS FrameTop slot 1, 50 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import 4e026d8789ee48589390a45c785efa6a-d89afaa012fcc32e.tar
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import aae7ce12d3204d42811c8ba1087d6598-2241171540213569.tar
+
+100 MHz ECC functional netlist (zero delay)
+PASS mpc109-v1 XIP, SRAM DMA, BKIN, GPIO, PLL disabled, stopped clock and restart
+       VCO=800.000MHz, CKOUT=100.000MHz, CKTST=12.500MHz
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS BOOT0=1 UART ready at 100 MHz with no Flash model

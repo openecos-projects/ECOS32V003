@@ -1,4 +1,4 @@
-# RV32I XIP integration program. SRAM[0] reports progress, SRAM[1] counts IRQs.
+# RV32IA XIP integration program. SRAM[0] reports progress, SRAM[1] counts IRQs.
 .option norvc
 .section .text
 .global _start
@@ -51,8 +51,124 @@ _start:
   li s2, 0x40004000
   li s3, 0x10000000
   li s4, 0x40001000
+  .include "rcc.S"
+  .include "crc.S"
+.ifdef DMA_TEST
+  .include "event.S"
+.endif
+  .include "extended.S"
+  .include "system.S"
+  .include "gpio40.S"
+  .include "sys.S"
+  # Match SYSINFO to the core and exercise RV32A across the two SRAM banks.
+  # Only the CPU owns these words. No DMA snooping is assumed.
+  csrr t0,misa
+  lw t1,20(a1)
+  bne t0,t1,failed
+  li a0,0x10001ffc
+  addi a1,a0,4
+  put a0,0,7
+  put a1,0,11
+  li t0,5
+  amoadd.w.aqrl t1,t0,(a0)
+  li t2,7
+  bne t1,t2,failed
+  check a0,0,12
+  lr.w.aq t1,(a1)
+  addi t1,t1,1
+  sc.w.rl t2,t1,(a1)
+  bnez t2,failed
+  check a1,0,12
+  sc.w t2,zero,(a1)
+  beqz t2,failed
+  check a1,0,12
+  # A local subword store to the reserved word invalidates LR.W.
+  lr.w t1,(a1)
+  sb zero,0(a1)
+  sc.w t2,t1,(a1)
+  beqz t2,failed
+  check a1,0,0
+.ifdef DMA_TEST
+  .include "multi.S"
+.else
+  .include "amo_vectors.S"
+.endif
   put s3,0,1
   put s3,4,0
+  # Local interrupts must reach the CPU independently of PLIC.
+  li a4,0xe0001000
+  li a5,0xe1000000
+  li a6,0xe1002000
+  li a7,0xe1200004
+  check a6,0,0
+  check a4,8,-1
+  check a4,12,-1
+  check a4,16,0
+  li a3,0
+  la t0,local_handler
+  csrw mtvec,t0
+  li t0,0x88
+  csrw mie,t0
+  csrsi mstatus,8
+  put a4,16,1
+1:beqz a3,1b
+  check a4,16,0
+  # RV32 high-low-high snapshot, then update MTIMECMP without a transient match.
+2:lw t1,4(a4)
+  lw t0,0(a4)
+  lw t2,4(a4)
+  bne t1,t2,2b
+  addi t0,t0,12
+  sltiu t2,t0,12
+  add t1,t1,t2
+  li t2,-1
+  sw t2,8(a4)
+  sw t1,12(a4)
+  sw t0,8(a4)
+  li t0,5
+1:bne a3,t0,1b
+  csrci mstatus,8
+  csrw mie,zero
+  check a4,12,-1
+  j local_done
+.balign 4
+local_handler:
+  csrr t3,mcause
+  li t4,0x80000003
+  bne t3,t4,local_timer
+  bnez a3,failed
+  sw zero,16(a4)
+  li a3,1
+  mret
+local_timer:
+  li t4,0x80000007
+  bne t3,t4,failed
+  beqz a3,failed
+  li t4,4
+  bgtu a3,t4,failed
+  beq a3,t4,stop_tick
+  # Rearm from the previous absolute deadline, avoiding ISR-latency drift.
+  lw t5,8(a4)
+  lw t6,12(a4)
+  addi t5,t5,12
+  sltiu t4,t5,12
+  add t6,t6,t4
+  li t4,-1
+  sw t4,8(a4)
+  sw t6,12(a4)
+  sw t5,8(a4)
+  addi a3,a3,1
+  mret
+stop_tick:
+  li t4,-1
+  sw t4,12(a4)
+  li a3,5
+  mret
+local_done:
+  .irp id,6,7,8,9,10
+    put a5,(4*\id),3
+  .endr
+  put a6,0,0x7c0
   la t0,handler
   csrw mtvec,t0
   # Check both sides of the bank boundary and the final word.
@@ -101,6 +217,13 @@ _start:
   put s0,32,0x1555
   put s0,80,3
   put s0,68,0xb000
+  # MOE prevents gating an active power stage and resetting its pin routes.
+  put s10,8,128
+  check s10,36,255
+  put s10,12,8
+  check s10,16,8
+  put s10,16,8
+  put s10,4,128
   put s3,0,2
   put s0,24,0x4040
   put s0,28,0x4040
@@ -130,6 +253,11 @@ _start:
   check s0,68,0x3000
   put s0,68,0xb000
   put s3,0,6
+  put s10,12,128
+  check s0,68,0
+  check s0,32,0
+  check s1,420,8
+  put s3,0,43
   # Count externally supplied ETR edges, then capture CH1 on GPIO9.
   put s0,68,0
   put s0,32,0
@@ -203,11 +331,16 @@ handler:
   csrr t3,mcause
   li t4,0x8000000b
   bne t3,t4,failed
+  lw a1,0(a7)
+  addi t3,a1,-6
+  sltiu t3,t3,4
+  beqz t3,failed
   lw t3,16(s0)
   lw t4,12(s0)
   and t3,t3,t4
   beqz t3,failed
   sw zero,16(s0)
+  sw a1,0(a7)
   lw t3,4(s3)
   addi t3,t3,1
   sw t3,4(s3)

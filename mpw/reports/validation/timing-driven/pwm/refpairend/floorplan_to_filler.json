@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "step": "post_route_lec",
+  "lec": {
+    "status": "proven",
+    "proven": true,
+    "verdict": "Circuits are IDENTICAL",
+    "sat_result": "UNSAT",
+    "golden_kind": "netlist",
+    "golden_verilog": "ChipTop_floorplan_logic.v.gz",
+    "gate_verilog": "ChipTop_filler.v.gz",
+    "golden_sha256": "10ff16fbea922650e943d575de79828ca3caa45ce79371b760adefa2871c35a6",
+    "gate_sha256": "c0fe85c9d2d03b2b27b789961168a5b13498c6b2695231b224c82fedce14df2a",
+    "pi_count_golden": 19639,
+    "pi_count_gate": 19639,
+    "po_count_golden": 55716,
+    "po_count_gate": 55716,
+    "common_inputs": 19639,
+    "diff0_inputs": 0,
+    "diff1_inputs": 0,
+    "common_outputs": 55716,
+    "diff0_outputs": 0,
+    "diff1_outputs": 0,
+    "status_message": "kepler-formal LEC completed with proven equivalence.",
+    "equiv_status_lines": [
+      "[2026-12-31 20:38:22.107] [miter_logger] [info] Circuits are IDENTICAL"
+    ]
+  },
+  "run": {
+    "state": "Success",
+    "runtime_seconds": 16.415482827462256,
+    "peak_memory_mb": 991.33203125
+  },
+  "constraints": {
+    "sdc": {
+      "availability": "available",
+      "sha256": "707149ddfd365d9e6e310c42323e13f2839611bb277f2cf48204dd56a8555505",
+      "size_bytes": 3580,
+      "target_frequency_mhz": 100.0
+    }
+  },
+  "pg_only_normalization": {
+    "VSSD": 4,
+    "VDDD": 4
+  },
+  "golden_drive_change": {
+    "from": "011",
+    "to": "111",
+    "output_pads": 46
+  },
+  "original_sha256": "7396429bc49a59e72635b485772ea29002d52ee6a8af6aa096ff12735d662c53"
+}

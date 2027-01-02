@@ -1,0 +1,147 @@
+{
+  "constraints": {
+    "sdc": {
+      "availability": "available",
+      "sha256": "ef4b3589aab0dcbb6bf7b3fd382849330ee9199e55de03afadbce88bf6c997b7",
+      "size_bytes": 3407,
+      "target_frequency_mhz": 100.0
+    }
+  },
+  "def_sha256": "387f7c6e214b774f62d4ddd8ac4ae886b80c5c1ab41e7bcfdd06da61b02ce35d",
+  "diff_sizing": {
+    "best_objective": {
+      "cap_violation": 3.094826416015625,
+      "slew_violation": 100.80290625,
+      "tns": -1312674.25,
+      "wns": -2695.99755859375
+    },
+    "best_round": 50,
+    "commit": {
+      "accepted_count": 13261,
+      "failed_count": 0,
+      "rejected_count": 0
+    },
+    "final_timing": {
+      "cap_violation": 3.094826416015625,
+      "slew_violation": 149491.344,
+      "tns": -982698.75,
+      "wns": -21044.24609375
+    },
+    "initial_objective": {
+      "cap_violation": 7.61611865234375,
+      "slew_violation": 1510.48675,
+      "tns": -34961888.0,
+      "wns": -8845.4970703125
+    },
+    "rounds": 50,
+    "stop_reason": "max_rounds",
+    "timing_rc_mode": "gr"
+  },
+  "macros": {
+    "soc.fabric.sram0.ram": {
+      "bbox_um": [
+        174.0,
+        802.8,
+        477.415,
+        951.355
+      ],
+      "master": "ics55_ecos_sram_2048x32_m8",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "soc.fabric.sram1.ram": {
+      "bbox_um": [
+        780.0,
+        802.8,
+        1083.415,
+        1016.355
+      ],
+      "master": "ics55_ecos_sram_3072x32_m8",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "soc.fabric.xbar.rom.ecosBootRom": {
+      "bbox_um": [
+        174.0,
+        324.0,
+        336.68,
+        374.985
+      ],
+      "master": "ics55_ecos_rom_1024x32_m8_b1",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "u_pll": {
+      "bbox_um": [
+        195.8,
+        154.8,
+        395.8,
+        274.8
+      ],
+      "master": "PLL_TOP",
+      "orientation": "FS",
+      "pins": {
+        "AVDD": [
+          "VDD"
+        ],
+        "AVSS": [
+          "VSS"
+        ],
+        "DVDD": [
+          "VDD"
+        ],
+        "DVDD_DRV": [
+          "VDD"
+        ],
+        "DVSS": [
+          "VSS"
+        ],
+        "DVSS_DRV": [
+          "VSS"
+        ]
+      }
+    }
+  },
+  "netlist_sha256": "cd12888b2944323ce7cbeca0da32234ca7219b7f3f63cf0e2be7658f5bd99a1a",
+  "physical": {
+    "macro_halo_conflicts": 0,
+    "macro_overlap_pairs": 0,
+    "overlap_excess_area": 0.0,
+    "unplaced_io_pins": 56,
+    "unplaced_macros": 0,
+    "unplaced_std_cells": 0
+  },
+  "ring_contacts": {
+    "POC": 431,
+    "VDD": 431,
+    "VDDIO": 431,
+    "VSS": 431,
+    "VSSIO": 431
+  },
+  "runtime": "0:17:50",
+  "signal_count": 56,
+  "stage": "diff_sizing",
+  "state": "Success",
+  "uncompressed_netlist_sha256": "bd1e9cbefccac9115750ff254995a4592cee53fcf832de7c753dbcae94e14bdf"
+}

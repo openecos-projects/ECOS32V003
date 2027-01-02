@@ -1,13 +1,15 @@
 package CPU_TEST.peripheral.Dma
 
-import CPU_TEST.Soc.SystemMap
+import CPU_TEST.Soc.{Resources, SystemMap}
 import spinal.core._
 import spinal.lib._
 import spinal.lib.bus.amba4.axi.Axi4
 
-class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends Area {
+class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits, withAdc: Boolean) extends Area {
   import bus._
-  val engine = new DmaEngine(mem)
+  val expanded = requests.getWidth == 64
+  val engine = new DmaEngine(mem, expanded, withAdc)
+  val spiSources = if (expanded) Seq(3,Resources.spi2.request) else Seq(3)
   val owner = Reg(UInt(3 bits)) init 0
   val irq, enabled, busy, eligible, grant = Bits(8 bits)
   val flags = Bits(32 bits)
@@ -15,15 +17,16 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
   val sw = Mux(writing(5), selected(7 downto 0), B(0,8 bits))
   val probe = RegInit(False)
   val sourceInUse, ccrInUse = Bits(8 bits)
-  val rxAbort, txAbort, spiRxEnabled = Bool()
-  val lostSources = B(0,14 bits) ## captureLost(7 downto 4) ## B"00" ## captureLost(3 downto 0) ## B(0,8 bits)
+  val rxAbort, txAbort, spiRxEnabled, spiAbort = Bits(spiSources.size bits)
+  val timerMap = Seq((SystemMap.gtimBase,8),(SystemMap.atimBase,14)) ++
+    (if (expanded) Resources.timers.map(t => (t.address,t.request+1)) else Nil)
   val channels = Array.tabulate(8) { i => new Area {
     val base = 16 + 8*i
     val control = Reg(Bits(16 bits)) init 0
     val length, remaining = Reg(UInt(16 bits)) init 0
     val pa, ma = Reg(UInt(32 bits)) init 0
     val mux = Reg(Bits(13 bits)) init 0
-    val source = mux(4 downto 0).asUInt
+    val source = mux(5 downto 0).asUInt
     val group = mux(12 downto 8).asUInt
     val priority = control(13 downto 12).asUInt
     val pending = Reg(UInt(3 bits)) init 0
@@ -37,29 +40,32 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
     val newCtrl = merged(control)
     val stop = writeControl && !newCtrl(0)
     val start = writeControl && configurable && newCtrl(0)
-    val level = source >= 1 && source <= 6
-    val pulse = source >= 7 && source <= 19
-    val request = requests(source)
+    val serialLevel = (source >= 1 && source <= 6) || (if (expanded) source >= 32 && source <= 39 else False)
+    val level = if (withAdc) serialLevel || source === 52 else serialLevel
+    val pulse = (source >= 7 && source <= 21) || (if (expanded) source >= 40 && source <= 51 else False)
+    val request = requests.resize(64)(source)
     val arrival = active && ((pulse && request) || (source === 31 && sw(i)))
     val ready = source === 0 || (level && request) || pending =/= 0 || extra =/= 0
     enabled(i) := active
     busy(i) := owned
     // Report an overwritten capture only for the channel actually reading that CCR.
-    val gtimPage = pa(31 downto 12) === (SystemMap.gtimBase >> 12)
-    val atimPage = pa(31 downto 12) === (SystemMap.atimBase >> 12)
+    val pages = timerMap.map { case (addr,_) => pa(31 downto 12) === (addr >> 12) }
     // A direct CCR read clears the shared capture flag, regardless of its trigger.
-    val ccrAddr = (gtimPage || atimPage) && pa(1 downto 0) === 0 &&
+    val ccrAddr = pages.reduce(_ || _) && pa(1 downto 0) === 0 &&
       pa(11 downto 0) >= 0x34 && pa(11 downto 0) <= 0x40
-    val ccrSlot = atimPage ## pa(3 downto 2)
-    val gtim = source >= 8 && source <= 11 && gtimPage
-    val atim = source >= 14 && source <= 17 && atimPage
-    val cc = Mux(gtim, source-8, source-14).resize(2)
-    val lost = active && !control(4) && (gtim || atim) && lostSources(source) &&
-      pa(11 downto 0) === (U(0x34,12 bits) + (cc << 2).resize(12))
-    val spiRx = source === 3
-    val spiTx = source === 4
-    val noPeer = start && newCtrl(14) && (!spiTx || !spiRxEnabled)
-    val peerAbort = ((active || start) && ((spiRx && txAbort) || (spiTx && rxAbort))) || noPeer
+    val ccrSlot = OHToUInt(Vec(pages).asBits) ## pa(3 downto 2)
+    val lost = active && !control(4) && timerMap.indices.map { t =>
+      pages(t) && (0 until 4).map { c =>
+        captureLost(t*4+c) && source === timerMap(t)._2+c && pa(11 downto 0) === 0x34+4*c
+      }.reduce(_ || _)
+    }.reduce(_ || _)
+    val spiRx = spiSources.map(id => source === id)
+    val spiTx = spiSources.map(id => source === id+1)
+    val paired = spiSources.indices.map(k => spiTx(k) && spiRxEnabled(k)).reduce(_ || _)
+    val noPeer = start && newCtrl(14) && !paired
+    val peerAbort = noPeer || ((active || start) && spiSources.indices.map { k =>
+      (spiRx(k) && txAbort(k)) || (spiTx(k) && rxAbort(k))
+    }.reduce(_ || _))
     val abort = peerAbort || lost
     eligible(i) := active && !stop && !abort && (ready || validate)
     val take = grant(i) && ready && extra === 0 && !level && source =/= 0
@@ -80,7 +86,7 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
       when(writing(base+1)) { length := merged(length.asBits).asUInt; remaining := merged(length.asBits).asUInt }
       when(writing(base+2)) { pa := merged(pa.asBits).asUInt }
       when(writing(base+3)) { ma := merged(ma.asBits).asUInt }
-      when(writing(base+4)) { mux := merged(mux) & B(0x1f1f,13 bits) }
+      when(writing(base+4)) { mux := merged(mux) & B(if (expanded) 0x1f3f else 0x1f1f,13 bits) }
     }
     when(start) {
       validate := True; remaining := length; error := 0
@@ -135,6 +141,9 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
     cursors(best) := grant.rotateLeft(1)
     probe := !(grant & Vec(channels.map(_.ready).toSeq).asBits).orR
   }
+  // Before ARVALID, discard a grant whose captured value was overwritten.
+  // Once ARVALID is visible the AXI transaction must drain normally.
+  engine.captureAbort := channels.map(ch => ch.owned && (ch.lost || ch.error === 7)).reduce(_ || _)
   engine.probeOnly := probe
   engine.ctrl := Vec(channels.map(_.control).toSeq)(owner)
   engine.pBase := Vec(channels.map(_.pa).toSeq)(owner)
@@ -147,14 +156,15 @@ class DmaCore(bus: DmaBus, mem: Axi4, requests: Bits, captureLost: Bits) extends
   engine.badConfig := length === 0 || (engine.source === 0 && engine.ctrl(5))
   // Simultaneously enabled SPI channels form a pair. An explicit stop also breaks the pair.
   // Only local faults propagate, never the peer's resulting TE (no combinational feedback).
-  spiRxEnabled := channels.map(ch => ch.active && ch.spiRx).reduce(_ || _)
-  rxAbort := channels.map(ch => ch.spiRx && (ch.fault || (ch.active && ch.stop))).reduce(_ || _)
-  txAbort := channels.map(ch => ch.spiTx && (ch.fault || (ch.active && ch.stop))).reduce(_ || _)
-  // A stopped TX can still be on its way to SPI DATA. Hold through its AXI response.
-  val spiAbort = rxAbort || txAbort || channels.map(ch => ch.spiTx && ch.owned && !ch.active).reduce(_ || _)
-  words(0) := flags; words(1) := 0; words(2) := requests
+  for (k <- spiSources.indices) {
+    spiRxEnabled(k) := channels.map(ch => ch.active && ch.spiRx(k)).reduce(_ || _)
+    rxAbort(k) := channels.map(ch => ch.spiRx(k) && (ch.fault || (ch.active && ch.stop))).reduce(_ || _)
+    txAbort(k) := channels.map(ch => ch.spiTx(k) && (ch.fault || (ch.active && ch.stop))).reduce(_ || _)
+    spiAbort(k) := rxAbort(k) || txAbort(k) || channels.map(ch => ch.spiTx(k) && ch.owned && !ch.active).reduce(_ || _)
+  }
+  words(0) := flags; words(1) := 0; words(2) := requests(31 downto 0)
   words(3) := (busy ## enabled).resized
   words(4) := Vec(channels.map(_.status(2)).toSeq).asBits.resized
-  words(5) := 0; words(6) := B(0x2008,32 bits); words(7) := B(0x444d0100,32 bits)
-  for(i <- 8 until 16) words(i) := 0
+  words(5) := 0; words(6) := B((requests.getWidth << 8) | 8,32 bits); words(7) := B(0x444d0100,32 bits)
+  for(i <- 8 until 16) words(i) := (if (i == 9) requests.resize(64)(63 downto 32) else B(0,32 bits))
 }

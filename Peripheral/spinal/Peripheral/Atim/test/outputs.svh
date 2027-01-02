@@ -81,6 +81,24 @@
       put(CCM1,'hd0); etr=1; repeat(3) tick; eq(outp,0,"ETRF clear"); etr=0; repeat(3) tick; eq(outp,0,"clear held"); put(EGR,1); eq(outp,1,"clear released");
       rst; put(CCER,1); put(BDTR,'h8000); put(CCM1,'h64); put(SMCR,6); itr=1; tick; eq(outp,1,"OCFE");
       opm_fast_tests;
+      // Six-step bridge: one sourcing phase, one sinking phase, one floating.
+      // CCPC buffers all three enables and modes until the same COM edge.
+      rst;put(CR2,1);put(DT,2);put(BDTR,'hb000);put(DIER,'h2000);
+      for(i=0;i<12;i++) begin
+        j=(i/2)%3; k=(j+1+(i%2))%3;
+        put(CCM1,'h4040|((j==0)?'h10:(j==1)?'h1000:0));
+        put(CCM2,j==2?'h50:'h40);
+        put(CCER,(1<<(4*j))|(4<<(4*k)));
+        if(i>0) eq({outp,negp},expected,"COM preload isolation");
+        put(EGR,32);eq(dma[5],1,"COM DMA");
+        expected=(8<<j)|(1<<k);
+        eq({oe,noe},expected,"floating leg");
+        repeat(2) begin eq(outp[2:0]&negp,0,"no cross conduction");tick;end
+        eq({outp,negp},expected,"six-step vector");eq(dma[5],0,"COM one pulse");
+      end
+      #1 bkin=1;#1;eq({oe,noe,outp,negp},0,"stopped-clock six-step trip");
+      bkin=0;repeat(4) tick;eq({oe,noe},0,"manual rearm required");
+      $display("PASS six-step COM, floating phase, asynchronous shutdown");
       rst; put(CR2,5); put(CCER,5); put(CCM1,'h50); put(BDTR,'h8000); itr=1; tick; eq(outp,1,"CCUS trigger commit");
       rst; put(CR2,8); put(DIER,'h1e00); put(EGR,2); eq(dma,0,"CCDS masks compare"); put(EGR,1); eq(dma,30,"CCDS update");
       $display("PASS DT-03 BRK OUT COM LCK PWM T06.7");

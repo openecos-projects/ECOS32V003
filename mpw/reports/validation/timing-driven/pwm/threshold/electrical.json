@@ -1,0 +1,26 @@
+{
+  "corner": "MAX_125/Cworst",
+  "load_pf": 7,
+  "mode": {
+    "0": {
+      "slew_violations": 194,
+      "capacitance_violations": 45,
+      "selected_latency_spread_ns": {
+        "rise": 1.05767,
+        "fall": 0.97158
+      },
+      "first_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_pin": "soc.gtim3._zz__zz_bus_core_driver_filtered_2__reg_p/CK"
+    },
+    "1": {
+      "slew_violations": 194,
+      "capacitance_violations": 45,
+      "selected_latency_spread_ns": {
+        "rise": 1.05772,
+        "fall": 0.97157
+      },
+      "first_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_pin": "soc.gtim3._zz__zz_bus_core_driver_filtered_2__reg_p/CK"
+    }
+  }
+}

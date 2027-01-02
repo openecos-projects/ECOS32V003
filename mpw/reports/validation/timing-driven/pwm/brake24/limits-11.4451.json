@@ -1,0 +1,240 @@
+{
+  "netlist_sha256": "da670234d13325498b699d864d0db81cf875e416b73bc279dea75ddff6e54ac5",
+  "load_pf": 11.4451,
+  "corners": {
+    "0-ff-Cbest_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.18055,
+        "fall": 0.17078
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "0-ff-Cworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.20969,
+        "fall": 0.1739
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "0-ff-RCbest_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.18483,
+        "fall": 0.16674
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "0-ff-RCworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.1923,
+        "fall": 0.17475
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "0-ml-Cbest_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.23547,
+        "fall": 0.2198
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "0-ml-Cworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.26265,
+        "fall": 0.22193
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "0-ml-RCbest_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.23176,
+        "fall": 0.20907
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "0-ml-RCworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.25064,
+        "fall": 0.22494
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "0-ss-Cworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.45875,
+        "fall": 0.43634
+      },
+      "first_rise_pin": "soc.matrix.mask_0__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "0-ss-RCworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.43125,
+        "fall": 0.422
+      },
+      "first_rise_pin": "soc.matrix.mask_0__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "0-tt-TYPICAL_25C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.25615,
+        "fall": 0.24864
+      },
+      "first_rise_pin": "soc.matrix.mask_0__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "0-wcl-Cworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.40948,
+        "fall": 0.38277
+      },
+      "first_rise_pin": "soc.matrix.mask_0__reg_p/CK",
+      "last_rise_pin": "soc.dma._zz_core_channels_7_newCtrl_1_3__reg_p/CK"
+    },
+    "0-wcl-RCworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.37122,
+        "fall": 0.36743
+      },
+      "first_rise_pin": "soc.matrix.mask_0__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-ff-Cbest_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.18055,
+        "fall": 0.17079
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-ff-Cworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.20969,
+        "fall": 0.17391
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-ff-RCbest_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.18483,
+        "fall": 0.16674
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-ff-RCworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.19231,
+        "fall": 0.17476
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-ml-Cbest_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.23547,
+        "fall": 0.2198
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-ml-Cworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.26264,
+        "fall": 0.22193
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-ml-RCbest_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.23176,
+        "fall": 0.20907
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-ml-RCworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.25063,
+        "fall": 0.22494
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-ss-Cworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.45873,
+        "fall": 0.43634
+      },
+      "first_rise_pin": "soc.matrix.mask_0__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-ss-RCworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.43123,
+        "fall": 0.42199
+      },
+      "first_rise_pin": "soc.matrix.mask_0__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-tt-TYPICAL_25C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.25614,
+        "fall": 0.24864
+      },
+      "first_rise_pin": "soc.matrix.mask_0__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    },
+    "1-wcl-Cworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.40947,
+        "fall": 0.38277
+      },
+      "first_rise_pin": "soc.matrix.mask_0__reg_p/CK",
+      "last_rise_pin": "soc.dma._zz_core_channels_7_newCtrl_1_3__reg_p/CK"
+    },
+    "1-wcl-RCworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.37121,
+        "fall": 0.36744
+      },
+      "first_rise_pin": "soc.matrix.mask_0__reg_p/CK",
+      "last_rise_pin": "soc.gtim3._zz_bus_core_driver_compareCnt_30__reg_p/CK"
+    }
+  }
+}

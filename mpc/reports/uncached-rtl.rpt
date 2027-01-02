@@ -1,0 +1,27 @@
+Running Soc at 50 MHz (half period 10 ns)
+PASS uncached XIP: AR=4406 repeated=1909 discarded=680 AR-to-R=1..1585 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=53655
+Running Soc at 80 MHz (half period 6.25 ns)
+PASS uncached XIP: AR=4406 repeated=1909 discarded=680 AR-to-R=1..2485 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=55455
+Running Soc at 100 MHz (half period 5 ns)
+PASS uncached XIP: AR=4406 repeated=1909 discarded=680 AR-to-R=1..3085 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=56655
+Running SocWithMaster at 50 MHz (half period 10 ns)
+PASS uncached XIP: AR=1672 repeated=501 discarded=223 AR-to-R=1..1585 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=10.00 cycles=20653
+PASS dual host: 765 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 80 MHz (half period 6.25 ns)
+PASS uncached XIP: AR=1672 repeated=501 discarded=223 AR-to-R=1..2485 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=6.25 cycles=21531
+PASS dual host: 798 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+Running SocWithMaster at 100 MHz (half period 5 ns)
+PASS uncached XIP: AR=1672 repeated=501 discarded=223 AR-to-R=1..3085 cycles
+PASS Soc Darch XIP AXI ATIM GPIO BKIN ITR IRQ half=5.00 cycles=22126
+PASS dual host: 820 concurrent burst pairs, 5120 words, strobes, holes, SLVERR
+PASS FrameTop slot 1, 50 MHz, XIP, DMA, BKIN, GPIO and isolation
+PASS FrameTop slot 1, 100 MHz, XIP, DMA, BKIN, GPIO and isolation
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import 4e026d8789ee48589390a45c785efa6a-b691f0528572d67c.tar
+MACRO RTL TEST PASS: smoke
+PASS Frame slot import aae7ce12d3204d42811c8ba1087d6598-17e2406ddef98088.tar

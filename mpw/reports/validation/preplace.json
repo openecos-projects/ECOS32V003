@@ -1,0 +1,120 @@
+{
+  "changes": {
+    "added_instances": 510,
+    "changed_masters": 0,
+    "dbu_per_micron": 1000,
+    "fixed_placement_changes": 0,
+    "input_def": "origin/ChipTop_post_floorplan.def.gz",
+    "matched_instances": 138286,
+    "output_def": "01_preplace_sizer/output/ChipTop_preplace.def.gz",
+    "removed_instances": 0
+  },
+  "constraints": {
+    "sdc": {
+      "availability": "available",
+      "sha256": "1b841751a35b77e8f142b99972c94c67dda0494d405e7c58dbd66f8ddc83ef86",
+      "size_bytes": 3435,
+      "target_frequency_mhz": 100.0
+    }
+  },
+  "def_sha256": "039ba09a88e5fe52a4325e2aceb374543a6fdda9263a2e9761d1959cf4457489",
+  "macros": {
+    "soc.fabric.sram0.ram": {
+      "bbox_um": [
+        174.0,
+        802.8,
+        477.415,
+        951.355
+      ],
+      "master": "ics55_ecos_sram_2048x32_m8",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "soc.fabric.sram1.ram": {
+      "bbox_um": [
+        780.0,
+        802.8,
+        1083.415,
+        1016.355
+      ],
+      "master": "ics55_ecos_sram_3072x32_m8",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "soc.fabric.xbar.rom.rom": {
+      "bbox_um": [
+        174.0,
+        324.0,
+        336.68,
+        374.985
+      ],
+      "master": "ics55_ecos_rom_1024x32_m8_b1",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "u_pll": {
+      "bbox_um": [
+        195.8,
+        154.8,
+        395.8,
+        274.8
+      ],
+      "master": "PLL_TOP",
+      "orientation": "FS",
+      "pins": {
+        "AVDD": [
+          "VDD"
+        ],
+        "AVSS": [
+          "VSS"
+        ],
+        "DVDD": [
+          "VDD"
+        ],
+        "DVDD_DRV": [
+          "VDD"
+        ],
+        "DVSS": [
+          "VSS"
+        ],
+        "DVSS_DRV": [
+          "VSS"
+        ]
+      }
+    }
+  },
+  "netlist_sha256": "97a7bed42fe6315dc71be3bdb34ea046f473c92d750d210978208d3cbc9197b0",
+  "ring_contacts": {
+    "POC": 431,
+    "VDD": 431,
+    "VDDIO": 431,
+    "VSS": 431,
+    "VSSIO": 431
+  },
+  "runtime": "0:1:34",
+  "signal_count": 56,
+  "stage": "preplace",
+  "state": "Success",
+  "uncompressed_netlist_sha256": "5f6fba46e27e90b33580bb8d5b1c2edf7a1c386be0dfaf06e252c6d2b41cbd6c"
+}

@@ -1,0 +1,12 @@
+{
+  "seeded.def": {
+    "bytes": 101949387,
+    "sha256": "144ce2610aa6706e54a2889b384eb7171352920992829af3d6c570989bb9aa06",
+    "replay_matches": true
+  },
+  "seeded.v": {
+    "bytes": 78849336,
+    "sha256": "247663003fb46030493870680b20989ebc4a3b0b2f81b204ff7b46bbf683403e",
+    "replay_matches": true
+  }
+}
