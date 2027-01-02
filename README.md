@@ -1,6 +1,6 @@
 # ECOS32V003
 
-面向 ICS55 v2 9T 独立 MPW 工程片的 RISC-V MCU。当前 RTL 集成无缓存 Darch RV32IMA、20 KiB 双 Bank SRAM、4 KiB Boot ROM、外置 QSPI XIP 和 40 路 GPIO。主频目标为 100 MHz。已归档的布线和提取结果基于先前的 RV32IM 版本，RV32IMA 版本需重新实施物理设计和签核。
+面向 ICS55 v2 9T 独立 MPW 工程片的 RISC-V MCU。当前 RTL 集成无缓存 Darch RV32IMA、20 KiB 双 Bank SRAM、4 KiB Boot ROM、外置 QSPI XIP 和 40 路 GPIO。主频目标为 100 MHz。RV32IMA 流水线版已通过双模式零延迟综合后启动，综合后时序仍有违例，整片等价检查尚未完成。已归档的布线和提取结果基于先前的 RV32IM 版本。
 
 | 入口 | 内容 |
 |---|---|
@@ -95,4 +95,4 @@ python3 -B mpw/validation/checkpoint.py "$run/backend/flow" diff_sizing tree
 - 归档布线样本沿用原四宏配置。标准单元逻辑 ROM 版通过数字启动测试，尚未跑整条物理流程。只跑逻辑 ROM 功能时执行 `mpw/validation/boot.sh`，无需原厂 ROM。
 - 旧样本因内存限制使用了 CPU 放置诊断模式并跳过 `diff_sizing`。CTS 的系统和外部时钟树偏斜超标。Sizer 在 `clkin` 上报告 `GRT-0042`，之后的路由从合法化检查点另行开始。新机器需检查这些问题，不能以路由完成替代时序收敛。
 - 旧诊断样本没有完整 SPEF。新候选已生成 9 份 SPEF，通过 DEF 级 LVS、DRC 和网表等价检查。天线数据仍缺 15 个引脚，原版 ROM、PLL、两块 SRAM 尚缺实体 GDS。时钟偏斜、电气规则与 ECC 建模告警仍需处理。
-- 完整功能回归见 [run.sh](mpw/validation/run.sh)。额外需要 Icarus、Yosys、OpenSTA、Verilator、C++ 工具链和 `pyslang`。历史 MPC 测试仅用于兼容性。旧的 `spinal/` 目录不作为当前构建入口。
+- 完整功能回归见 [run.sh](mpw/validation/run.sh)。额外需要 Icarus、Yosys、SymbiYosys、Boolector、OpenSTA、Verilator、C++ 工具链和 `pyslang`。`SOC_JOBS` 控制 14 组整机仿真的并行数，默认 1。历史 MPC 测试仅用于兼容性。旧的 `spinal/` 目录不作为当前构建入口。

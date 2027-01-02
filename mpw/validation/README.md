@@ -1,6 +1,6 @@
 # ECOS32V003 数字系统和官方宏验证
 
-[当前 RV32IMA 集成回归](integration.md)与原 RV32IM 物理证据分开记录。后者的 [100 MHz 时序候选](../reports/validation/timing-driven/pwm/README.md) 已完成 9 份 SPEF 提取和 13 角 STA。独立 OpenSTA 的 52 组建立与保持检查通过。原厂库 ECC 的 4 个角仍有外部端口建立违例。参见[复现步骤](timing.md)与[第一轮 CTS 对照](../reports/validation/timing-driven/README.md)。下文保留旧版 CPU 诊断样本的运行记录。
+[当前 RV32IMA 集成回归](integration.md)通过默认和流水线两套配置的 14 组整机测试，以及双模式零延迟综合后启动。[本次记录](../reports/validation/rv32ima.json)保留综合后时序违例及未完成的整片等价检查。当前回归与原 RV32IM 物理证据分开记录。后者的 [100 MHz 时序候选](../reports/validation/timing-driven/pwm/README.md) 已完成 9 份 SPEF 提取和 13 角 STA。独立 OpenSTA 的 52 组建立与保持检查通过。原厂库 ECC 的 4 个角仍有外部端口建立违例。参见[复现步骤](timing.md)与[第一轮 CTS 对照](../reports/validation/timing-driven/README.md)。下文保留旧版 CPU 诊断样本的运行记录。
 
 换机请先阅读[仓库首页](../../README.md)。已有快照可以从 `preplace` 或 `rcx` 开始。重新生成的 Floorplan 请用 `--fresh` 校验本次输入。
 
@@ -55,7 +55,7 @@
 
 ## 复现
 
-项目的 JDK、sbt、Icarus、Yosys、OpenSTA、Verilator、RISC-V binutils 和 ICS55 PDK 按 [MPW 说明](../README.md) 准备。`run.sh` 为串行入口，输出逐项日志及退出码。所有测试只在本机仿真，不访问串口硬件。
+项目的 JDK、sbt、Icarus、Yosys、OpenSTA、Verilator、RISC-V binutils 和 ICS55 PDK 按 [MPW 说明](../README.md) 准备。`run.sh` 输出逐项日志及退出码。MMIO 形式验证需要 SymbiYosys、ABC 和 Boolector，RV32A 固件需要支持 `rv32ia_zicsr` 的 binutils。`SOC_JOBS` 默认为 1，可增加整机并行数。MPC 兼容检查使用 User Kit 指定的 Verilator 5.050、`pyslang==12.2.0` 和 zlib、lz4 开发库。所有测试只在本机仿真，不访问串口硬件。
 
 ```bash
 mpw/validation/run.sh

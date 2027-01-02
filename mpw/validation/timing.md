@@ -4,15 +4,15 @@
 
 ## 1. 生成与验证 RTL
 
-当前 `mpw/prepare.sh --timing` 使用主线 RV32IMA。按[集成指南](integration.md)核对该版 RTL。下文的 `brake24` 是 RV32IM 历史配置，直接使用最新 CPU 将产生不同的网表和布局。复核归档结果时，先在独立目录还原 `8921a08` 的处理器、IRQ 转换工具和 SYSINFO，保留本次的 MMIO 和 GTIM 改动。已有匹配检查点时可直接使用第 4 节。
+当前 `mpw/prepare.sh --timing` 使用主线 RV32IMA。按[集成指南](integration.md)核对该版 RTL。下文的 `brake24` 是 RV32IM 历史配置，直接使用最新 CPU 将产生不同的网表和布局。复核归档结果时，在独立目录使用 `7760309` 的 MMIO 和 GTIM 版本，还原 `8921a08` 的处理器、IRQ 转换工具和 SYSINFO。此配置仅用于检查归档证据，不含后续的 RCC 在途事务保护修复。已有匹配检查点时可直接使用第 4 节。
 
 ```bash
 export ECC_PDK_ROOT=${ECC_PDK_ROOT:-$HOME/icsprout55-pdk}
 source mpw/env.sh
 source Peripheral/spinal/target/mpw/validation/ecc-env
-# 在同一 Bash 终端运行后续章节。需要本地 Git 历史包含 8921a08。
+# 在同一 Bash 终端运行后续章节。需要本地 Git 历史包含 8921a08 和 7760309。
 legacy=$(mktemp -d)
-git archive HEAD | tar -xf - -C "$legacy"
+git archive 7760309 | tar -xf - -C "$legacy"
 git archive 8921a08 -- core Peripheral/spinal/BlackBox/rtl/irq-flat.sh \
   Peripheral/spinal/Peripheral/SysControl/SysControl.scala | tar -xf - -C "$legacy"
 cd "$legacy"
