@@ -15,7 +15,9 @@ run_test() {
 }
 (
   source mpw/env.sh
+  unset MPW_SOC_RTL MPW_LOGIC_BOOT MODES PLL_MODE
   run_test prepare mpw/prepare.sh
+  run_test divider mpw/test/divider.sh
   run_test pll mpw/validation/pll.sh
   run_test sram mpw/validation/sram.sh
   run_test clock mpw/test/clock.sh
@@ -26,10 +28,25 @@ run_test() {
   run_test flash bash Peripheral/spinal/Peripheral/Flash/test/mpw.sh
   run_test board mpw/test/board.sh
   run_test isp mpw/test/isp.sh
+  run_test isp-pll env PLL_MODE=1 mpw/test/isp.sh
   for ip in Atim Gtim Crc Dma Event Rcc Wwdg Exti SysControl Iwdg Rtc Bkp Pwr Adc Touch Usb; do
     run_test "$ip" bash "Peripheral/spinal/Peripheral/$ip/test/check.sh"
   done
+  run_test mmio-proof Peripheral/spinal/Soc/test/check-mmio.sh
   run_test soc Peripheral/spinal/Soc/test/check-atim.sh
+  run_test timing-rtl mpw/prepare.sh --timing
+  (
+    export MPW_SOC_RTL=$root/Peripheral/spinal/target/mpw-pwm/rtl/Soc.v
+    run_test timing-board mpw/test/board.sh
+    run_test timing-isp mpw/test/isp.sh
+    run_test timing-isp-pll env PLL_MODE=1 mpw/test/isp.sh
+    run_test timing-memory mpw/validation/memory.sh
+    cd Peripheral/spinal
+    run_test timing-gtim-compile iverilog -g2012 -ISoc/test/io -DMHZ=100 -s tb \
+      -o target/mpw-pwm/timer/test Peripheral/Gtim/test/Gtim.sv target/mpw-pwm/timer/AxiLite4Gtim.v
+    run_test timing-gtim vvp target/mpw-pwm/timer/test
+    run_test timing-gtim-equiv yosys -s ../../mpw/test/gtim-equivalence.ys
+  )
   run_test banks Peripheral/spinal/Peripheral/Sram/test/check.sh
   run_test watchdog Peripheral/spinal/Soc/test/watchdog.sh
   run_test frontends Peripheral/spinal/Soc/test/frontends.sh

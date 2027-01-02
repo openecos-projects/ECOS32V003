@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 testdir=Peripheral/Atim/test
-out=$PWD/target/atim
+# Keep RTL source names independent of the checkout path for deterministic mapping.
+out=target/atim
 mkdir -p "$out"
 rtl=$out/100/AxiLite4Atim.v
 sbt 'runMain CPU_TEST.peripheral.Atim.AtimRegression'
@@ -19,7 +20,7 @@ for mhz in 50 80 100; do
 done
 synth="read_verilog $rtl; hierarchy -check -top AxiLite4Atim; synth -flatten -noabc -top AxiLite4Atim; check -assert; select -assert-none t:\$_DLATCH*; stat"
 if [[ -n ${LIBERTY:-} ]]; then
-  synth+="; dfflibmap -liberty $LIBERTY; abc -liberty $LIBERTY -constr $testdir/ics55.constr -D 8000; splitnets; clean; iopadmap -bits -outpad BUFX0P5_9TSVT A:Y AxiLite4Atim/w:axi_* AxiLite4Atim/w:dma* AxiLite4Atim/w:ch* AxiLite4Atim/w:outputsEnabled; stat -liberty $LIBERTY; write_verilog -noattr -noexpr -nodec $out/mapped.v"
+  synth+="; dfflibmap -liberty $LIBERTY; abc -liberty $LIBERTY -constr $testdir/ics55.constr -script $testdir/map.abc; splitnets; clean; iopadmap -bits -outpad BUFX0P5_9TSVT A:Y AxiLite4Atim/w:axi_* AxiLite4Atim/w:dma* AxiLite4Atim/w:ch* AxiLite4Atim/w:outputsEnabled; stat -liberty $LIBERTY; write_verilog -noattr -noexpr -nodec $out/mapped.v"
 fi
 yosys -ql "$out/synth.log" -p "$synth"
 grep -E 'Found and reported|Chip area' "$out/synth.log" | tail -4

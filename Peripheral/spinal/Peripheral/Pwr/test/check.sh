@@ -9,7 +9,7 @@ cd Peripheral/spinal
 d=Peripheral/Pwr/test
 out=$d/target
 top=AxiLite4Pwr
-mkdir -p "$out"
+mkdir -p target "$out"
 for f in 50 80 100; do rm -f "$out/$f/$top.v"; done
 flock target/c8-sbt.lock sbt 'runMain CPU_TEST.peripheral.Pwr.PwrGen' | tee "$out/generate.log"
 [[ $(grep -c '\[Done\]' "$out/generate.log") == 3 ]]

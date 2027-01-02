@@ -1,0 +1,18 @@
+# Balance the indirect DMAR address path before four-input cut mapping.
+# Target 7.4 ns inside the 10 ns period with 2 ns IO and 0.25 ns uncertainty.
+strash
+&get -n
+&fraig -x
+&put
+scorr
+dc2
+dc2
+strash
+&get -n
+&dch -f
+&nf -K 4 -D 7400
+&put
+buffer
+upsize -D 7400
+dnsize -D 7400
+stime -p

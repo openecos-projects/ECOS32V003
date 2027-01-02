@@ -12,7 +12,7 @@ export LIBERTY=${slow:-${LIBERTY:-}} FAST_LIBERTY=${fast:-${FAST_LIBERTY:-}}
 cd Peripheral/spinal
 d=Peripheral/Usb/test
 out=$PWD/$d/target
-mkdir -p "$out"
+mkdir -p target "$out"
 export TMPDIR="$out"
 for f in 50 80 100; do rm -f "$out/$f/AxiLite4Usb.v"; done
 flock target/c8-sbt.lock sbt 'runMain CPU_TEST.peripheral.Usb.UsbGen 50' 'runMain CPU_TEST.peripheral.Usb.UsbGen 80' 'runMain CPU_TEST.peripheral.Usb.UsbGen 100' | tee "$out/sbt.log"

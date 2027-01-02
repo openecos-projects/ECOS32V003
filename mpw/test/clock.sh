@@ -13,4 +13,6 @@ run_clock_test() {
 }
 run_clock_test clock
 run_clock_test clock_official -DCLOCK_OFFICIAL "$pll"
+iverilog -g2012 -s clock_phase_tb -o "$TMPDIR/phase.vvp" mpw/rtl/ClockSystem.sv mpw/test/clock_phase_tb.sv
+vvp "$TMPDIR/phase.vvp"
 yosys -q -p 'read_verilog -sv mpw/rtl/ClockSystem.sv; synth -top ClockSystem -noabc; check -assert'
