@@ -16,7 +16,10 @@ source.add_argument('--snapshot', choices=['preplace','rcx'],help='verify and us
 source.add_argument('--fresh',action='store_true',help='independently audit a newly rebuilt floorplan')
 cli.add_argument('--dry-run',action='store_true',help='create project inputs and check ECC planning only')
 cli.add_argument('--to',default='harden',help='inclusive final ECC step')
+cli.add_argument('--rtl-dir',type=Path,help='alternate generated CPU/SoC pair for --fresh, compared to the synthesis project')
 args=cli.parse_args()
+if args.rtl_dir and not args.fresh:
+    cli.error('--rtl-dir requires --fresh')
 ws=args.checkpoint.resolve()
 p=args.project.resolve()
 root=Path(__file__).resolve().parents[2]
@@ -49,7 +52,7 @@ else:
     if hashlib.sha256(synthesis.read_bytes()).hexdigest()!=summary['netlist_sha256']:
         sys.exit('Synthesis view does not match the reviewed checkpoint')
     extra=[synthesis]
-    rtl_args=[]
+    rtl_args=['--rtl-dir',args.rtl_dir] if args.rtl_dir else []
 with gzip.open(netlist,'rt') as stream:
     if not any('module ChipTop' in line for line in stream):
         sys.exit('Wrong physical netlist top')

@@ -31,7 +31,7 @@ assert n==1
 errors = verify(moved)
 assert all(errors.get(k) for k in ('bond','abutment','ring_overlap','gaps_um')), errors.keys()
 # Relocate the ROM into SRAM0.
-pattern = r'(- soc.fabric.xbar.rom.rom ics55_ecos_rom_1024x32_m8_b1\s+\+ FIXED \( )\d+ \d+'
+pattern = r'(- soc\.fabric\.xbar\.rom\.\w+ ics55_ecos_rom_1024x32_m8_b1\s+\+ FIXED \( )\d+ \d+'
 overlap,n = re.subn(pattern,lambda m:m[1]+'174000 802800',original)
 assert n==1 and verify(overlap)['macro_overlap']
 # Change a complete named power net. The physical shapes still exist, so only

@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 from ring import generate
@@ -22,6 +23,12 @@ rtl.mkdir()
 generated = args.rtl_dir or build/'rtl'
 for path in [generated/'cpu.v', generated/'Soc.v', *sorted((root/'mpw/rtl').glob('*.sv'))]:
     shutil.copy(path, rtl/path.name)
+# The original handoff and fresh SpinalHDL builds use different ROM instance names.
+rom_instances = re.findall(r'^\s*ics55_ecos_rom_1024x32_m8_b1\s+(\w+)\s*\(',
+                           (rtl/'Soc.v').read_text(), re.MULTILINE)
+if len(rom_instances) != 1:
+    raise SystemExit(f'Expected one compiled Boot ROM instance in Soc.v, found {rom_instances}')
+rom_instance = rom_instances[0]
 shutil.copy(root/'mpw/backend/io.json', out/'io.json')
 shutil.copy(root/'mpw/backend/timing.toml', out/'timing.toml')
 # Resolve both the v2 PDK directory layout and ECC's flat RC lookup.
@@ -89,7 +96,7 @@ die_size = {{width_micron={side}, height_micron={side}}}
 [params.macro]
 placements = [
   {{instance="u_pll", x=195.8, y=154.8, orientation="MX"}},
-  {{instance="soc.fabric.xbar.rom.rom", x=174.0, y=324.0, orientation="R0"}},
+  {{instance="soc.fabric.xbar.rom.{rom_instance}", x=174.0, y=324.0, orientation="R0"}},
   {{instance="soc.fabric.sram0.ram", x=174.0, y=802.8, orientation="R0"}},
   {{instance="soc.fabric.sram1.ram", x=780.0, y=802.8, orientation="R0"}}
 ]
