@@ -41,7 +41,7 @@ case class RccDriver() extends BlackBox {
 /** Always clocked by the reference clock. resetn is the cold reset input. */
 case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = true,
                        gateCount: Int = RccMap.count, withIwdg: Boolean = false,
-                       withStrap: Boolean = false) extends Component {
+                       withStrap: Boolean = false, withFabricDrain: Boolean = false) extends Component {
   require(!(withStrap && withPllControl))
   import RccMap.{count => _, _}
   private val count = gateCount
@@ -55,6 +55,8 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
     val iwdgReset = withIwdg generate (in Bool())
     val access, keepRunning, resetBlock = in Bits(count bits)
     val dmaActive = in Bool()
+    val mmioBusy = withFabricDrain generate (in Bool())
+    val resetPending = withFabricDrain generate (out Bool())
     val cpuIdle, wake, pllLock = in Bool()
     val pllMode = withStrap generate (in Bool())
     val systemResetn, sleepGrant, pllEnable = out Bool()
@@ -120,14 +122,18 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
     val data = Reg(Bits(32 bits))
     val strb = Reg(Bits(4 bits))
     val rData = Reg(Bits(32 bits))
-    a.aw.ready := systemOk && !awFull && !bValid && !reboot
-    a.w.ready := systemOk && !wFull && !bValid && !reboot
+    // In the SoC, stop new addresses at the fabric boundary. The bridge
+    // must still finish requests already accepted into the pipeline.
+    if (withFabricDrain) io.resetPending := reboot
+    val accept = if (withFabricDrain) systemOk else systemOk && !reboot
+    a.aw.ready := accept && !awFull && !bValid
+    a.w.ready := accept && !wFull && !bValid
     when(a.aw.fire) { awFull := True; awAddr := a.aw.addr }
     when(a.w.fire) { wFull := True; data := a.w.data; strb := a.w.strb }
     a.b.valid := drive(bValid)
     a.b.resp := drive(bError) ## False
     when(a.b.fire) { bValid := False }
-    a.ar.ready := systemOk && !rValid && !reboot
+    a.ar.ready := accept && !rValid
     a.r.valid := drive(rValid)
     // Equal VERSION bits can share a single flop. Give each bus lane its own driver.
     for (i <- 0 until 32) a.r.data(i) := drive(rData(i))
@@ -139,13 +145,15 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
       awAddr(11 downto 0) <= 0x50 && awAddr(1 downto 0) === 0
     val commit = awFull && wFull
     val keyed = data === B(resetKey,32 bits) && strb.andR
-    val valid = wide || (legal(awAddr) && (cmd =/= 6 || !strb.orR || (keyed && !io.dmaActive)))
+    // Return SLVERR without side effects for a queued RCC write after the key.
+    val valid = !reboot && (wide || (legal(awAddr) && (cmd =/= 6 || !strb.orR || (keyed && !io.dmaActive))))
     val lowWrite = commit && valid && strb(0)
     when(commit) {
       awFull := False; wFull := False; bValid := True; bError := !valid
       when(valid && cmd === 6 && keyed) { reboot := True }
     }
-    softFire := reboot && !bValid && !rValid && !io.access.orR && !io.dmaActive
+    val drained = if (withFabricDrain) !io.mmioBusy else True
+    softFire := reboot && drained && !bValid && !rValid && !io.access.orR && !io.dmaActive
     clearCause := lowWrite && cmd === 5 && data(0)
     val bits = data(7 downto 0)
     when(lowWrite) {
@@ -166,7 +174,7 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
     // The original low-byte bank never changes extension gates, even on SW.
     val lanes = Cat((0 until 4).map(i => B(8 bits,default -> strb(i)))).resize(count)
     val selected = data.resize(count) & lanes
-    when(commit && wide) {
+    when(commit && wide && valid) {
       switch(cmd) {
         is(16) { enable := (enable & ~lanes) | selected }
         is(17) { enable := enable | selected }
@@ -174,7 +182,7 @@ case class AxiLite4Rcc(base: BigInt = RccMap.base, withPllControl: Boolean = tru
         is(20) { rejected := rejected & ~selected }
       }
     }
-    val pulse = Mux(commit && wide && cmd === 19, selected,
+    val pulse = Mux(commit && wide && valid && cmd === 19, selected,
       Mux(lowWrite && cmd === 3, bits.resize(count), B(0,count bits)))
     reset0 := pulse & ~blocked
     reset1 := reset0 | (pulse & ~blocked)

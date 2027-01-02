@@ -70,7 +70,8 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
   }
 
   val resetn = ClockDomain.current.readResetWire
-  val rcc = AxiLite4Rcc(withPllControl = !dedicatedInputs, gateCount = gateCount, withIwdg=true, withStrap=standalone)
+  val rcc = AxiLite4Rcc(withPllControl = !dedicatedInputs, gateCount = gateCount,
+    withIwdg=true, withStrap=standalone, withFabricDrain=true)
   if (standalone) {
     rcc.io.pllMode := io.pllMode
     io.padActive := rcc.io.systemResetn
@@ -291,16 +292,13 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
     extraLeaves ++ dma.map(d => (RccMap.Dma,SystemMap.dmaBase,d.io.axi)) ++
     adapters.toSeq.flatMap(a => Seq((17,Resources.adc,a.adc.io.axi), (18,Resources.touch,a.touch.io.axi),
       (19,Resources.usb,a.usb.io.axi)))
-  // The unburster can consume a leaf response before the initiator accepts it.
-  // Retain the addressed window through the upstream RLAST handshake as well.
-  // Keep the wakeup bookkeeping and peripheral decoders on the same side of the slice.
-  val shared = if (pipelineMmio) fabric.port(mmio).pipelined(
+  // An internal R/B transfer can merely fill a response buffer. Protect the
+  // page until the initiator accepts RLAST/B, on the fabric side of all slices.
+  val mmioGuard = new MmioGuard(fabric.port(mmio), rcc.io.resetPending)
+  rcc.io.mmioBusy := mmioGuard.busy
+  val shared = if (pipelineMmio) mmioGuard.bus.pipelined(
     ar = StreamPipe.FULL, aw = StreamPipe.FULL, w = StreamPipe.FULL,
-    r = StreamPipe.FULL, b = StreamPipe.FULL) else fabric.port(mmio)
-  val readPending = RegInit(False)
-  val readPage = RegNextWhen(shared.ar.addr(17 downto 12), shared.ar.fire) init 0
-  when(shared.r.fire && shared.r.last) { readPending := False }
-  when(shared.ar.fire) { readPending := True }
+    r = StreamPipe.FULL, b = StreamPipe.FULL) else mmioGuard.bus
   if (withTestMaster) rcc.io.access(RccMap.Dma) := False
   val peripherals = leaves.map { case (i,base,leaf) =>
     // Half-open byte ranges. ATIM and DMA implement their own error responses.
@@ -316,8 +314,7 @@ case class Soc(withTestMaster: Boolean = false, frameClock: Boolean = false,
     }
     val guard = new RccPort(leaf, rcc.io.running(i), rcc.io.resetnOut(i), ranges)
     val page = (base >> 12) & 63
-    rcc.io.access(i) := guard.access || (readPending && readPage === page) ||
-      (shared.ar.valid && shared.ar.addr(17 downto 12) === page)
+    rcc.io.access(i) := guard.access || mmioGuard.access(U(page, 6 bits))
     base -> guard.bus
   } :+ (RccMap.base -> rcc.io.axi) :+ (WwdgMap.base -> wwdg.io.axi) :+ (CrcMap.base -> crc.io.axi) :+
     (EventMap.base -> matrix.io.axi) :+ (FlashProgram.base -> flashCtrl.io.ctrl) :+
@@ -434,12 +431,14 @@ object GenerateMpc extends App {
 
 // Match timing-dependent peripheral parameters to each firmware test clock.
 object GenerateSocRegression extends App {
-  for (mhz <- Seq(50, 80, 100)) {
+  for (timing <- Seq(false, true); mhz <- Seq(50, 80, 100)) {
+    val dir = if (timing) "atim-soc/timing" else "atim-soc"
     val cfg = Sys.spinalConfig.copy(defaultClockDomainFrequency = FixedFrequency(mhz MHz),
-      targetDirectory = s"target/atim-soc/$mhz")
-    cfg.generateVerilog(Soc())
-    cfg.generateVerilog(Soc(withTestMaster = true).setDefinitionName("SocWithMaster"))
-    if (mhz == 100) cfg.generateVerilog(Soc(externalLsi=true).setDefinitionName("SocWithLsi"))
+      targetDirectory = s"target/$dir/$mhz")
+    cfg.generateVerilog(Soc(pipelineMmio=timing, registerPwmCompare=timing))
+    cfg.generateVerilog(Soc(withTestMaster=true, pipelineMmio=timing,
+      registerPwmCompare=timing).setDefinitionName("SocWithMaster"))
+    if (mhz == 100 && !timing) cfg.generateVerilog(Soc(externalLsi=true).setDefinitionName("SocWithLsi"))
   }
 }
 
