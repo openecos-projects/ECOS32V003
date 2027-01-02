@@ -15,7 +15,8 @@ package darch_decode_pkg;
         IDU_LOAD    =   7'b0000011,
         IDU_BRANCH  =   7'b1100011,
         IDU_MISCMEM =   7'b0001111,
-        IDU_SYSTEM  =   7'b1110011
+        IDU_SYSTEM  =   7'b1110011,
+        IDU_AMO     =   7'b0101111
     } idu_opcode_t;
 
 
@@ -45,6 +46,7 @@ package darch_decode_pkg;
         logic   [1:0]       mem_opt;
         logic               mem_en;
         logic               mem_type;   // 0 load   1 store
+        logic   [2:0]       mem_amo;
 
         // gpr 写入
         logic               gpr_wen;
@@ -645,5 +647,76 @@ package darch_decode_pkg;
 
         return result;
     endfunction : decode_miscmem
+
+
+    // opcode :: AMO 解码
+    function automatic decode_t decode_amo(logic [31:0] inst);
+        decode_t result;
+        r_type fields;
+
+        fields = inst_type_r(inst);
+        result = '0;
+        result.err = 1'b1;
+
+        if (fields.opcode == IDU_AMO && fields.funct3 == 3'b010) begin
+            // 本核按顺序完成访存，aq、rl 不改变操作类型
+            case (fields.funct7[6:2])
+                // lr.w
+                5'b00010 : begin
+                    if (fields.rs2 == '0) begin
+                        result.err = 1'b0;
+                        result.mem_opt = 2'b10;
+                        result.mem_amo = 3'b001;
+                    end
+                    else result.err_code = 4'd2;
+                end
+
+                // sc.w
+                5'b00011 : begin result.err = 1'b0; result.mem_opt = 2'b11; result.mem_amo = 3'b001; end
+
+                // amoswap.w
+                5'b00001 : begin result.err = 1'b0; result.mem_opt = 2'b01; result.mem_amo = 3'b001; end
+
+                // amoadd.w
+                5'b00000 : begin result.err = 1'b0; result.mem_opt = 2'b01; result.mem_amo = 3'b010; end
+
+                // amoxor.w
+                5'b00100 : begin result.err = 1'b0; result.mem_opt = 2'b01; result.mem_amo = 3'b011; end
+
+                // amoand.w
+                5'b01100 : begin result.err = 1'b0; result.mem_opt = 2'b01; result.mem_amo = 3'b100; end
+
+                // amoor.w
+                5'b01000 : begin result.err = 1'b0; result.mem_opt = 2'b01; result.mem_amo = 3'b101; end
+
+                // amomin.w
+                5'b10000 : begin result.err = 1'b0; result.mem_opt = 2'b01; result.mem_amo = 3'b110; result.sign = 1'b1; end
+
+                // amomax.w
+                5'b10100 : begin result.err = 1'b0; result.mem_opt = 2'b01; result.mem_amo = 3'b111; result.sign = 1'b1; end
+
+                // amominu.w
+                5'b11000 : begin result.err = 1'b0; result.mem_opt = 2'b01; result.mem_amo = 3'b110; end
+
+                // amomaxu.w
+                5'b11100 : begin result.err = 1'b0; result.mem_opt = 2'b01; result.mem_amo = 3'b111; end
+
+                default: result.err_code = 4'd2;
+            endcase
+        end
+        else result.err_code = 4'd2;
+
+        if (!result.err) begin
+            result.gpr_ren = 2'b11;
+            result.gpr_wen = 1'b1;
+            result.gpr_rs1 = fields.rs1;
+            result.gpr_rs2 = fields.rs2;
+            result.gpr_rd = fields.rd;
+            result.mem_en = 1'b1;
+            result.pc_opt = 1'b1;
+        end
+
+        return result;
+    endfunction : decode_amo
 
 endpackage : darch_decode_pkg

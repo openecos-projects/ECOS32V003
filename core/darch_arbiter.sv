@@ -61,6 +61,8 @@ module darch_arbiter
     input   logic               ea_mem_s,
     input   logic   [31:0]      ea_mem_a,      // 非访存指令时应为 '0
     input   logic   [31:0]      ea_mem_d,
+    input   logic   [2:0]       ea_amo_opt,    // amo 操作
+    input   logic   [31:0]      ea_amo_addr,
 
     // 指令上下文信息 => exu 传入
     input   logic   [31:0]      ea_err_pc,     // 指令地址 PC，未发生异常时任然提供
@@ -120,6 +122,15 @@ module darch_arbiter
         IFU_DROP        // 流水线已刷新，等待丢弃本次取指结果
     } ifu_stat_t;
 
+
+    // exu 访存状态
+    typedef enum logic [1:0] {
+        ABT_IDLE,
+        ABT_READ,
+        ABT_AMO,        // 保持访存地址，计算待写入的数据
+        ABT_WRITE
+    } abt_stat_t;
+
 //-----------------------------------------------------------------
 // Register / Wire
 //-----------------------------------------------------------------
@@ -128,13 +139,38 @@ module darch_arbiter
     logic               m_ifu_start;
     logic               m_ifu_work;
 
-    reg                 m_working;          // 是否正在因 exu 访存
+    abt_stat_t          m_stat;
+    logic               m_working /* verilator public_flat_rd */; // score 判断访存是否完成
 
-    reg                 m_is_write;         // 当前是否为写事件
     reg     [1:0]       m_mask;
+    logic   [1:0]       m_lsu_mask;
     reg     [31:0]      m_addr;
     reg     [31:0]      m_wdata;
     reg                 m_rsign;
+    logic   [31:0]      m_in_addr;
+
+    // 原子操作
+    logic               m_amo_ea_en;        // exu 发来原子操作
+    logic               m_amo_sc;
+    logic               m_amo_sc_fail;
+    reg                 m_amo_rsv_f;        // lr.w 保留地址有效
+    reg     [29:0]      m_amo_rsv;          // 以字为单位保留
+    logic               m_amo_hit;
+
+    reg     [2:0]       m_amo_opt;
+    logic               m_amo_en;           // 当前访存为原子操作
+    logic               m_amo_rw;           // 需要读后再写
+    reg     [31:0]      m_amo_rdata;
+    logic   [31:0]      m_amo_res;
+
+    // 加法器信号
+    logic               m_adder_sub;
+    logic   [31:0]      m_adder_res;
+    logic               m_adder_carry;
+    logic               m_adder_over;
+    logic   [31:0]      m_adder_arg1;
+    logic   [31:0]      m_adder_arg2;
+    logic               m_adder_less;
 
     reg     [31:0]      m_end_pc;
     reg     [31:0]      m_end_inst;
@@ -171,23 +207,23 @@ module darch_arbiter
 
     // lsu read
     always_comb begin
-        al_rvalid  =   m_working ? !m_is_write : m_ifu_start || m_ifu_work;
+        al_rvalid  =   m_stat == ABT_READ || m_ifu_start || m_ifu_work;
         al_raddr   =   m_working || m_ifu_work ? m_addr : fa_addr;
         al_rlen    =   '0;
         al_rburst  =   '0;
-        al_rmask   =   m_working ? m_mask : 2'b10;
+        al_rmask   =   m_working ? m_lsu_mask : 2'b10;
         al_rsign   =   m_working && m_rsign;
     end
 
 
     // lsu write
     always_comb begin
-        al_wvalid  =   m_working && m_is_write;
+        al_wvalid  =   m_stat == ABT_WRITE;
         al_wdata   =   m_wdata;
         al_waddr   =   m_addr;
         al_wburst  =   '0;
         al_wlen    =   '0;
-        al_wmask   =   m_mask;
+        al_wmask   =   m_lsu_mask;
     end
 
 
@@ -225,11 +261,16 @@ module darch_arbiter
 
     // gpr 写回
     always_comb begin
-        ag_wdata    =   (m_working && !m_is_write) ? la_rdata : ea_gpr_d;
         ag_waddr    =   m_working ? m_gpr_a : ea_gpr_a;
-        ag_wen      =   !m_error && m_working ?
-                        (m_work_end && !m_is_write) :
-                        (ea_gpr_e && m_wb_en);
+        ag_wen      =   m_working ? m_work_end && !m_error && (m_stat == ABT_READ || m_amo_en) :
+                        ea_gpr_e && m_wb_en;
+
+        // sc.w 成功写回 0，失败直接写回 1。读改写指令返回修改前的数据
+        case (m_stat)
+            ABT_READ  : ag_wdata = la_rdata;
+            ABT_WRITE : ag_wdata = m_amo_rw ? m_amo_rdata : '0;
+            default   : ag_wdata = m_amo_sc_fail ? 32'd1 : ea_gpr_d;
+        endcase
     end
 
 //-----------------------------------------------------------------
@@ -238,6 +279,7 @@ module darch_arbiter
 
     // 已经发出的取指需等待读完成
     always_comb begin
+        m_working       = m_stat != ABT_IDLE;
         m_ifu_work      = m_ifu_stat != IFU_IDLE;
         m_struct_hazard = m_ifu_work && ea_mem_e;
     end
@@ -249,20 +291,60 @@ module darch_arbiter
     end
 
 
+    // 原子操作直接使用 rs1，普通访存使用 alu 计算的地址
+    always_comb begin
+        m_amo_ea_en     = |ea_amo_opt;
+        m_in_addr       = m_amo_ea_en ? ea_amo_addr : ea_mem_a;
+        m_amo_hit       = m_amo_rsv_f && (m_amo_rsv == m_in_addr[31:2]);
+        m_amo_sc        = m_amo_ea_en && ea_mem_m == 2'b11;
+        m_amo_sc_fail   = m_amo_sc && !m_amo_hit;
+
+        m_amo_en        = |m_amo_opt;
+        m_amo_rw        = m_amo_en && m_mask == 2'b01;
+        m_lsu_mask      = m_amo_en ? 2'b10 : m_mask;
+    end
+
+
+    // 加法器逻辑
+    always_comb begin
+        m_adder_arg1 = m_stat == ABT_AMO ? m_amo_rdata : '0;
+        m_adder_arg2 = m_stat == ABT_AMO ? m_wdata : '0;
+        m_adder_sub  = m_amo_opt[2:1] == 2'b11;
+        m_adder_less = m_rsign ? (m_adder_res[31] ^ m_adder_over) : !m_adder_carry;
+    end
+
+
+    // amo 计算，rs2 的值保存在 m_wdata 中
+    always_comb begin
+        case (m_amo_opt)
+            3'b001 : m_amo_res = m_wdata;
+            3'b010 : m_amo_res = m_adder_res;
+            3'b011 : m_amo_res = m_wdata ^ m_amo_rdata;
+            3'b100 : m_amo_res = m_wdata & m_amo_rdata;
+            3'b101 : m_amo_res = m_wdata | m_amo_rdata;
+            3'b110 : m_amo_res = m_adder_less ? m_amo_rdata : m_wdata;
+            3'b111 : m_amo_res = m_adder_less ? m_wdata : m_amo_rdata;
+            default: m_amo_res = '0;
+        endcase
+    end
+
+
     always_comb begin
         m_exu_handshake = ea_valid && ae_ready;
 
         m_work_start    = m_exu_handshake && ea_mem_e;
-        m_work_end      = m_working && (m_is_write ? la_wfinish : la_rready);
+        m_work_end      = (m_stat == ABT_READ && la_rready && (!m_amo_rw || la_rerr)) ||
+                          (m_stat == ABT_WRITE && la_wfinish);
 
-        m_wb_en         = m_exu_handshake && !ea_mem_e;
+        m_wb_en         = m_exu_handshake && (!ea_mem_e || m_amo_sc_fail);
         m_wb_pc         = m_working ? m_end_pc : ea_err_pc;        // m_working 判断是否为访存写回
         m_wb_inst       = m_working ? m_end_inst : ea_err_inst;    // 同上
-        m_wb_addr       = m_working ? m_addr : ea_mem_a;           // 同上
+        m_wb_addr       = m_working ? m_addr : m_in_addr;          // 同上
 
-        m_error         = m_working ? (m_work_end && (m_is_write ? la_werr : la_rerr))
+        // 读改写指令的读、写阶段均报告写访问异常
+        m_error         = m_working ? (m_work_end && (m_stat == ABT_WRITE ? la_werr : la_rerr))
                                     : (m_exu_handshake && ea_err_en);
-        m_err_code      = m_working ? m_is_write ? 4'd7 : 4'd5 : ea_err_code;
+        m_err_code      = m_working ? (m_stat == ABT_WRITE || m_amo_rw ? 4'd7 : 4'd5) : ea_err_code;
     end
 
 //-----------------------------------------------------------------
@@ -280,30 +362,71 @@ module darch_arbiter
     end
 
 
-    // 工作状态控制，数据持久化
+    // 从读请求到写响应期间保持 LSU 占用，读失败时直接结束
+    always_ff @(posedge clock) begin
+        if (reset)
+            m_stat <= ABT_IDLE;
+        else begin
+            case (m_stat)
+                ABT_IDLE : begin
+                    if (m_work_start && !m_amo_sc_fail)
+                        m_stat <= ea_mem_w || m_amo_sc ? ABT_WRITE : ABT_READ;
+                end
+
+                ABT_READ : begin
+                    if (la_rready)
+                        m_stat <= m_amo_rw && !la_rerr ? ABT_AMO : ABT_IDLE;
+                end
+
+                ABT_AMO : m_stat <= ABT_WRITE;
+
+                ABT_WRITE : begin
+                    if (la_wfinish) m_stat <= ABT_IDLE;
+                end
+
+                default: m_stat <= ABT_IDLE;
+            endcase
+        end
+    end
+
+
+    // 取指与访存共用地址寄存器
     always_ff @(posedge clock) begin
         if (reset) begin
-            m_working <= '0;
-            m_is_write <= '0;
+            m_amo_opt <= '0;
             m_mask <= '0;
             m_addr <= '0;
             m_wdata <= '0;
             m_rsign <= '0;
         end
         else if (m_work_start) begin
-            m_working <= 1'b1;
-            m_is_write <= ea_mem_w;
+            m_amo_opt <= ea_amo_opt;
             m_mask <= ea_mem_m;
-            m_addr <= ea_mem_a;
+            m_addr <= m_in_addr;
             m_wdata <= ea_mem_d;
             m_rsign <= ea_mem_s;
             m_gpr_a <= ea_gpr_a;
         end
-        else if (m_work_end) begin
-            m_working <= 1'b0;
-        end
+        else if (m_stat == ABT_READ && la_rready && m_amo_rw)
+            m_amo_rdata <= la_rdata;
+        else if (m_stat == ABT_AMO)
+            m_wdata <= m_amo_res;
         else if (m_ifu_start) begin
             m_addr <= fa_addr;
+        end
+    end
+
+
+    // lr.w 成功后建立保留，sc.w 无论成功与否均清除保留
+    // 这里只能检测本核的写入，DMA 写入不会清除保留
+    always_ff @(posedge clock) begin
+        if (reset)
+            m_amo_rsv_f <= 1'b0;
+        else if (m_work_start && (m_amo_ea_en || (ea_mem_w && m_amo_hit)))
+            m_amo_rsv_f <= 1'b0;
+        else if (m_stat == ABT_READ && la_rready && !la_rerr && m_amo_en && !m_amo_rw) begin
+            m_amo_rsv <= m_addr[31:2];
+            m_amo_rsv_f <= 1'b1;
         end
     end
 
@@ -319,5 +442,21 @@ module darch_arbiter
             m_end_pc <= ea_err_pc;
         end
     end
+
+//-----------------------------------------------------------------
+// Instantiation
+//-----------------------------------------------------------------
+
+    darch_adder #(
+        .ND_OVER(1),
+        .ARG_WIDTH(32)
+     ) amo_adder (
+        .sub  (m_adder_sub),
+        .arg1 (m_adder_arg1),
+        .arg2 (m_adder_arg2),
+        .carry(m_adder_carry),
+        .over (m_adder_over),
+        .res  (m_adder_res)
+    );
 
 endmodule

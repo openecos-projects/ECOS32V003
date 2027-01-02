@@ -202,12 +202,12 @@ module darch_lsu
             m_wcnt <= '0;
         end
         else begin
+            // 写数据可能先于地址握手，进入 WT_DONE 后仍需记录地址握手
+            if (axi_m.awvalid && axi_m.awready)
+                m_awkey <= 1'b1;
+
             case (m_wstat)
                 WT_START : begin
-                    if (axi_m.awvalid && axi_m.awready) begin
-                        m_awkey <= 1'b1;
-                    end
-
                     if (m_whandshake) begin
                         if (m_wlast) begin
                             m_wstat <= WT_DONE;
