@@ -165,9 +165,24 @@
   addi t0,t0,4
   addi t1,t1,-1
   bnez t1,8b
+  # Same SRAM banks, disjoint words. The Darch reservation is CPU-local.
+  addi a0,s3,768
+  addi a1,s7,768
+  put a0,0,21
+  put a1,0,29
   put s3,0,16
   setup 7,0x10000100,0x10002100,64,0,0xac1
+  li t0,4
+  amoadd.w.aqrl t1,t0,(a0)
+  li t2,21
+  bne t1,t2,failed
+  lr.w.aq t1,(a1)
+  addi t1,t1,1
+  sc.w.rl t2,t1,(a1)
+  bnez t2,failed
   wait_dma 7
+  check a0,0,25
+  check a1,0,30
   li t0,0x10002100
   li t2,64
 9:lw t1,0(t0)
@@ -244,7 +259,11 @@ dma_isr:
   sw t3,4(s3)
   mret
 dma_finished:
-  # GTIM CC1 via GPIO12: one cycle early, coincident with read, one cycle late.
+  # GTIM CC1 via GPIO12. The MMIO AR slice adds one cycle to the snapshot.
+  # Stages 44..46 always mean early, coincident, late relative to that read.
+  .ifndef MMIO_SLICE
+    .set MMIO_SLICE,0
+  .endif
   put s1,324,12
   put s2,0,0
   put s2,8,0
@@ -281,7 +300,7 @@ dma_finished:
       check s6,0,3
       lw t1,0(s7)
       lw t2,4(s7)
-      addi t1,t1,\gap
+      addi t1,t1,(\gap+MMIO_SLICE)
       bne t1,t2,failed
     .endif
   .endr

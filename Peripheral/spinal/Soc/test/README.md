@@ -42,7 +42,10 @@ Peripheral/spinal/Soc/test/check-atim.sh
 - 默认 `Soc` 先验证 GTIM 停钟期间的矩阵事件不重放，再从 GPIO13 同时启动两只定时器，由两个 TRGO 分别触发 DMA 请求 20、21。第二主机顶层没有 DMA，跳过该用例。默认配置预留 ADC 触发输出，`SocWithFrontends` 实际接入 ADC 数字控制器。
 - `irq_bus_tb.sv` 和整机固件验证 [PLIC 和 CLINT](interrupts.md)。外部中断必须先配置 PLIC 优先级和使能。
 - 固件从 16 KiB QSPI Flash 测试镜像启动，CPU 从 XIP 读取标准测试串，以字、半字、字节访问校验两种 CRC 模式，检查 Bank0 末字、Bank1 首尾字并执行 ATIM 回归。默认顶层先检查 WWDG 预警中断、DMA 代喂拒绝、GPIO 读阻塞和过早刷新后的两次复位，再运行 DMA 固件，包含 SPI 越界后停止与恢复、ATIM 过捕获终止测试。两套固件不同，周期不可直接对比。在 `SocWithMaster` 中，另一端在 CPU 运行期间交替读写两组 SRAM，随后检查 CPU 写入的数据。CPU 停在结束循环后，测试覆盖完整 5,120 个字、两个宏物理首尾、字节写掩码、非法区间、MMIO 空洞和设备错误。**全地址写入会覆盖固件邮箱，仅用于仿真。**
-- `target/atim-soc/{50,80,100}/` 分别保存按对应 MHz 生成的两种 SoC，仿真时钟半周期依次为 10、6.25、5 ns。Yosys 层级检查使用 100 MHz 版本。六组常规固件仿真均须通过，其中三组须报告 `PASS dual host`。另在 100 MHz 使用 `SocWriteStall` 固件变体验证 GPIO 写已提交但应答丢失后的 WWDG 恢复。第二主机还检查原 PSRAM 地址窗口首尾和突发访问均返回 DECERR。以上为功能仿真，另需 ECC 静态时序分析。
+- 默认版和 MMIO + GTIM 流水线版分别位于 `target/atim-soc/` 和 `target/atim-soc/timing/`。两版均在 50、80、100 MHz 运行 `Soc`、`SocWithMaster`，在 100 MHz 另测 `SocWriteStall`，共 14 组。使用 `SOC_JOBS=4` 可并行仿真，默认串行，各组保留独立日志和固件。两版均在 100 MHz 检查 Yosys 层级。第二主机覆盖原 PSRAM 地址窗口首尾和突发 DECERR。
+- [MMIO 监测器](mmio_monitor.sv) 检查五通道背压下的有效信号和负载稳定性、逐 ID 的请求与响应、突发长度和末拍。第二主机竞争 SYSINFO，流水线配置要求实际观察到两个读 ID 重叠和两个写 ID 重叠。随后用 `MMIO_SEED` 指定的非零十六进制种子执行 128 对 GTIM 突发读写，检查 ATIM 停钟、复位拒绝、GTIM 末拍背压及软件复位。80 MHz 最后接收 B，其余两档最后接收 RLAST。
+- [AMO 向量生成器](amo_vectors.py) 用固定种子枚举 9 种 AMO、4 种排序标志、两个 Bank 和两组操作数。固件核对每次操作的旧值与内存新值。硬件 DMA 用例独立检查不同字并发。该组不测试跨主机同字原子性。
+- `Peripheral/spinal/Soc/test/check-mmio.sh` 使用 SymbiYosys、ABC PDR 和 Boolector，检查任意页、两主机在途状态及软件复位期间的通道行为，另生成两个可达性见证。前提是每个 ID 每方向最多一笔在途，末拍及写响应对应已接受的事务。证明的对象为 [MmioGuard](../MmioGuard.scala)，协议上游的该项前提由整机监测器检查。
 
 ## ICS55 预布局验证
 

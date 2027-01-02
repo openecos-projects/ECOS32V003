@@ -20,6 +20,18 @@ module atim_soc_tb;
     .clk(clk),.resetn(resetn),.boot0(1'b0),.tamper(1'b0),.gpio_i({highIn,board}),.gpio_o(allPads),.gpio_oen(allOe),
     .flash_dio_i(flashIn),.flash_dio_o(dq),.flash_dio_oen(drive),.flash_csn_o(cs),.flash_sck_o(sck),
     .flash_csn_i(1'b1),.flash_sck_i(1'b0));
+  // MemoryFabric external port 1 is the shared CPU/DMA MMIO aperture.
+`define MMIO dut.fabric
+  mmio_monitor mmio(clk, dut.rcc_systemResetn,
+    `MMIO.s_1_ar_valid, `MMIO.s_1_ar_ready, `MMIO.s_1_ar_payload_id, `MMIO.s_1_ar_payload_len,
+    `MMIO.s_1_ar_payload_addr, `MMIO.s_1_ar_payload_size, `MMIO.s_1_ar_payload_burst,
+    `MMIO.s_1_aw_valid, `MMIO.s_1_aw_ready, `MMIO.s_1_aw_payload_id, `MMIO.s_1_aw_payload_len,
+    `MMIO.s_1_aw_payload_addr, `MMIO.s_1_aw_payload_size, `MMIO.s_1_aw_payload_burst,
+    `MMIO.s_1_w_valid, `MMIO.s_1_w_ready, `MMIO.s_1_w_payload_last, `MMIO.s_1_w_payload_data, `MMIO.s_1_w_payload_strb,
+    `MMIO.s_1_r_valid, `MMIO.s_1_r_ready, `MMIO.s_1_r_payload_id, `MMIO.s_1_r_payload_last,
+    `MMIO.s_1_r_payload_resp, `MMIO.s_1_r_payload_data,
+    `MMIO.s_1_b_valid, `MMIO.s_1_b_ready, `MMIO.s_1_b_payload_id, `MMIO.s_1_b_payload_resp, dut.rcc.mmioBusy);
+`undef MMIO
   realtime halfPeriod;
   initial begin
     if(!$value$plusargs("half=%f",halfPeriod)) halfPeriod=10;

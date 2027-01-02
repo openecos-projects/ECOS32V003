@@ -82,8 +82,16 @@ _start:
   sc.w t2,zero,(a1)
   beqz t2,failed
   check a1,0,12
+  # A local subword store to the reserved word invalidates LR.W.
+  lr.w t1,(a1)
+  sb zero,0(a1)
+  sc.w t2,t1,(a1)
+  beqz t2,failed
+  check a1,0,0
 .ifdef DMA_TEST
   .include "multi.S"
+.else
+  .include "amo_vectors.S"
 .endif
   put s3,0,1
   put s3,4,0
