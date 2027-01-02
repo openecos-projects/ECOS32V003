@@ -45,6 +45,6 @@ for mode in ${MODES:-0 1}; do
     "$g/mapped.v" "$g/functional.v" "$pdk/IP/IO/verilog/IC055L_GPIO3P3V_CDG.v" \
     "$b/pll/verilog/PLL_TOP.behavioral.v" Peripheral/spinal/target/boot/rom.v \
     Ecosip/ics55_ecos_sram_{2048,3072}x32_m8/verilog/*m8.v
-  (cd "$g" && timeout 900 vvp run) | tee "$g/mode-$mode.log"
+  (cd "$g" && timeout 900 vvp run) | awk '{print; if (/^Error_Message:/) exit 1}' | tee "$g/mode-$mode.log"
   grep -q '^PASS mapped ChipTop' "$g/mode-$mode.log"
 done
