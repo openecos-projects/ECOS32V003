@@ -1,20 +1,21 @@
 # ECOS32V003
 
-面向 ICS55 v2 9T 独立 MPW 工程片的 RISC-V MCU。当前集成分支为 **`mpw/digital-validation`**。数字基线为 Darch RV32IM、20 KiB 双 Bank SRAM、4 KiB Boot ROM、外置 QSPI XIP、40 GPIO。主频目标为 100 MHz，尚未通过布线后时序签核。
+面向 ICS55 v2 9T 独立 MPW 工程片的 RISC-V MCU。当前 RTL 集成无缓存 Darch RV32IMA、20 KiB 双 Bank SRAM、4 KiB Boot ROM、外置 QSPI XIP 和 40 路 GPIO。主频目标为 100 MHz。已归档的布线和提取结果基于先前的 RV32IM 版本，RV32IMA 版本需重新实施物理设计和签核。
 
 | 入口 | 内容 |
 |---|---|
 | [芯片顶层](mpw/rtl/ChipTop.sv) · [SoC](Peripheral/spinal/Soc/Soc.scala) | 100 MHz 外部直通或 25 MHz 参考经本地 PLL 倍频，独立 40 kHz 低速输入 |
+| [RV32IMA 集成回归](mpw/validation/integration.md) · [RV32IM 提取后时序](mpw/reports/validation/timing-driven/pwm/README.md) · [重放](mpw/validation/timing.md) | `brake24` 在 OpenSTA 两种模式、两套负载与 13 个角全部通过建立和保持检查。ECC 原厂库仍有外部端口建立违例 |
 | [MPW 说明](mpw/README.md) · [验证与证据](mpw/validation/README.md) | 工艺宏、固件、门级、等价与后端检查 |
 | [布线预览](mpw/reports/ChipTop_routing.png) · [GDS 金属层](mpw/reports/ChipTop_filler.gds.png) | 现有诊断路径。四个硬宏仍为抽象视图，不能交付流片 |
 | [对标差异](docs/soc/CH32V103-comparison.md) · [启动与烧录](boot/README.md) · [A-IP 接口](mpw/validation/aip.md) | CH32V103C8T6、UART ISP、模拟 IP 对接边界 |
 
 ## 换机跑优化
 
-从仓库根目录用 Bash 执行。建议先在有足够内存的 Linux x86-64 机器上跑**时序驱动布局**，再用已有填充检查点做 RCX 排查。两项独立，建议串行。原机器 7 GiB RAM 加 4 GiB swap 在 RCX 的 `VarProcessor` 阶段接近耗尽，单线程仍未完成。新机器可从 32～64 GiB RAM 起步，实际峰值待测。
+从仓库根目录用 Bash 执行。下面是原始四宏基线的迁移流程。复核优化候选请按[时序验证指南](mpw/validation/timing.md)操作。原机器 7 GiB RAM 加 4 GiB swap 未能完成 RCX。新服务器 8 线程 RCX 峰值约 71,207 MB，6 角并行 ECC STA 峰值约 96,816 MB。可按内存余量调整并行度，同一工作区只运行一个 ECC 流程。
 
 ```bash
-git clone -b mpw/digital-validation https://github.com/openecos-projects/ECOS32V003.git
+git clone https://github.com/openecos-projects/ECOS32V003.git
 cd ECOS32V003
 ```
 
@@ -54,7 +55,7 @@ python3 -B mpw/validation/continue.py "$snap" "$run/plan" --snapshot preplace --
 python3 -B mpw/validation/continue.py "$snap" "$run/backend" --snapshot preplace --to diff_sizing
 ```
 
-`--dry-run` 会创建输入目录并验证 ECC 的执行计划。正式运行使用不同的新目录。完成 `diff_sizing` 后单独建立系统时钟树，避免静态时钟选择器后的端点漏检。
+`--dry-run` 会创建输入目录并验证 ECC 的执行计划。正式运行使用不同的新目录。完成 `diff_sizing` 后单独建立系统时钟树，避免静态时钟选择器后的端点漏检。只做时钟树试验时，给下方 `checkpoint.py` 命令追加 `--to cts`，在后续合法化和时序优化前检查覆盖率与偏斜。省略 `--to` 时默认运行到 `harden`。
 
 ```bash
 python3 -B mpw/validation/checkpoint.py "$run/backend/flow" diff_sizing tree
@@ -90,7 +91,8 @@ python3 -B mpw/validation/checkpoint.py "$run/backend/flow" diff_sizing tree
 
 ### 验证边界
 
-- 当前布线样本沿用原四宏配置。标准单元逻辑 ROM 版通过数字启动测试，尚未跑整条物理流程。只跑逻辑 ROM 功能时执行 `mpw/validation/boot.sh`，无需原厂 ROM。
+- [主线 RV32A 实现](https://github.com/openecos-projects/ECOS32V003/pull/19) 在核内跟踪保留地址。软件须确保原子操作期间 DMA 不访问同一个字。SYSINFO `+0x14` 和 `misa` 均返回 `0x40001101`。
+- 归档布线样本沿用原四宏配置。标准单元逻辑 ROM 版通过数字启动测试，尚未跑整条物理流程。只跑逻辑 ROM 功能时执行 `mpw/validation/boot.sh`，无需原厂 ROM。
 - 旧样本因内存限制使用了 CPU 放置诊断模式并跳过 `diff_sizing`。CTS 的系统和外部时钟树偏斜超标。Sizer 在 `clkin` 上报告 `GRT-0042`，之后的路由从合法化检查点另行开始。新机器需检查这些问题，不能以路由完成替代时序收敛。
-- ECC 的 DEF 级 LVS、DRC 和两次网表等价检查通过。天线数据缺 15 个引脚。原版 ROM、PLL、两块 SRAM 尚缺实体 GDS。没有完整 SPEF 或签核结果。
+- 旧诊断样本没有完整 SPEF。新候选已生成 9 份 SPEF，通过 DEF 级 LVS、DRC 和网表等价检查。天线数据仍缺 15 个引脚，原版 ROM、PLL、两块 SRAM 尚缺实体 GDS。时钟偏斜、电气规则与 ECC 建模告警仍需处理。
 - 完整功能回归见 [run.sh](mpw/validation/run.sh)。额外需要 Icarus、Yosys、OpenSTA、Verilator、C++ 工具链和 `pyslang`。历史 MPC 测试仅用于兼容性。旧的 `spinal/` 目录不作为当前构建入口。

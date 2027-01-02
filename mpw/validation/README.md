@@ -1,5 +1,7 @@
 # ECOS32V003 数字系统和官方宏验证
 
+[当前 RV32IMA 集成回归](integration.md)与原 RV32IM 物理证据分开记录。后者的 [100 MHz 时序候选](../reports/validation/timing-driven/pwm/README.md) 已完成 9 份 SPEF 提取和 13 角 STA。独立 OpenSTA 的 52 组建立与保持检查通过。原厂库 ECC 的 4 个角仍有外部端口建立违例。参见[复现步骤](timing.md)与[第一轮 CTS 对照](../reports/validation/timing-driven/README.md)。下文保留旧版 CPU 诊断样本的运行记录。
+
 换机请先阅读[仓库首页](../../README.md)。已有快照可以从 `preplace` 或 `rcx` 开始。重新生成的 Floorplan 请用 `--fresh` 校验本次输入。
 
 本轮固定已有 MPW 功能和时钟配置。外部提供 POR、NRST、LSI 和参考时钟。保留两块 OpenECOS SRAM、`PLL_V02p2` 以及 ICS55 标准单元和 IO 库。与 [A-IP](aip.md) 的接口只做只读核对。ADC、TouchKey、USB 跑数字对端测试，不将其模拟部分计入本轮通过项。
@@ -49,7 +51,7 @@
 
 ### 本轮停止点
 
-正式 RCX 没有完成。8 线程时 4 GiB 交换空间仅剩约 31 MiB，单线程重跑在 `VarProcessor` 阶段仍只剩约 244 MiB，已停止以保护宿主机。没有产生可验收的 SPEF。提取后多角 STA、功耗、EMIR 和最终 harden 均未通过验收。当前 GDS、LVS 和 DRC 仅供工程诊断，两个时钟偏斜目标、时序优化、天线数据和宏视图缺口都需关闭。没有设置新时序例外。
+旧版诊断样本的正式 RCX 没有完成。8 线程时 4 GiB 交换空间仅剩约 31 MiB，单线程重跑在 `VarProcessor` 阶段仍只剩约 244 MiB，已停止以保护宿主机。没有产生可验收的 SPEF。提取后多角 STA、功耗、EMIR 和最终 harden 均未通过验收。当前 GDS、LVS 和 DRC 仅供工程诊断，两个时钟偏斜目标、时序优化、天线数据和宏视图缺口都需关闭。没有设置新时序例外。
 
 ## 复现
 

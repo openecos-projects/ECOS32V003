@@ -1,0 +1,1991 @@
+{
+  "antenna": {
+    "components_without_gate": 536168,
+    "conductors_out_of_range": 0,
+    "partial_areas_dropped": 0,
+    "pins_missing_antenna_info": 15,
+    "pins_with_gate_area": 352419,
+    "signal_net_count": 140972,
+    "skipped_segments": 0,
+    "violation_count": 0
+  },
+  "connected": true,
+  "drc": {
+    "distribution": {},
+    "number": 0
+  },
+  "ecc": {
+    "MAX_125/Cworst": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 60,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 361,
+        "tnets_k": null,
+        "tran": 301
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.462
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 77,
+            "nvp": 46,
+            "tns": -119.1,
+            "wns": -2.987
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.212
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 100,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.02
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.143
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 157,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 3.626
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.298
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 207,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 5.166
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.36
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 277,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 6.387
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.143
+        },
+        "setup": {
+          "frequency_mhz": 77,
+          "nvp": 46,
+          "tns": -119.1,
+          "wns": -2.987
+        }
+      }
+    },
+    "MAX_125/RCworst": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 15,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 178,
+        "tnets_k": null,
+        "tran": 163
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.456
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 77,
+            "nvp": 46,
+            "tns": -115.9,
+            "wns": -2.923
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.151
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 108,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.766
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.111
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 160,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 3.745
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.287
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 228,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 5.622
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.348
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 313,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 6.803
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.111
+        },
+        "setup": {
+          "frequency_mhz": 77,
+          "nvp": 46,
+          "tns": -115.9,
+          "wns": -2.923
+        }
+      }
+    },
+    "MIN_m40/Cbest": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 0,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 0,
+        "tnets_k": null,
+        "tran": 0
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.092
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 145,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 3.123
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.002
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 225,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 5.557
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.015
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 278,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 6.404
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.014
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 672,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.512
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.058
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 933,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.928
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.002
+        },
+        "setup": {
+          "frequency_mhz": 145,
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 3.123
+        }
+      }
+    },
+    "MIN_m40/Cworst": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 0,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 1,
+        "tnets_k": null,
+        "tran": 1
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.094
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 145,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 3.115
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.01
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 212,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 5.281
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.034
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 274,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 6.349
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.043
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 603,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.343
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.063
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 835,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.803
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.01
+        },
+        "setup": {
+          "frequency_mhz": 145,
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 3.115
+        }
+      }
+    },
+    "MIN_m40/RCbest": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 0,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 0,
+        "tnets_k": null,
+        "tran": 0
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.093
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 147,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 3.187
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.012
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 219,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 5.436
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.023
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 276,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 6.383
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.03
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 641,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.439
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.06
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 874,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.856
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.012
+        },
+        "setup": {
+          "frequency_mhz": 147,
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 3.187
+        }
+      }
+    },
+    "MIN_m40/RCworst": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 0,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 0,
+        "tnets_k": null,
+        "tran": 0
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.093
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 145,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 3.082
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.012
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 222,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 5.492
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.019
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 277,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 6.387
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.021
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 654,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.472
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.059
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 913,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.905
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.012
+        },
+        "setup": {
+          "frequency_mhz": 145,
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 3.082
+        }
+      }
+    },
+    "ML_125/Cbest": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 0,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 0,
+        "tnets_k": null,
+        "tran": 0
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.123
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 123,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 1.842
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.012
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 201,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 5.023
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.034
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 251,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 6.013
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.001
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 596,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.321
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.084
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 820,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.78
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.001
+        },
+        "setup": {
+          "frequency_mhz": 123,
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 1.842
+        }
+      }
+    },
+    "ML_125/Cworst": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 2,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 8,
+        "tnets_k": null,
+        "tran": 6
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.126
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 123,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 1.863
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.025
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 190,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 4.746
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.058
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 253,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 6.054
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.038
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 532,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.12
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.09
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 732,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.634
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.025
+        },
+        "setup": {
+          "frequency_mhz": 123,
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 1.863
+        }
+      }
+    },
+    "ML_125/RCbest": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 1,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 2,
+        "tnets_k": null,
+        "tran": 1
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.124
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 124,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 1.962
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.019
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 198,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 4.937
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.043
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 254,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 6.068
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.021
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 566,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.234
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.087
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 767,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.697
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.019
+        },
+        "setup": {
+          "frequency_mhz": 124,
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 1.962
+        }
+      }
+    },
+    "ML_125/RCworst": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 0,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 0,
+        "tnets_k": null,
+        "tran": 0
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.124
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 122,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 1.785
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.024
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 197,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 4.926
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.039
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 250,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 6.006
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.007
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 579,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.273
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.086
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 803,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.754
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.007
+        },
+        "setup": {
+          "frequency_mhz": 122,
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 1.785
+        }
+      }
+    },
+    "TYP_25/TYPICAL": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 1,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 53,
+        "tnets_k": null,
+        "tran": 52
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.182
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 115,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 1.286
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.054
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 169,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 4.089
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.054
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 228,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 5.621
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.095
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 432,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 7.683
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.13
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 583,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 8.284
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.054
+        },
+        "setup": {
+          "frequency_mhz": 115,
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 1.286
+        }
+      }
+    },
+    "WCL_m40/Cworst": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 25,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 279,
+        "tnets_k": null,
+        "tran": 254
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.396
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 91,
+            "nvp": 40,
+            "tns": -32.5,
+            "wns": -0.981
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.158
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 103,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.272
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.105
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 168,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 4.044
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.253
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 220,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 5.449
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.312
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 298,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 6.642
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.105
+        },
+        "setup": {
+          "frequency_mhz": 91,
+          "nvp": 40,
+          "tns": -32.5,
+          "wns": -0.981
+        }
+      }
+    },
+    "WCL_m40/RCworst": {
+      "design_statistics": {
+        "bufs": null,
+        "cap": 5,
+        "cella": 1506007,
+        "ctbuf": null,
+        "fanout": 0,
+        "leafs_k": 380,
+        "min_period": 0,
+        "min_pulse_width": 0,
+        "regs": null,
+        "tdrc": 91,
+        "tnets_k": null,
+        "tran": 86
+      },
+      "groups": [
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.391
+          },
+          "name": "ext",
+          "setup": {
+            "frequency_mhz": 92,
+            "nvp": 40,
+            "tns": -28.5,
+            "wns": -0.895
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.178
+          },
+          "name": "system",
+          "setup": {
+            "frequency_mhz": 114,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 1.243
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.08
+          },
+          "name": "**async_default**",
+          "setup": {
+            "frequency_mhz": 172,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 4.173
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.243
+          },
+          "name": "slow",
+          "setup": {
+            "frequency_mhz": 244,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 5.895
+          }
+        },
+        {
+          "hold": {
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 0.303
+          },
+          "name": "pll",
+          "setup": {
+            "frequency_mhz": 338,
+            "nvp": 0,
+            "tns": 0.0,
+            "wns": 7.044
+          }
+        }
+      ],
+      "summary": {
+        "hold": {
+          "nvp": 0,
+          "tns": 0.0,
+          "wns": 0.08
+        },
+        "setup": {
+          "frequency_mhz": 92,
+          "nvp": 40,
+          "tns": -28.5,
+          "wns": -0.895
+        }
+      }
+    }
+  },
+  "ecc_state": "Success",
+  "expected_corners": [
+    "MAX_125/Cworst",
+    "MAX_125/RCworst",
+    "MIN_m40/Cbest",
+    "MIN_m40/Cworst",
+    "MIN_m40/RCbest",
+    "MIN_m40/RCworst",
+    "ML_125/Cbest",
+    "ML_125/Cworst",
+    "ML_125/RCbest",
+    "ML_125/RCworst",
+    "TYP_25/TYPICAL",
+    "WCL_m40/Cworst",
+    "WCL_m40/RCworst"
+  ],
+  "lvs": {
+    "connectivity": [
+      {
+        "connected": {
+          "count": 140972,
+          "percentage": 100.0
+        },
+        "connectivity": "Routing",
+        "open": {
+          "count": 0,
+          "percentage": 0.0
+        },
+        "short": {
+          "count": 0,
+          "percentage": 0.0
+        },
+        "total": 140972
+      },
+      {
+        "connected": {
+          "count": 381724,
+          "percentage": 100.0
+        },
+        "connectivity": "Power VDD",
+        "open": {
+          "count": 0,
+          "percentage": 0.0
+        },
+        "short": {
+          "count": 0,
+          "percentage": 0.0
+        },
+        "total": 381724
+      },
+      {
+        "connected": {
+          "count": 382155,
+          "percentage": 100.0
+        },
+        "connectivity": "Power VSS",
+        "open": {
+          "count": 0,
+          "percentage": 0.0
+        },
+        "short": {
+          "count": 0,
+          "percentage": 0.0
+        },
+        "total": 382155
+      }
+    ],
+    "entity": [
+      {
+        "def": 56,
+        "difference": 0,
+        "entity": "IO(without pg)",
+        "netlist": 56
+      },
+      {
+        "def": 381291,
+        "difference": 0,
+        "entity": "Instance",
+        "netlist": 381291
+      },
+      {
+        "def": 140972,
+        "difference": 0,
+        "entity": "Net",
+        "netlist": 140972
+      }
+    ]
+  },
+  "missing_spef": 0,
+  "netlist_sha256": "f4f7ec03b8f27f0d22a3f45a5d52fb3de00e5ae8b11f72d2761dc067bd2a7853",
+  "opensta": {
+    "0-ff-Cbest_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0042
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 4.2986
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-ff-Cworst_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0108
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 4.2789
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-ff-RCbest_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0096
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 4.332
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-ff-RCworst_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0079
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 4.2684
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-ml-Cbest_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0104
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 3.425
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-ml-Cworst_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.013
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 3.4218
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-ml-RCbest_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0204
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 3.4925
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-ml-RCworst_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0107
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 3.3832
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-ss-Cworst_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.1765
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0094
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-ss-RCworst_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.1149
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0982
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-tt-TYPICAL_25C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0585
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 3.0478
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-wcl-Cworst_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.1317
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.3275
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "0-wcl-RCworst_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.1492
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 1.0962
+      },
+      "unannotated_drivers": 9,
+      "warnings": [
+        "Warning: There are 21 unclocked register/latch pins.",
+        "Warning: There are 30 unconstrained endpoints."
+      ]
+    },
+    "1-ff-Cbest_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0042
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 4.2986
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-ff-Cworst_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0108
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 4.2789
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-ff-RCbest_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0096
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 4.332
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-ff-RCworst_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0079
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 4.2684
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-ml-Cbest_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0104
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 3.425
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-ml-Cworst_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0239
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 3.4218
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-ml-RCbest_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0204
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 3.4925
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-ml-RCworst_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0211
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 3.3832
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-ss-Cworst_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.1167
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0583
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-ss-RCworst_125C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0883
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0982
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-tt-TYPICAL_25C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0546
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 3.0478
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-wcl-Cworst_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.081
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.3275
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    },
+    "1-wcl-RCworst_m40C": {
+      "black_boxes": [
+        "PCORNER",
+        "PFILL1",
+        "PFILL10"
+      ],
+      "hold": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 0.0593
+      },
+      "partial_drivers": 0,
+      "setup": {
+        "tns_ns": 0.0,
+        "violations": 0,
+        "wns_ns": 1.0962
+      },
+      "unannotated_drivers": 9,
+      "warnings": []
+    }
+  },
+  "opensta_load_pf": 7.0,
+  "route_lec": true,
+  "router_violations": {
+    "among_net": 0,
+    "within_net": 0
+  },
+  "spef_count": 9,
+  "spef_parse_failures": 0
+}

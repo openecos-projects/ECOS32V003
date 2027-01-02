@@ -1,0 +1,240 @@
+{
+  "netlist_sha256": "4bf9a2adb911eef361879e6ddc7f152e1ca3ec93643e585f5b5cf54f0d53da66",
+  "load_pf": 11.4451,
+  "corners": {
+    "0-ff-Cbest_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.18335,
+        "fall": 0.17718
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "0-ff-Cworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.20677,
+        "fall": 0.17533
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "0-ff-RCbest_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.18385,
+        "fall": 0.16978
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "0-ff-RCworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.19451,
+        "fall": 0.18071
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "0-ml-Cbest_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.24018,
+        "fall": 0.22989
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "0-ml-Cworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.25946,
+        "fall": 0.22229
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "0-ml-RCbest_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.23071,
+        "fall": 0.21376
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "0-ml-RCworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.25455,
+        "fall": 0.23431
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "0-ss-Cworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.45049,
+        "fall": 0.43468
+      },
+      "first_rise_pin": "soc.matrix.mask_3__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "0-ss-RCworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.432,
+        "fall": 0.42809
+      },
+      "first_rise_pin": "soc.matrix.mask_3__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "0-tt-TYPICAL_25C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.25722,
+        "fall": 0.25304
+      },
+      "first_rise_pin": "soc.matrix.mask_3__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "0-wcl-Cworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.40445,
+        "fall": 0.38244
+      },
+      "first_rise_pin": "soc.flashCtrl._zz_when_Program_l159_1_3__reg_p/CK",
+      "last_rise_pin": "soc.dma._zz_core_channels_0_newCtrl_1_1__reg_p/CK"
+    },
+    "0-wcl-RCworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.36921,
+        "fall": 0.37297
+      },
+      "first_rise_pin": "soc.matrix.mask_3__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-ff-Cbest_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.18335,
+        "fall": 0.17718
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-ff-Cworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.20677,
+        "fall": 0.17533
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-ff-RCbest_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.18385,
+        "fall": 0.16979
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-ff-RCworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.19451,
+        "fall": 0.18072
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-ml-Cbest_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.24018,
+        "fall": 0.22988
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-ml-Cworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.25945,
+        "fall": 0.22229
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-ml-RCbest_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.23071,
+        "fall": 0.21376
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-ml-RCworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.25454,
+        "fall": 0.23431
+      },
+      "first_rise_pin": "clocks.run_sync_1__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-ss-Cworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.45047,
+        "fall": 0.43468
+      },
+      "first_rise_pin": "soc.matrix.mask_3__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-ss-RCworst_125C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.43198,
+        "fall": 0.42808
+      },
+      "first_rise_pin": "soc.matrix.mask_3__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-tt-TYPICAL_25C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.25721,
+        "fall": 0.25304
+      },
+      "first_rise_pin": "soc.matrix.mask_3__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    },
+    "1-wcl-Cworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.40445,
+        "fall": 0.38244
+      },
+      "first_rise_pin": "soc.flashCtrl._zz_when_Program_l159_1_3__reg_p/CK",
+      "last_rise_pin": "soc.dma._zz_core_channels_0_newCtrl_1_1__reg_p/CK"
+    },
+    "1-wcl-RCworst_m40C": {
+      "violations": {},
+      "selected_latency_spread_ns": {
+        "rise": 0.3692,
+        "fall": 0.37297
+      },
+      "first_rise_pin": "soc.matrix.mask_3__reg_p/CK",
+      "last_rise_pin": "soc.gtim3.bus_core_dmaIndex_4__reg_p/CK"
+    }
+  }
+}

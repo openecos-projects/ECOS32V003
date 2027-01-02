@@ -1,0 +1,31 @@
+{
+  "source_def_sha256": "3fb81384c4a50235f71cafb569125a3355359fc438cf65b7d4bdd2b8b53b9111",
+  "pins": [
+    "soc.atim.axi_aw_payload_addr_regNextWhen_29__reg_p/D",
+    "soc.axi4ReadOnlyIdRemover_1.io_input_ar_continueWhen_payload_addr_14__reg_p/D",
+    "soc.axi4ReadOnlyUnburster_1.Axi4Incr_highCat_18__reg_p/D",
+    "soc.axi4ReadOnlyUnburster_1.Axi4Incr_highCat_19__reg_p/D",
+    "soc.axi4WriteOnlyIdRemover_1.io_input_aw_continueWhen_payload_addr_0__reg_p/D",
+    "soc.axi4WriteOnlyIdRemover_1.io_input_aw_continueWhen_payload_addr_21__reg_p/D",
+    "soc.bkp.addr_27__reg_p/D",
+    "soc.cpu.core.arbiter.ea_err_inst_15__reg_p/D",
+    "soc.cpu.core.arbiter.ea_err_inst_5__reg_p/D",
+    "soc.cpu.core.arbiter.ea_err_pc_0__reg_p/D",
+    "soc.cpu.core.arbiter.m_gpr_a_0__reg_p/D",
+    "soc.cpu.core.arbiter.m_gpr_a_1__reg_p/D",
+    "soc.dma.axi_aw_rData_addr_25__reg_p/D",
+    "soc.dma.axi_aw_rData_addr_28__reg_p/D",
+    "soc.fabric.s_1_r_payload_data_0__reg_p/D",
+    "soc.fabric.sram1.ram/A[6]",
+    "soc.ioMux.axi_ar_rData_addr_24__reg_p/D",
+    "soc.iwdg.addr_27__reg_p/D",
+    "soc.matrix.mask_0__reg_p/D",
+    "soc.rtc.addr_27__reg_p/D",
+    "soc.shared_r_rData_data_28__reg_p/D",
+    "soc.shared_r_rData_resp_1__reg_p/D",
+    "soc.uart2.bus_core_driver_older_reg_p/D",
+    "soc.uartCtrl.bufferCC_44/io_dataOut_reg_p/D",
+    "soc.uartCtrl.bus_core_driver_older_reg_p/D",
+    "soc.wwdg.mask_1__reg_p/D"
+  ]
+}

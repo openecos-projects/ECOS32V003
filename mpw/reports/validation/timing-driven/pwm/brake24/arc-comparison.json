@@ -1,0 +1,473 @@
+{
+  "runs": 52,
+  "same_reported_metrics": 52,
+  "max_abs_difference_ns": 0.0,
+  "reported_digits": 4,
+  "metrics": [
+    "setup WNS",
+    "hold WNS",
+    "setup TNS",
+    "hold TNS"
+  ],
+  "analysis": "diagnostic_fixed_drive_111",
+  "filler_netlist_sha256": "feae6e8d8b5c283a1e50589d8b237a65a0b0bdd7c5ec9417a28b4fc7c8ad6aba",
+  "high_ties": 138,
+  "ecc": {
+    "MAX_125/Cworst": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": -2.786,
+            "tns": -111.6,
+            "nvp": 46,
+            "frequency_mhz": 78
+          },
+          "hold": {
+            "wns": 0.132,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 97
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 0.06,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 101
+          },
+          "hold": {
+            "wns": 0.132,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 5
+      }
+    },
+    "MAX_125/RCworst": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": -2.682,
+            "tns": -108.1,
+            "nvp": 46,
+            "frequency_mhz": 79
+          },
+          "hold": {
+            "wns": 0.104,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 92
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 0.117,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 101
+          },
+          "hold": {
+            "wns": 0.104,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    },
+    "MIN_m40/Cbest": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": 3.233,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 148
+          },
+          "hold": {
+            "wns": 0.006,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 4.296,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 175
+          },
+          "hold": {
+            "wns": 0.006,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    },
+    "MIN_m40/Cworst": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": 3.215,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 147
+          },
+          "hold": {
+            "wns": 0.007,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 4.286,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 175
+          },
+          "hold": {
+            "wns": 0.007,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    },
+    "MIN_m40/RCbest": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": 3.279,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 149
+          },
+          "hold": {
+            "wns": 0.006,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 4.34,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 177
+          },
+          "hold": {
+            "wns": 0.006,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    },
+    "MIN_m40/RCworst": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": 3.196,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 147
+          },
+          "hold": {
+            "wns": 0.008,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 4.267,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 174
+          },
+          "hold": {
+            "wns": 0.008,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    },
+    "ML_125/Cbest": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": 1.996,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 125
+          },
+          "hold": {
+            "wns": 0.017,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 3.443,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 153
+          },
+          "hold": {
+            "wns": 0.017,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    },
+    "ML_125/Cworst": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": 2.003,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 125
+          },
+          "hold": {
+            "wns": 0.024,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 3.451,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 153
+          },
+          "hold": {
+            "wns": 0.024,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    },
+    "ML_125/RCbest": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": 2.09,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 126
+          },
+          "hold": {
+            "wns": 0.021,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 3.524,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 154
+          },
+          "hold": {
+            "wns": 0.021,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    },
+    "ML_125/RCworst": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": 1.948,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 124
+          },
+          "hold": {
+            "wns": 0.023,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 3.398,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 151
+          },
+          "hold": {
+            "wns": 0.023,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    },
+    "TYP_25/TYPICAL": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": 1.428,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 117
+          },
+          "hold": {
+            "wns": 0.047,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 46
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 3.041,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 144
+          },
+          "hold": {
+            "wns": 0.047,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    },
+    "WCL_m40/Cworst": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": -0.952,
+            "tns": -29.8,
+            "nvp": 40,
+            "frequency_mhz": 91
+          },
+          "hold": {
+            "wns": 0.097,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 46
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 0.582,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 106
+          },
+          "hold": {
+            "wns": 0.097,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    },
+    "WCL_m40/RCworst": {
+      "stock": {
+        "summary": {
+          "setup": {
+            "wns": -0.806,
+            "tns": -25.4,
+            "nvp": 40,
+            "frequency_mhz": 93
+          },
+          "hold": {
+            "wns": 0.075,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 46
+      },
+      "fixed_drive_111": {
+        "summary": {
+          "setup": {
+            "wns": 1.195,
+            "tns": 0.0,
+            "nvp": 0,
+            "frequency_mhz": 114
+          },
+          "hold": {
+            "wns": 0.075,
+            "tns": 0.0,
+            "nvp": 0
+          }
+        },
+        "electrical_violations": 0
+      }
+    }
+  },
+  "diagnostic_counts": {
+    "corner_count": 13,
+    "expected_corner_count": 13,
+    "missing_corner_count": 0,
+    "setup_violation_count": 0,
+    "hold_violation_count": 0,
+    "sta_max_transition_violation_count": 0,
+    "sta_max_capacitance_violation_count": 5,
+    "sta_max_fanout_violation_count": 0
+  },
+  "diagnostic_modeling_warnings": {
+    "incomplete_spef_net_count": 2,
+    "zero_delay_fallback_count": 7696
+  }
+}

@@ -1,5 +1,7 @@
 # ECOS32V003 独立 MPW 工程片
 
+[当前 RV32IMA 集成回归](validation/integration.md)覆盖两种 RTL 生成入口。归档的 [RV32IM 100 MHz 时序优化候选](reports/validation/timing-driven/pwm/README.md)已完成提取后的独立双模式验证。候选使用 MMIO 流水线和 GTIM 下一状态比较，`111` PAD 驱动由物理 ECO 设置。RTL 默认驱动仍为 `011`，详见[候选复现流程](validation/timing.md)。
+
 最新[数字系统与官方 PLL、SRAM 验证](validation/README.md)记录了无编译 ROM 的独立功能配置、双模式 CPU March C−、预布局与 CTS 后门级启动，以及原四宏网表的后端诊断。已生成[实际 GDS 金属层预览](reports/ChipTop_filler.gds.png)，四个宏仍为抽象视图。以下为前期第十二至十五阶段基线。
 
 第十二至十五阶段以 `ChipTop` 为交付顶层。目标工艺 ICS55 v2 9T，主频 100 MHz。数字输入版本 `e942eb9`。保留 `01ca926` 的 Darch RV32IM、20 KiB SRAM、4 KiB Boot ROM、外置 NOR、40 GPIO 和全部 17 路外设门控，无 PSRAM、无缓存。没有实例化 Frame、管理核、选槽、多用户接口、ADC、触摸模拟前端或 USB PHY。原 [MPC 工程](../mpc/README.md) 仅作兼容性参考。

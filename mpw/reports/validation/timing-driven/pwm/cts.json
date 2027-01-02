@@ -1,0 +1,208 @@
+{
+  "constraints": {
+    "sdc": {
+      "availability": "available",
+      "sha256": "707149ddfd365d9e6e310c42323e13f2839611bb277f2cf48204dd56a8555505",
+      "size_bytes": 3580,
+      "target_frequency_mhz": 100.0
+    }
+  },
+  "cts": {
+    "buffer_area": 5087.880000000103,
+    "buffer_num": 828,
+    "clock_path_max_buffer": 10,
+    "clock_path_min_buffer": 1,
+    "max_clock_wirelength": 454977,
+    "max_level_of_clock_tree": 10,
+    "timing_quality": {
+      "analysis_stage": "cts_fast_sta_post_optimization",
+      "availability": "available",
+      "clock_count": 4,
+      "clocks": [
+        {
+          "clock": "ext",
+          "initial_skew_ns": 0.0077053906993787,
+          "max_insertion_latency_ns": 1.33193563529286,
+          "mean_insertion_latency_ns": 1.3293365858057928,
+          "min_insertion_latency_ns": 1.3267383263210066,
+          "optimized_skew_ns": 0.005197308971853332,
+          "sink_count": 62,
+          "target_met": true,
+          "target_skew_ns": 0.08
+        },
+        {
+          "clock": "pll",
+          "initial_skew_ns": 0.00416381559997743,
+          "max_insertion_latency_ns": 0.08730950568812909,
+          "mean_insertion_latency_ns": 0.08470374329098529,
+          "min_insertion_latency_ns": 0.08333679939597004,
+          "optimized_skew_ns": 0.003972706292159053,
+          "sink_count": 22,
+          "target_met": true,
+          "target_skew_ns": 0.08
+        },
+        {
+          "clock": "slow",
+          "initial_skew_ns": 0.017966100476508817,
+          "max_insertion_latency_ns": 1.924849945637307,
+          "mean_insertion_latency_ns": 1.9159174768594418,
+          "min_insertion_latency_ns": 1.9093648953164777,
+          "optimized_skew_ns": 0.015485050320829252,
+          "sink_count": 306,
+          "target_met": true,
+          "target_skew_ns": 0.08
+        },
+        {
+          "clock": "system",
+          "initial_skew_ns": 1.8919191638968353,
+          "max_insertion_latency_ns": 1.7062634772432326,
+          "mean_insertion_latency_ns": 1.440115333752312,
+          "min_insertion_latency_ns": 0.00016142240643820486,
+          "optimized_skew_ns": 1.7061020548367944,
+          "sink_count": 18536,
+          "target_met": false,
+          "target_skew_ns": 0.08
+        }
+      ],
+      "schema_version": 1,
+      "target_unmet_count": 1,
+      "worst_max_insertion_latency_ns": 1.924849945637307,
+      "worst_optimized_skew_ns": 1.7061020548367944
+    },
+    "total_clock_wirelength": 165109448.0
+  },
+  "cts_limits": {
+    "max_buf_tran": "0.5",
+    "max_cap": "0.15",
+    "max_sink_tran": "0.5",
+    "skew_bound": "0.08"
+  },
+  "def_sha256": "440b21799103e1fe1b65bb3c138b6b0727123a996879b48d93504bfb5dcd7166",
+  "macros": {
+    "soc.fabric.sram0.ram": {
+      "bbox_um": [
+        174.0,
+        802.8,
+        477.415,
+        951.355
+      ],
+      "master": "ics55_ecos_sram_2048x32_m8",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "soc.fabric.sram1.ram": {
+      "bbox_um": [
+        780.0,
+        802.8,
+        1083.415,
+        1016.355
+      ],
+      "master": "ics55_ecos_sram_3072x32_m8",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "soc.fabric.xbar.rom.ecosBootRom": {
+      "bbox_um": [
+        174.0,
+        324.0,
+        336.68,
+        374.985
+      ],
+      "master": "ics55_ecos_rom_1024x32_m8_b1",
+      "orientation": "N",
+      "pins": {
+        "VDD": [
+          "VDD"
+        ],
+        "VSS": [
+          "VSS"
+        ]
+      }
+    },
+    "u_pll": {
+      "bbox_um": [
+        195.8,
+        154.8,
+        395.8,
+        274.8
+      ],
+      "master": "PLL_TOP",
+      "orientation": "FS",
+      "pins": {
+        "AVDD": [
+          "VDD"
+        ],
+        "AVSS": [
+          "VSS"
+        ],
+        "DVDD": [
+          "VDD"
+        ],
+        "DVDD_DRV": [
+          "VDD"
+        ],
+        "DVSS": [
+          "VSS"
+        ],
+        "DVSS_DRV": [
+          "VSS"
+        ]
+      }
+    }
+  },
+  "netlist_sha256": "b9170bd1dd3013e5e3c5da3e4b07cb63e41f28aaaa9d7b797a28dd497f8fc921",
+  "physical": {
+    "macro_halo_conflicts": 0,
+    "macro_overlap_pairs": 0,
+    "overlap_excess_area": 0.0,
+    "unplaced_io_pins": 56,
+    "unplaced_macros": 0,
+    "unplaced_std_cells": 0
+  },
+  "ring_contacts": {
+    "POC": 431,
+    "VDD": 431,
+    "VDDIO": 431,
+    "VSS": 431,
+    "VSSIO": 431
+  },
+  "runtime": "0:1:19",
+  "signal_count": 56,
+  "skew_violations": [
+    "system"
+  ],
+  "stage": "cts",
+  "state": "Success",
+  "system_connectivity": {
+    "active_path_checks": "75650",
+    "available": "1",
+    "clock": "system",
+    "connected_groups": "3",
+    "earliest_leaf_group": "clocks.run_sync_0__reg_p/CK",
+    "earliest_leaf_group_leaves": "2",
+    "earliest_leaf_in_largest_group": "0",
+    "largest_group_early_pin": "soc.flashCtrl._zz_when_Program_l159_1_29__reg_p/CK",
+    "largest_group_first_leaf": "soc._zz_35_reg_p/CK",
+    "largest_group_late_pin": "soc.axi_r_continueWhen_payload_data_3_9__reg_p/CK",
+    "largest_group_leaves": "18482",
+    "main_connected_leaf_skew_ns": "0.582864",
+    "over_target": "1",
+    "unpaired_leaves": "32",
+    "worst_connected_leaf_skew_ns": "0.582864"
+  },
+  "uncompressed_netlist_sha256": "d1894bfe7a2bba89e93b1eeff39875f52df68566f99072c1ed08b880240a4598"
+}

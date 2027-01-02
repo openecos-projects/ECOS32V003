@@ -1,0 +1,2842 @@
+{
+ "source_def_sha256": "5d9395876828806f98f6f69c41ac627a2c4b9fcfa0fa11fc61540b88e89da039",
+ "masters": {
+  "clocks.sys_clk_BUFX5_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "cts_flow_clk_0_ext_regular_pad_0_unified_buf_0": [
+   "BUFX12_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_0_unified_buf_0": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_0_unified_buf_1": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_0_unified_buf_11": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_0_unified_buf_12": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_0_unified_buf_13": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_0_unified_buf_14": [
+   "BUFX12_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_0_unified_buf_25": [
+   "BUFX12_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_0_unified_buf_26": [
+   "BUFX12_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_0_unified_buf_8": [
+   "BUFX12_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_12_unified_buf_0": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_12_unified_buf_23": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_12_unified_buf_4": [
+   "BUFX12_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_15_unified_buf_0": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_15_unified_buf_10": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_15_unified_buf_12": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_15_unified_buf_17": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_15_unified_buf_2": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_15_unified_buf_4": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_15_unified_buf_5": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_16_unified_buf_0": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_16_unified_buf_1": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_16_unified_buf_8": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_2_unified_buf_0": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_2_unified_buf_2": [
+   "BUFX12_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_2_unified_buf_33": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_2_unified_buf_45": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_6_unified_buf_22": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_6_unified_buf_3": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_8_unified_buf_0": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_8_unified_buf_12": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_8_unified_buf_3": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_9_unified_buf_0": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_9_unified_buf_10": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_9_unified_buf_16": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_9_unified_buf_33": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_9_unified_buf_39": [
+   "BUFX12_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_9_unified_buf_56": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "cts_flow_clk_3_system_regular_icg_9_unified_buf_62": [
+   "BUFX8_9TLVT",
+   "BUFX24_9TLVT"
+  ],
+  "root_gate": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_1": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_10": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_11": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_12": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_13": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_14": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_15": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_16": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_2": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_3": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_4": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_5": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_6": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_7": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_8": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.rcc.rccGate_9": [
+   "CKGTX1_9TSVT",
+   "CKGTX4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C": [
+   "MX3X0P5_9TSVT",
+   "MX3X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y": [
+   "AOI21BBX0P5_9TSVT",
+   "AOI21BBX4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_AN0_CLKINVX0P5_9TSVT_Y": [
+   "CLKINVX1_9TSVT",
+   "CLKINVX4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9THVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_A1_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_A1_NAND2BX0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y": [
+   "MX4X0P5_9THVT",
+   "MX4X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A0_CLKINVX0P5_9TSVT_Y": [
+   "CLKINVX0P5_9TSVT",
+   "CLKINVX4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9THVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9THVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A0_OR2X0P5_9TSVT_Y": [
+   "OR2X0P5_9TSVT",
+   "OR2X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A0_OR2X0P5_9TSVT_Y_B_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9THVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A0_OR2X0P5_9TSVT_Y_B_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9THVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A1_NAND3BX0P5_9TSVT_Y": [
+   "NAND3BX0P5_9THVT",
+   "NAND3BX4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y": [
+   "AOI31X0P5_9TSVT",
+   "AOI31X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y": [
+   "AO211X0P5_9TSVT",
+   "AO211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y": [
+   "MX4X0P5_9THVT",
+   "MX4X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y_A1_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9THVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A2_OAI211X0P5_9TSVT_Y": [
+   "OAI211X0P5_9TSVT",
+   "OAI211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A2_OAI211X0P5_9TSVT_Y_A1_MXI4X0P5_9TSVT_Y": [
+   "MXI4X0P5_9THVT",
+   "MXI4X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A2_OAI211X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A2_OAI211X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y": [
+   "MX4X0P5_9THVT",
+   "MX4X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y": [
+   "MX4X0P5_9THVT",
+   "MX4X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9THVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9THVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9THVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y": [
+   "MX4X0P5_9THVT",
+   "MX4X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9THVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9THVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi.bufferCC_46_io_dataOut_MX3X0P5_9TSVT_C_A_AOI21BBX0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_0__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_0__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_0__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_0__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_CLKMX2X0P5_9TSVT_Y_S_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y": [
+   "OAI211X0P5_9TSVT",
+   "OAI211X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_12__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_12__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_12__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_12__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y_A_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_12__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y_B_AOI221X0P5_9TSVT_Y": [
+   "AOI221X0P5_9TSVT",
+   "AOI221X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_12__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y_B_AOI221X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_12__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y_B_AOI221X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B1_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_A1_NAND3BX0P5_9TSVT_Y": [
+   "NAND3BX0P5_9TSVT",
+   "NAND3BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y": [
+   "OAI31X0P5_9TSVT",
+   "OAI31X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_B0_OAI31X0P5_9TSVT_Y": [
+   "OAI31X0P5_9TSVT",
+   "OAI31X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI32X0P5_9TSVT_Y": [
+   "OAI32X0P5_9TSVT",
+   "OAI32X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI32X0P5_9TSVT_Y_B1_NOR3X0P5_9TSVT_Y": [
+   "NOR3X0P5_9TSVT",
+   "NOR3X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI32X0P5_9TSVT_Y": [
+   "OAI32X0P5_9TSVT",
+   "OAI32X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI32X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y": [
+   "NOR3X0P5_9TSVT",
+   "NOR3X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y": [
+   "OAI211X0P5_9TSVT",
+   "OAI211X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_OA21X0P5_9TSVT_Y": [
+   "OA21X0P5_9TSVT",
+   "OA21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_OA21X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_OA21X0P5_9TSVT_Y_B0_OAI31X0P5_9TSVT_Y": [
+   "OAI31X0P5_9TSVT",
+   "OAI31X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_B0_NAND3X0P5_9TSVT_Y": [
+   "NAND3X0P5_9TSVT",
+   "NAND3X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y_A_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y_B_AOI221X0P5_9TSVT_Y": [
+   "AOI221X0P5_9TSVT",
+   "AOI221X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y_B_AOI221X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y_B_AOI221X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y_B_AOI221X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_A1_NAND3BX0P5_9TSVT_Y": [
+   "NAND3BX0P5_9TSVT",
+   "NAND3BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y": [
+   "AO211X0P5_9TSVT",
+   "AO211X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI32X0P5_9TSVT_Y": [
+   "OAI32X0P5_9TSVT",
+   "OAI32X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI32X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI32X0P5_9TSVT_Y": [
+   "OAI32X0P5_9TSVT",
+   "OAI32X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI32X0P5_9TSVT_Y_A1_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI32X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI32X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y": [
+   "OAI211X0P5_9TSVT",
+   "OAI211X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_BUFX1_9TLVT_A": [
+   "BUFX1_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21BBX0P5_9TSVT_Y": [
+   "OAI21BBX0P5_9TSVT",
+   "OAI21BBX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21BBX0P5_9TSVT_Y_AN1_MOAI22X0P5_9TSVT_Y": [
+   "MOAI22X0P5_9TSVT",
+   "MOAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21BBX0P5_9TSVT_Y_AN1_MOAI22X0P5_9TSVT_Y_A0_NAND3X0P5_9TSVT_Y": [
+   "NAND3X0P5_9TSVT",
+   "NAND3X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21BBX0P5_9TSVT_Y_AN1_MOAI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21BBX0P5_9TSVT_Y_AN1_MOAI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y_A1_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21BBX0P5_9TSVT_Y_B0_NAND3X0P5_9TSVT_Y": [
+   "NAND3X0P5_9TSVT",
+   "NAND3X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_A0_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y": [
+   "OAI211X0P5_9TSVT",
+   "OAI211X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y_A0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A0_CLKNAND2X0P5_9TSVT_B": [
+   "NAND2X0P5_9THVT",
+   "NAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A1_NOR2X0P5_9TLVT_Y": [
+   "NOR2X0P5_9TLVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_B0_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_B0_NAND3X0P5_9TSVT_Y": [
+   "NAND3X0P5_9TSVT",
+   "NAND3X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_OA22X0P5_9TSVT_Y": [
+   "OA22X0P5_9TSVT",
+   "OA22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_OA22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_B0_OAI211X0P5_9TSVT_Y": [
+   "OAI211X0P5_9TSVT",
+   "OAI211X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_AO31X0P5_9TSVT_Y": [
+   "AO31X0P5_9TSVT",
+   "AO31X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_AO31X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_B0_NAND3X0P5_9TSVT_Y": [
+   "NAND3X0P5_9TSVT",
+   "NAND3X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI31X0P5_9TSVT_Y": [
+   "AOI31X0P5_9TSVT",
+   "AOI31X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A0_NAND4X0P5_9TSVT_Y": [
+   "NAND4X0P5_9TSVT",
+   "NAND4X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A0_NAND4X0P5_9TSVT_Y_B_NAND2X1_9TLVT_A": [
+   "NAND2X1_9TLVT",
+   "NAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A0_NAND4X0P5_9TSVT_Y_B_NAND2X1_9TLVT_A_Y_BUFX1_9TLVT_A": [
+   "BUFX1_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A0_NAND4X0P5_9TSVT_Y_B_NOR2X0P5_9TSVT_Y": [
+   "NOR2X2_9THVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A0_NAND4X0P5_9TSVT_Y_C_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_A0_OR2X0P5_9TSVT_Y": [
+   "OR2X0P5_9TSVT",
+   "OR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_A0_OR2X0P5_9TSVT_Y": [
+   "OR2X0P5_9TSVT",
+   "OR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B1_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_A_OR2X0P5_9TSVT_Y": [
+   "OR2X0P5_9TSVT",
+   "OR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_OA211X0P5_9TSVT_Y": [
+   "OA211X0P5_9TSVT",
+   "OA211X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_OA211X0P5_9TSVT_Y_A0_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_OA211X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_OA211X0P5_9TSVT_Y_B0_OAI31X0P5_9TSVT_Y": [
+   "OAI31X0P5_9TSVT",
+   "OAI31X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_A1_NAND3BX0P5_9TSVT_Y": [
+   "NAND3BX0P5_9TSVT",
+   "NAND3BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B1_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0": [
+   "OAI31X1_9TSVT",
+   "OAI31X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A1_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y": [
+   "OA211X0P5_9TSVT",
+   "OA211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y": [
+   "OAI221X1_9TSVT",
+   "OAI221X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y": [
+   "AOI31X0P5_9TSVT",
+   "AOI31X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y": [
+   "AO211X0P5_9TSVT",
+   "AO211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y": [
+   "MX4X0P5_9TSVT",
+   "MX4X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y_A1_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_A1_AO211X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_A2_OAI211X0P5_9TSVT_Y": [
+   "OAI211X0P5_9TSVT",
+   "OAI211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_A2_OAI211X0P5_9TSVT_Y_A1_MXI4X0P5_9TSVT_Y": [
+   "MXI4X0P5_9TSVT",
+   "MXI4X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_A2_OAI211X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_A2_OAI211X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y": [
+   "MX4X0P5_9TSVT",
+   "MX4X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y": [
+   "MX4X0P5_9THVT",
+   "MX4X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y": [
+   "MX4X0P5_9TSVT",
+   "MX4X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_A1_AOI31X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y": [
+   "MX4X0P5_9TSVT",
+   "MX4X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y": [
+   "NOR3X0P5_9TSVT",
+   "NOR3X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y_B_AOI211X0P5_9TSVT_Y": [
+   "AOI211X0P5_9TSVT",
+   "AOI211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y_B_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y_C_OA211X0P5_9TSVT_Y": [
+   "OA211X0P5_9TSVT",
+   "OA211X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y_C_OA211X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B1_NAND3X0P5_9TSVT_Y": [
+   "NAND3X0P5_9TSVT",
+   "NAND3X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B1_NAND3X0P5_9TSVT_Y_B_CLKINVX0P5_9TSVT_Y": [
+   "CLKINVX0P5_9TSVT",
+   "CLKINVX4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B1_NAND3X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_B0": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B1_NAND3X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_B0_Y_AOI31X0P5_9TSVT_A2": [
+   "AOI31X0P5_9TSVT",
+   "AOI31X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B1_NAND3X0P5_9TSVT_Y_C_AO21X0P5_9TSVT_Y": [
+   "AO21X0P5_9TSVT",
+   "AO21X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B1_NAND3X0P5_9TSVT_Y_C_AO21X0P5_9TSVT_Y_A1_NOR3X0P5_9TSVT_Y": [
+   "NOR3X0P5_9TSVT",
+   "NOR3X4_9TLVT"
+  ],
+  "soc.spi2.bufferCC_46_io_dataOut_NAND2BX0P5_9TSVT_AN_Y_OAI31X0P5_9TSVT_B0_A2_OA211X0P5_9TSVT_Y_B0_OAI221X0P5_9TSVT_Y_B1_NAND3X0P5_9TSVT_Y_C_AO21X0P5_9TSVT_Y_B0_CLKINVX0P5_9TSVT_Y": [
+   "CLKINVX0P5_9TSVT",
+   "CLKINVX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_0__BUFX5_9TLVT_Y": [
+   "BUFX5_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_0__BUFX5_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_0__BUFX5_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO21X0P5_9TSVT_Y": [
+   "AO21X0P5_9TSVT",
+   "AO21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_0__BUFX5_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_A_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y_A_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX1_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_10__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_11__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_12__BUFX5_9TLVT_Y": [
+   "BUFX5_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_12__BUFX5_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_12__BUFX5_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y": [
+   "AOI31X0P5_9TSVT",
+   "AOI31X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_12__BUFX5_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A1_OR2X0P5_9TSVT_Y": [
+   "OR2X0P5_9TSVT",
+   "OR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_12__BUFX5_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A1_OR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_12__BUFX5_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_A2_NAND3X0P5_9TSVT_Y": [
+   "NAND3X0P5_9TSVT",
+   "NAND3X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_12__BUFX5_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_13__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_14__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_15__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO31X0P5_9TSVT_Y": [
+   "AO31X0P5_9TSVT",
+   "AO31X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO31X0P5_9TSVT_Y_A1_OAI31X0P5_9TSVT_Y": [
+   "OAI31X0P5_9TSVT",
+   "OAI31X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO31X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_16__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_A_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y_AN_CLKAND2X0P5_9TSVT_B": [
+   "CLKAND2X0P5_9TSVT",
+   "CLKAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y_AN_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_17__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_18__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_19__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_MOAI22X0P5_9TSVT_Y": [
+   "MOAI22X0P5_9TSVT",
+   "MOAI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_MOAI22X0P5_9TSVT_Y_B0_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_1__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_20__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_A_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_21__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_22__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_23__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_24__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_A_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_25__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_26__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO21X0P5_9TSVT_Y": [
+   "AO21X0P5_9TSVT",
+   "AO21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO21X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO21X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO21X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_NOR2X0P5_9TSVT_Y_B_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO21X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_27__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_A_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y_A0_NOR3X1_9TSVT_Y": [
+   "NOR3X1_9TSVT",
+   "NOR3X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y_B0_NAND2X1_9TLVT_A": [
+   "NAND2X1_9TLVT",
+   "NAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y_B0_NAND2X1_9TLVT_A_Y_BUFX1_9TLVT_A": [
+   "BUFX1_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y_B0_NAND2X1_9TLVT_A_Y_BUFX1_9TSVT_A": [
+   "BUFX1_9TSVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI22X0P5_9TSVT_Y_B0_OAI21X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_28__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y": [
+   "OAI22X0P5_9TSVT",
+   "OAI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_A0_NAND3X0P5_9TSVT_Y": [
+   "NAND3X0P5_9TSVT",
+   "NAND3X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_A1_CLKINVX0P5_9TSVT_A": [
+   "CLKINVX0P5_9TSVT",
+   "CLKINVX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_29__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_MOAI22X0P5_9TSVT_Y": [
+   "MOAI22X0P5_9TSVT",
+   "MOAI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_MOAI22X0P5_9TSVT_Y_A0_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_MOAI22X0P5_9TSVT_Y_A0_NOR2X0P5_9TSVT_A": [
+   "NOR2X1_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_MOAI22X0P5_9TSVT_Y_A1_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_MOAI22X0P5_9TSVT_Y_B0_NAND2BX0P5_9TSVT_Y": [
+   "NAND2BX0P5_9TSVT",
+   "NAND2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_2__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_CLKMX2X0P5_9TSVT_Y_A_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_MAOI22X0P5_9TSVT_Y": [
+   "MAOI22X0P5_9TSVT",
+   "MAOI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_MAOI22X0P5_9TSVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_30__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_A_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_31__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y": [
+   "OAI21X0P5_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_AO31X0P5_9TSVT_Y": [
+   "AO31X0P5_9TSVT",
+   "AO31X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_AO31X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_3__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_OAI21X0P5_9TSVT_Y_B0_NAND3X0P5_9TSVT_Y": [
+   "NAND3X0P5_9TSVT",
+   "NAND3X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y": [
+   "AOI22X0P5_9TSVT",
+   "AOI22X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI21BBX0P5_9TSVT_Y": [
+   "OAI21BBX1_9TSVT",
+   "OAI21BBX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_A1_OAI21BBX0P5_9TSVT_Y_B0_OAI31X0P5_9TSVT_Y": [
+   "OAI31X0P5_9TSVT",
+   "OAI31X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_AOI22X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_4__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_A_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_B1_NOR3BX0P5_9TSVT_Y": [
+   "NOR3BX1_9TSVT",
+   "NOR3BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_5__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_6__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_A1_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_7__BUFX6_9TLVT_Y_A_CLKMX2X0P5_9TSVT_Y_B_AOI21X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y": [
+   "OAI21X1_9TSVT",
+   "OAI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A0_NOR2X1_9TSVT_Y": [
+   "NOR2X1_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO31X0P5_9TSVT_Y": [
+   "AO31X0P5_9TSVT",
+   "AO31X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO31X0P5_9TSVT_Y_A1_OAI31X0P5_9TSVT_Y": [
+   "OAI31X0P5_9TSVT",
+   "OAI31X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO31X0P5_9TSVT_Y_A1_OAI31X0P5_9TSVT_Y_A2_NOR2X0P5_9TSVT_A": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO31X0P5_9TSVT_Y_A1_OAI31X0P5_9TSVT_Y_A2_OR2X0P5_9TSVT_Y": [
+   "OR2X0P5_9TSVT",
+   "OR2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO31X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_A1_AO31X0P5_9TSVT_Y_B0_AOI21X0P5_9TSVT_Y": [
+   "AOI21X0P5_9TSVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_8__BUFX6_9TLVT_Y_A_OAI21X1_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y": [
+   "BUFX6_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y": [
+   "AOI21X1_9TLVT",
+   "AOI21X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A0_BUFX3_9TLVT_Y": [
+   "BUFX3_9TLVT",
+   "BUFX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y": [
+   "CLKMX2X0P5_9TSVT",
+   "CLKMX2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_A_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y": [
+   "AOI32X0P5_9TSVT",
+   "AOI32X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y": [
+   "CLKNAND2X0P5_9TSVT",
+   "CLKNAND2X4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_A2_CLKNAND2X0P5_9TSVT_Y_A_NOR2BX0P5_9TSVT_Y": [
+   "NOR2BX0P5_9TSVT",
+   "NOR2BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_A1_CLKMX2X0P5_9TSVT_Y_B_AOI32X0P5_9TSVT_Y_B0_NOR3BX0P5_9TSVT_Y": [
+   "NOR3BX1_9TSVT",
+   "NOR3BX4_9TLVT"
+  ],
+  "soc.spi2.bus_core_rx.io_push_payload_9__BUFX6_9TLVT_Y_A_AOI21X1_9TLVT_Y_B0_NOR2X0P5_9TSVT_Y": [
+   "NOR2X0P5_9TSVT",
+   "NOR2X4_9TLVT"
+  ]
+ },
+ "delay_cell": "DEL4X1_9TSVT",
+ "targets": {
+  "clocks.run_sync_0__reg_p/RN": 7,
+  "clocks.run_sync_1__reg_p/RN": 7,
+  "clocks.sample_gray_2__reg_p/D": 1,
+  "din_0__BUFX1_9TLVT_A/A": 6,
+  "din_10__BUFX1_9TLVT_A/A": 6,
+  "din_11__BUFX1_9TLVT_A/A": 6,
+  "din_12__BUFX1_9TLVT_A/A": 6,
+  "din_13__BUFX1_9TLVT_A/A": 6,
+  "din_14__BUFX1_9TLVT_A/A": 6,
+  "din_15__BUFX1_9TLVT_A/A": 6,
+  "din_16__BUFX1_9TLVT_A/A": 6,
+  "din_17__BUFX1_9TLVT_A/A": 6,
+  "din_18__BUFX1_9TLVT_A/A": 6,
+  "din_19__BUFX1_9TLVT_A/A": 6,
+  "din_1__BUFX1_9TLVT_A/A": 6,
+  "din_20__BUFX1_9TLVT_A/A": 6,
+  "din_21__BUFX1_9TLVT_A/A": 6,
+  "din_22__BUFX1_9TLVT_A/A": 6,
+  "din_23__BUFX1_9TLVT_A/A": 6,
+  "din_24__BUFX1_9TLVT_A/A": 6,
+  "din_25__BUFX1_9TLVT_A/A": 6,
+  "din_26__BUFX1_9TLVT_A/A": 6,
+  "din_27__BUFX1_9TLVT_A/A": 6,
+  "din_28__BUFX1_9TLVT_A/A": 6,
+  "din_29__BUFX1_9TLVT_A/A": 6,
+  "din_2__BUFX1_9TLVT_A/A": 6,
+  "din_30__BUFX1_9TLVT_A/A": 6,
+  "din_31__BUFX1_9TLVT_A/A": 6,
+  "din_32__BUFX1_9TLVT_A/A": 6,
+  "din_33__BUFX1_9TLVT_A/A": 6,
+  "din_34__BUFX1_9TLVT_A/A": 6,
+  "din_35__BUFX1_9TLVT_A/A": 6,
+  "din_36__BUFX1_9TLVT_A/A": 6,
+  "din_37__BUFX1_9TLVT_A/A": 6,
+  "din_38__BUFX1_9TLVT_A/A": 6,
+  "din_39__BUFX0P5_9TLVT_A/A": 6,
+  "din_3__BUFX1_9TLVT_A/A": 6,
+  "din_40__NOR2X0P5_9TSVT_A/A": 5,
+  "din_41__CLKINVX0P5_9TSVT_A/A": 5,
+  "din_42__CLKINVX0P5_9TSVT_A/A": 5,
+  "din_43__CLKINVX0P5_9TSVT_A/A": 5,
+  "din_4__BUFX1_9TLVT_A/A": 6,
+  "din_5__BUFX1_9TLVT_A/A": 6,
+  "din_6__BUFX1_9TLVT_A/A": 6,
+  "din_7__BUFX1_9TLVT_A/A": 6,
+  "din_8__BUFX1_9TLVT_A/A": 6,
+  "din_9__BUFX1_9TLVT_A/A": 6,
+  "rebuffer2294/A": 7,
+  "rebuffer2354/A": 7,
+  "rebuffer2421/A": 7,
+  "seed_hold6969/A": 4,
+  "soc.atim.itr_regNext_0__reg_p/D": 1,
+  "soc.bkp.bufferCC_44/buffers_0_reg_p/RN": 7,
+  "soc.bkp.bufferCC_44/io_dataOut_reg_p/RN": 7,
+  "soc.boot0_buffercc/buffers_0_reg_p/RN": 7,
+  "soc.boot0_buffercc/io_dataOut_reg_p/RN": 7,
+  "soc.bootRom_1_reg_p/RN": 7,
+  "soc.cpu.core.arbiter.ea_err_inst_23__reg_p/D": 1,
+  "soc.cpu.core.arbiter.ea_err_inst_24__reg_p/D": 1,
+  "soc.cpu.core.arbiter.m_gpr_a_1__reg_p/D": 1,
+  "soc.dma.axi_aw_rData_addr_23__reg_p/D": 1,
+  "soc.dma.axi_aw_rData_addr_24__reg_p/D": 1,
+  "soc.exti.addr_30__reg_p/D": 1,
+  "soc.exti.data_5__reg_p/D": 1,
+  "soc.fabric.sram1.ram/D[16]": 1,
+  "soc.flashCtrl._zz_4[59]_5__reg_p/D": 1,
+  "soc.flashCtrl._zz_4[60]_5__reg_p/D": 1,
+  "soc.flashCtrl._zz_4[61]_5__reg_p/D": 1,
+  "soc.flashCtrl._zz_when_Program_l159_1_0__reg_p_D_BUFX6_9TLVT_Y_A_OA211X1_9TLVT_Y_B0_OAI211X0P5_9TSVT_Y_A0_CLKINVX0P5_9TSVT_Y/A": 5,
+  "soc.flashCtrl._zz_when_Program_l159_1_0__reg_p_D_BUFX6_9TLVT_Y_A_OA211X1_9TLVT_Y_B0_OAI211X0P5_9TSVT_Y_C0_CLKNAND2X0P5_9TSVT_Y/A": 5,
+  "soc.flashCtrl._zz_when_Program_l97_16__reg_p/D": 1,
+  "soc.flashCtrl._zz_when_Program_l97_1__reg_p/D": 1,
+  "soc.gpioB.axi_ar_rData_addr_25__reg_p/D": 1,
+  "soc.gpioB.axi_ar_rData_addr_26__reg_p/D": 1,
+  "soc.gpioB.axi_ar_rData_addr_27__reg_p/D": 1,
+  "soc.gpioB.axi_ar_rData_addr_29__reg_p/D": 1,
+  "soc.ioMux.axi_ar_rData_addr_16__reg_p/D": 1,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_A_OAI21BBX0P5_9TSVT_Y_AN1_CLKMX2X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_A_OAI21BBX0P5_9TSVT_Y_AN1_CLKMX2X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_A_OAI21BBX0P5_9TSVT_Y_B0_NAND3BX0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_C_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_C_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_C_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_C_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_D_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_D_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_D_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y_D_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y/A1": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_NAND2BX0P5_9TSVT_Y/AN": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y/A1": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y/AN": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y/A1": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_NAND2BX0P5_9TSVT_Y/AN": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y/A1": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y/AN": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y_B_AOI211X0P5_9TSVT_Y/A1": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y_B_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y/AN": 6,
+  "soc.ioMux.function_24_i_BUFX6_9TLVT_Y_A_OAI22X1_9TLVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y_C_OA211X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_A1_NOR2X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_A1_NOR2X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_A1_NOR2X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_A1_NOR2X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_A2_AOI221X0P5_9TSVT_Y/B1": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_A2_AOI221X0P5_9TSVT_Y_A1_CLKMX2X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_A2_AOI221X0P5_9TSVT_Y_A1_CLKMX2X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_CLKMX2X0P5_9TSVT_Y_A_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_CLKMX2X0P5_9TSVT_Y_A_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_CLKMX2X0P5_9TSVT_Y_A_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_CLKMX2X0P5_9TSVT_Y_A_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_CLKMX2X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_CLKMX2X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_CLKMX2X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A1_CLKAND2X0P5_9TSVT_Y_B_OAI31X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y_B_CLKMX2X0P5_9TSVT_Y_B_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y/A1": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y/AN": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y/A1": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_A1_AOI21X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y/AN": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y/A1": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_A1_OAI21X0P5_9TSVT_Y_B0_NAND2BX0P5_9TSVT_Y/AN": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y/A1": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_A2_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y/AN": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_B0_OAI31X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/A": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_B0_OAI31X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/B": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_B0_OAI31X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/C": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_B0_OAI31X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_A1_MX4X0P5_9TSVT_Y/D": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_B0_OAI31X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y_B_AOI211X0P5_9TSVT_Y/A1": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_B0_OAI31X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y_B_AOI211X0P5_9TSVT_Y_B0_NOR2BX0P5_9TSVT_Y/AN": 6,
+  "soc.ioMux.function_91_i_BUFX6_9TLVT_Y_A_OA31X1_9TLVT_Y_B0_OAI31X0P5_9TSVT_Y_A1_AOI211X0P5_9TSVT_Y_B0_NOR3X0P5_9TSVT_Y_C_OA211X0P5_9TSVT_Y_B0_CLKNAND2X0P5_9TSVT_Y/B": 6,
+  "soc.irq.clint.wt_addr_19__reg_p/D": 1,
+  "soc.iwdg.bufferCC_44/buffers_0_reg_p/RN": 7,
+  "soc.iwdg.bufferCC_44/io_dataOut_reg_p/RN": 7,
+  "soc.iwdg.slow_ack_buffercc/buffers_0_reg_p/D": 6,
+  "soc.iwdg.slow_running_buffercc/buffers_0_reg_p/D": 6,
+  "soc.rcc._zz_2_reg_p/RN": 7,
+  "soc.rcc._zz_3_reg_p/RN": 7,
+  "soc.rcc._zz_when_Rcc_l86_1_reg_p/RN": 7,
+  "soc.rcc._zz_when_Rcc_l86_reg_p/RN": 7,
+  "soc.rcc._zz_when_Rcc_l87_1_reg_p/RN": 7,
+  "soc.rcc._zz_when_Rcc_l87_reg_p/RN": 7,
+  "soc.rcc._zz_when_Rcc_l89_1_reg_p/RN": 7,
+  "soc.rcc._zz_when_Rcc_l89_reg_p/RN": 7,
+  "soc.rcc.watchdogReset_reg_p/RN": 7,
+  "soc.rtc._zz_rx_image_0__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_100__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_101__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_102__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_103__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_104__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_105__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_106__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_107__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_108__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_109__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_10__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_110__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_111__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_112__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_113__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_114__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_115__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_116__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_117__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_118__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_119__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_11__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_12__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_13__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_14__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_15__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_16__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_17__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_18__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_19__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_1__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_20__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_21__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_22__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_23__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_24__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_25__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_26__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_27__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_28__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_29__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_2__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_30__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_31__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_32__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_33__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_34__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_35__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_36__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_37__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_38__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_39__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_3__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_40__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_41__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_42__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_43__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_44__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_45__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_46__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_47__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_48__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_49__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_4__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_50__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_51__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_52__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_53__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_54__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_55__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_56__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_57__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_58__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_59__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_5__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_60__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_61__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_62__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_63__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_64__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_65__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_66__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_67__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_68__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_69__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_6__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_70__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_71__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_72__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_73__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_74__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_75__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_76__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_77__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_78__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_79__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_7__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_80__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_81__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_82__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_83__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_84__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_85__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_86__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_87__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_88__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_89__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_8__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_90__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_91__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_92__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_93__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_94__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_95__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_96__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_97__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_98__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_99__reg_p/D": 6,
+  "soc.rtc._zz_rx_image_9__reg_p/D": 6,
+  "soc.rtc.bufferCC_44/buffers_0_reg_p/RN": 7,
+  "soc.rtc.bufferCC_44/io_dataOut_reg_p/RN": 7,
+  "soc.rtc.rtc_alarmLevel_buffercc/buffers_0_reg_p/D": 6,
+  "soc.rtc.rtc_irqLevel_buffercc/buffers_0_reg_p/D": 6,
+  "soc.rtc.rtc_snapshots_published_buffercc/buffers_0_reg_p/D": 6,
+  "soc.uart2.bus_core_driver_older_reg_p/D": 1,
+  "soc.uart3.axi_ar_rData_addr_27__reg_p/D": 1,
+  "trim_hold137137/A": 7,
+  "trim_hold140140/A": 7,
+  "trim_hold940940/A": 7
+ },
+ "prefix": "pwm"
+}
